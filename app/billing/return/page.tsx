@@ -1,0 +1,39 @@
+"use client";
+
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef } from "react";
+import { Loading } from "@/components/Loading";
+import { api } from "@/lib/api-client";
+
+export default function BillingReturnPage() {
+  return (
+    <Suspense fallback={<Loading />}>
+      <Confirm />
+    </Suspense>
+  );
+}
+
+/** Where Paystack sends people back to. The API checks the payment with Paystack; the address isn't trusted. */
+function Confirm() {
+  const router = useRouter();
+  const query = useSearchParams();
+  const started = useRef(false);
+  const reference = (query.get("reference") ?? query.get("trxref") ?? "").slice(0, 100);
+  const base = query.get("to") === "welcome" ? "/welcome" : "/dashboard/settings/billing";
+
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    api<{ ok: boolean }>("billing/confirm", { reference }).then(({ data, status }) => {
+      if (status === 401) return router.replace("/login");
+      router.replace(`${base}?${data?.ok ? "paid" : "failed"}=1`);
+    });
+  }, [reference, base, router]);
+
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center gap-2 p-10 text-center">
+      <Loading />
+      <p className="text-sm text-muted">Confirming your payment…</p>
+    </div>
+  );
+}

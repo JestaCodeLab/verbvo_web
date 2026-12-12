@@ -1,0 +1,199 @@
+"use client";
+
+import { Check, Search } from "lucide-react";
+import Link from "next/link";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
+import { LanguagesFirst } from "@/components/app/Locked";
+import { Loadable } from "@/components/app/Loadable";
+import { PageHeader, StatusChip } from "@/components/app/ui";
+import { Loading } from "@/components/Loading";
+import { card, secondaryButton } from "@/components/styles";
+import { request } from "@/lib/api-client";
+import { useApi } from "@/lib/hooks";
+import { LANGUAGES } from "@/lib/languages";
+import { toast } from "@/lib/toast";
+import type { Overview, TranslationList, TranslationRow } from "@/lib/types";
+
+const TABS = [
+  ["all", "All"],
+  ["ai", "AI"],
+  ["edited", "Edited"],
+  ["approved", "Approved"],
+] as const;
+
+const label = "mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted";
+
+export default function TranslationsPage() {
+  return (
+    <Suspense fallback={<Loading />}>
+      <Translations />
+    </Suspense>
+  );
+}
+
+function Translations() {
+  const { id } = useParams<{ id: string }>();
+  const overview = useApi<Overview>(`projects/${id}`);
+  const header = (
+    <>
+      <p className="mb-2.5 text-[13px] text-muted">
+        <Link href={`/dashboard/projects/${id}/translations`} className="font-semibold text-gold-deep hover:underline">
+          Translations
+        </Link>{" "}
+        › All strings
+      </p>
+      <PageHeader title="All strings" text="Search, review, edit and approve every string, whichever page it came from." />
+    </>
+  );
+
+  return (
+    <Loadable swr={overview}>
+      {({ project }) =>
+        project.languagesSet ? (
+          <>
+            {header}
+            <Editor id={id} sourceLang={project.sourceLang} languages={project.targetLangs} />
+          </>
+        ) : (
+          <>
+            {header}
+            <LanguagesFirst href={`/dashboard/projects/${id}/languages`} what="Translations are listed by language, so you need at least one language to review." />
+          </>
+        )
+      }
+    </Loadable>
+  );
+}
+
+function Editor({ id, sourceLang, languages }: { id: string; sourceLang: keyof typeof LANGUAGES; languages: (keyof typeof LANGUAGES)[] }) {
+  const router = useRouter();
+  const query = useSearchParams();
+  const lang = languages.find((l) => l === query.get("lang")) ?? languages[0];
+  const status = TABS.find(([key]) => key === query.get("status"))?.[0] ?? "all";
+  const q = (query.get("q") ?? "").slice(0, 100);
+  const page = Math.max(1, Math.floor(Number(query.get("page"))) || 1);
+  const selectedId = query.get("s");
+
+  const params = new URLSearchParams({ lang, ...(status !== "all" && { status }), ...(q && { q }), page: String(page) });
+  const list = useApi<TranslationList>(`projects/${id}/translations?${params}`, { keepPreviousData: true });
+
+  /** This page's address with some settings changed. */
+  const href = (change: Record<string, string>) => {
+    const next: Record<string, string> = { lang, status, q, page: String(page), ...change };
+    const search = new URLSearchParams(Object.entries(next).filter(([k, v]) => v && !(k === "status" && v === "all") && !(k === "page" && v === "1")));
+    return `/dashboard/projects/${id}/translations/strings?${search}`;
+  };
+  const reset = { page: "1", s: "" };
+
+  return (
+    <>
+      <nav aria-label="Language" className="mb-4 flex flex-wrap gap-2">
+        {languages.map((l) => (
+          <Link key={l} href={href({ lang: l, ...reset })} aria-current={l === lang ? "page" : undefined} className="rounded-full border border-line-strong bg-white px-4 py-2 text-sm font-medium aria-[current=page]:border-ink aria-[current=page]:bg-ink aria-[current=page]:text-white">
+            {LANGUAGES[l]}
+          </Link>
+        ))}
+      </nav>
+
+      <Loadable swr={list}>
+        {({ rows, total, counts, perPage }) => {
+          const selected = rows.find((t) => t.id === selectedId) ?? rows[0];
+          return (
+            <div className="grid items-start gap-5 xl:grid-cols-[3fr_2fr]">
+              <section className={`${card} min-w-0 overflow-hidden`}>
+                <div className="flex flex-wrap items-center gap-3 border-b border-line p-4">
+                  <nav aria-label="Status" className="flex gap-1 rounded-[10px] bg-surface p-1">
+                    {TABS.map(([key, name]) => (
+                      <Link key={key} href={href({ status: key, ...reset })} aria-current={key === status ? "page" : undefined} className="rounded-[7px] px-3 py-1.5 text-[13px] font-semibold text-[#3a3f47] aria-[current=page]:bg-white aria-[current=page]:text-ink aria-[current=page]:shadow-sm">
+                        {name} <span className="font-medium text-muted">{key === "all" ? counts.total : counts[key]}</span>
+                      </Link>
+                    ))}
+                  </nav>
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      router.replace(href({ q: String(new FormData(e.currentTarget).get("q") ?? "").trim(), ...reset }));
+                    }}
+                    className="ml-auto flex min-w-52 items-center gap-2 rounded-lg border border-line-strong px-3 focus-within:outline-2 focus-within:outline-gold-deep"
+                  >
+                    <Search size={16} aria-hidden="true" className="text-muted" />
+                    <input name="q" type="search" key={q} defaultValue={q} aria-label="Search strings" placeholder="Search text" className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none" />
+                  </form>
+                </div>
+
+                {!rows.length && <p className="p-10 text-center text-sm text-muted">{q || status !== "all" ? "No strings match." : `Nothing here yet. Text appears once your site or app asks for a ${LANGUAGES[lang]} translation.`}</p>}
+
+                <ul>
+                  {rows.map((t) => (
+                    <li key={t.id} className="border-b border-line last:border-0">
+                      <Link href={href({ s: t.id })} scroll={false} aria-current={t === selected ? "true" : undefined} className="grid grid-cols-[1fr_1fr_80px] gap-4 px-4 py-3.5 text-sm leading-snug hover:bg-paper aria-[current=true]:bg-gold-wash aria-[current=true]:shadow-[inset_3px_0_0_var(--color-gold)]">
+                        <span className="line-clamp-3 break-words text-[#3a3f47]">{t.source}</span>
+                        <span className="line-clamp-3 break-words" lang={lang} dir="auto">
+                          {t.text}
+                        </span>
+                        <span>
+                          <StatusChip status={t.status} />
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+
+                {total > perPage && (
+                  <div className="flex justify-between border-t border-line px-4 py-3 text-sm">
+                    {page > 1 ? <Link href={href({ page: String(page - 1), s: "" })}>← Previous</Link> : <span />}
+                    <span className="text-muted">
+                      Page {page} of {Math.ceil(total / perPage)}
+                    </span>
+                    {page * perPage < total ? <Link href={href({ page: String(page + 1), s: "" })}>Next →</Link> : <span />}
+                  </div>
+                )}
+              </section>
+
+              {selected && <EditPanel key={`${selected.id}-${selected.updatedAt}`} projectId={id} row={selected} lang={lang} sourceLang={sourceLang} onSaved={() => list.mutate()} />}
+            </div>
+          );
+        }}
+      </Loadable>
+    </>
+  );
+}
+
+function EditPanel({ projectId, row, lang, sourceLang, onSaved }: { projectId: string; row: TranslationRow; lang: keyof typeof LANGUAGES; sourceLang: keyof typeof LANGUAGES; onSaved: () => void }) {
+  const [text, setText] = useState(row.text);
+  const [pending, setPending] = useState<"" | "save" | "approve">("");
+
+  async function save(intent: "save" | "approve") {
+    setPending(intent);
+    const { error: problem } = await request("PATCH", `projects/${projectId}/translations/${row.id}`, { text, intent });
+    setPending("");
+    if (problem) return void toast.error("Couldn’t save the translation", problem);
+    toast.success(intent === "approve" ? "Translation approved" : "Draft saved");
+    onSaved();
+  }
+
+  return (
+    <aside id="editor" className={`${card} min-w-0 scroll-mt-4 p-5 xl:sticky xl:top-4`}>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 className="text-lg">Edit translation</h2>
+        <StatusChip status={row.status} />
+      </div>
+      <p className={label}>Original · {LANGUAGES[sourceLang]}</p>
+      <p className="mb-4 rounded-[10px] border border-line bg-paper px-3.5 py-3 leading-relaxed break-words whitespace-pre-wrap">{row.source}</p>
+      <label htmlFor="text" className={label}>
+        Translation · {LANGUAGES[lang]}
+      </label>
+      <textarea id="text" value={text} onChange={(e) => setText(e.target.value)} rows={5} lang={lang} dir="auto" className="w-full resize-y rounded-[10px] border-2 border-ink px-3.5 py-3 leading-relaxed" />
+      <div className="mt-4 flex gap-2.5">
+        <button type="button" disabled={!!pending || !text.trim()} onClick={() => save("approve")} className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-[10px] bg-success text-sm font-semibold text-white disabled:opacity-60">
+          <Check size={16} aria-hidden="true" />
+          {pending === "approve" ? "Approving…" : "Approve"}
+        </button>
+        <button type="button" disabled={!!pending || !text.trim()} onClick={() => save("save")} className={secondaryButton}>
+          {pending === "save" ? "Saving…" : "Save draft"}
+        </button>
+      </div>
+    </aside>
+  );
+}
