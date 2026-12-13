@@ -62,12 +62,14 @@ function Details({ id, d, lang, setLang, filter, setFilter, page, setPage, refre
   const stopped = d.page.stopped;
 
   async function stopToggle(next: boolean) {
+    if (next && !(await confirmAction({ title: t("Stop translating this page?"), text: t("Existing translations stay live. New changes aren’t translated."), confirmLabel: t("Stop translating"), danger: true }))) return;
     const { error } = await api(`projects/${id}/pages/${d.page.id}/stop`, { stopped: next });
     if (error) return void toast.error(t("That didn’t work"), t(error));
     toast.info(next ? t("Translation stopped") : t("Translating new changes again"), next ? t("Existing translations stay live.") : undefined);
     refresh();
   }
   async function patch(rowId: string, body: object, done: string) {
+    if ((body as { intent?: string }).intent === "approve" && !(await confirmAction({ title: t("Approve this translation?"), text: t("It goes live for your visitors."), confirmLabel: t("Approve") }))) return;
     setBusy(rowId);
     const { error } = await request("PATCH", `projects/${id}/translations/${rowId}`, body);
     setBusy("");
@@ -78,6 +80,7 @@ function Details({ id, d, lang, setLang, filter, setFilter, page, setPage, refre
   }
   async function approveAll() {
     if (!lang) return;
+    if (!(await confirmAction({ title: t("Approve all {n} {language} strings?", { n: current?.review ?? 0, language: langName }), text: t("They go live for your visitors."), confirmLabel: t("Approve all") }))) return;
     const { error, data } = await api<{ approved: number }>(`projects/${id}/pages/${d.page.id}/languages/${lang}/approve-all`);
     if (error) return void toast.error(t("That didn’t work"), t(error));
     toast.success(data?.approved === 1 ? t("Approved 1 {language} string", { language: langName }) : t("Approved {n} {language} strings", { n: data?.approved ?? 0, language: langName }));

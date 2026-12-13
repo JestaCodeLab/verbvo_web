@@ -5,14 +5,21 @@ import { useT } from "@/components/marketing/LangProvider";
 import { MLink } from "@/components/marketing/MLink";
 import { api } from "@/lib/api-client";
 import { localePath } from "@/lib/i18n";
+import { useResetOnLeave } from "@/lib/use-reset-on-leave";
+import { toast } from "@/lib/toast";
 import { PasswordInput } from "./PasswordInput";
 import { Checkbox } from "./Checkbox";
 import { field, primaryButton } from "./styles";
 
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const t = useT();
-  const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  // A new key rebuilds the form, which empties it (and hides a password that was being shown).
+  const [formKey, setFormKey] = useState(0);
+  useResetOnLeave(() => {
+    setFormKey((k) => k + 1);
+    setPending(false);
+  });
   const signup = mode === "signup";
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -20,7 +27,6 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     const form = new FormData(e.currentTarget);
     const email = String(form.get("email"));
     const password = String(form.get("password"));
-    setError("");
     setPending(true);
 
     const { error: problem, data } = await api<{ next: string; method?: string }>(`auth/${signup ? "signup" : "login"}`, signup ? { name: String(form.get("name")), email, password, lang: t.lang } : { email, password, remember: form.get("remember") === "on", lang: t.lang });
@@ -36,13 +42,13 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       );
       return;
     }
-    setError(t(problem));
+    toast.error(signup ? t("Couldn’t create your account") : t("Couldn’t sign you in"), t(problem));
     setPending(false);
   }
 
   return (
     // method="post" keeps the password out of the URL if the form is sent before the script loads.
-    <form method="post" onSubmit={onSubmit} className="flex flex-col gap-4">
+    <form key={formKey} method="post" onSubmit={onSubmit} className="flex flex-col gap-4">
       {signup && (
         <label className="text-sm font-semibold">
           {t("Full name")}
@@ -71,11 +77,6 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         <Checkbox name="remember" defaultChecked className="text-strong">
           {t("Keep me signed in for 30 days")}
         </Checkbox>
-      )}
-      {error && (
-        <p role="alert" className="text-sm text-danger">
-          {error}
-        </p>
       )}
       <button type="submit" disabled={pending} className={`${primaryButton} mt-2 min-h-13 text-base`}>
         {pending ? t("Please wait…") : signup ? t("Create account") : t("Sign in")}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AuthCorner } from "@/components/AuthCorner";
 import { Loading } from "@/components/Loading";
 import { useLang } from "@/components/marketing/LangProvider";
 import { request } from "@/lib/api-client";
@@ -64,5 +65,13 @@ export function AuthGate({ need, allowPending = false, children }: { need: "sign
     };
   }, [need, allowPending, lang]);
 
-  return ok ? children : <Loading />;
+  // The language choice is there while the check runs too.
+  return ok ? (
+    children
+  ) : (
+    <>
+      <AuthCorner />
+      <Loading />
+    </>
+  );
 }

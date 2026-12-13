@@ -5,6 +5,8 @@ import { useState } from "react";
 import { useT } from "@/components/marketing/LangProvider";
 import { MLink } from "@/components/marketing/MLink";
 import { api } from "@/lib/api-client";
+import { useResetOnLeave } from "@/lib/use-reset-on-leave";
+import { toast } from "@/lib/toast";
 import { bubbleShape } from "./Bubble";
 import { PasswordInput } from "./PasswordInput";
 import { darkButton, field } from "./styles";
@@ -14,15 +16,19 @@ export function ForgotPasswordForm() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
+  useResetOnLeave(() => {
+    setEmail("");
+    setSent(false);
+    setPending(false);
+  });
 
   async function submit(e?: React.FormEvent) {
     e?.preventDefault();
     setPending(true);
     const { error: problem } = await api("auth/password/forgot", { email, lang: t.lang });
     setPending(false);
-    if (problem) return setError(t(problem));
-    setError("");
+    if (problem) return void toast.error(t("Couldn’t send the link"), t(problem));
+    toast.success(t("Reset link sent"), t("Check your inbox. It expires in 30 minutes."));
     setSent(true);
   }
 
@@ -73,11 +79,6 @@ export function ForgotPasswordForm() {
           className={field}
         />
       </label>
-      {error && (
-        <p role="alert" className="mt-3 text-sm text-danger">
-          {error}
-        </p>
-      )}
       <button
         type="submit"
         disabled={pending}
@@ -91,9 +92,13 @@ export function ForgotPasswordForm() {
 
 export function ResetPasswordForm({ token }: { token: string }) {
   const t = useT();
-  const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [done, setDone] = useState(false);
+  const [formKey, setFormKey] = useState(0);
+  useResetOnLeave(() => {
+    setFormKey((k) => k + 1);
+    setPending(false);
+  });
 
   if (done) {
     return (
@@ -111,6 +116,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
 
   return (
     <form
+      key={formKey}
       method="post"
       onSubmit={async (e) => {
         e.preventDefault();
@@ -120,7 +126,8 @@ export function ResetPasswordForm({ token }: { token: string }) {
           password: String(new FormData(e.currentTarget).get("password")),
         });
         setPending(false);
-        if (problem) return setError(t(problem));
+        if (problem) return void toast.error(t("Couldn’t change your password"), t(problem));
+        toast.success(t("Password changed"));
         setDone(true);
       }}
     >
@@ -138,11 +145,6 @@ export function ResetPasswordForm({ token }: { token: string }) {
         minLength={10}
         autoComplete="new-password"
       />
-      {error && (
-        <p role="alert" className="mt-3 text-sm text-danger">
-          {error}
-        </p>
-      )}
       <button
         type="submit"
         disabled={pending}

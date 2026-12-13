@@ -4,6 +4,7 @@ import { Mail, Smartphone } from "lucide-react";
 import { useState } from "react";
 import { useT } from "@/components/marketing/LangProvider";
 import { api } from "@/lib/api-client";
+import { confirmAction } from "@/lib/toast";
 import { PasswordInput } from "./PasswordInput";
 import { secondaryButton } from "./styles";
 
@@ -80,7 +81,13 @@ export function TwoStep({ email, enabled, onChange }: Props) {
     setStage("codes");
   }
 
-  const ask = (next: "disable" | "backup-codes") => {
+  const ask = async (next: "disable" | "backup-codes") => {
+    const ok = await confirmAction(
+      next === "disable"
+        ? { title: t("Turn off the authenticator app?"), text: t("Your account will be protected by email codes only."), confirmLabel: t("Turn off"), danger: true }
+        : { title: t("Get new backup codes?"), text: t("Your current backup codes stop working."), confirmLabel: t("Get new codes"), danger: true },
+    );
+    if (!ok) return;
     setAction(next);
     setError("");
     setStage("password");

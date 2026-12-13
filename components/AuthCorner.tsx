@@ -4,7 +4,7 @@ import { LanguageSwitcher } from "@/components/marketing/LanguageSwitcher";
 export function AuthCorner() {
   return (
     <div className="absolute top-3 right-3 z-10 sm:top-5 sm:right-6">
-      <LanguageSwitcher />
+      <LanguageSwitcher bordered />
     </div>
   );
 }

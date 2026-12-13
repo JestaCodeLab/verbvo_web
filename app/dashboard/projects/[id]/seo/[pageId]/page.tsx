@@ -15,7 +15,7 @@ import { request } from "@/lib/api-client";
 import { useApi } from "@/lib/hooks";
 import type { LanguageCode } from "@/lib/languages";
 import { Languages } from "lucide-react";
-import { toast } from "@/lib/toast";
+import { confirmAction, toast } from "@/lib/toast";
 import type { SeoCheck, SeoReport } from "@/lib/types";
 
 const TITLE_MAX = 60;
@@ -137,6 +137,13 @@ function Report({ id, pageKey, data }: { id: string; pageKey: string; data: SeoR
 
   const refresh = () => mutate(pageKey);
   async function act(name: string, run: () => Promise<{ error: string; data?: unknown }>, done: (r: unknown) => void) {
+    const ask: Record<string, { title: string; text: string; confirmLabel: string; danger?: boolean }> = {
+      publish: { title: t("Publish in every language?"), text: t("Every language goes live at the same time."), confirmLabel: t("Publish all languages") },
+      fix: { title: t("Fix these for you?"), text: t("We’ll change titles, slugs or links that failed a check. You can review the result afterwards."), confirmLabel: t("Fix it for me") },
+      recheck: { title: t("Write the missing languages?"), text: t("This translates the page into the languages that don’t have a version yet. It uses words."), confirmLabel: t("Write them") },
+      regen: { title: t("Write a new title and description?"), text: t("This replaces the current ones."), confirmLabel: t("Regenerate"), danger: true },
+    };
+    if (ask[name] && !(await confirmAction(ask[name]))) return;
     setBusy(name);
     const { error, data: result } = await run();
     setBusy("");

@@ -32,7 +32,7 @@ export function CenteredAuth({ children }: { children: React.ReactNode }) {
               {t("Create an account")}
             </MLink>
           </span>
-          <LanguageSwitcher />
+          <LanguageSwitcher bordered />
         </div>
       </header>
       <main className="relative flex flex-1 items-start justify-center px-5 pt-6 pb-10 sm:items-center">

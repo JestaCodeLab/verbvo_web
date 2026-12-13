@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { LanguageWelcome } from "@/components/marketing/LanguageWelcome";
 import { LangProvider } from "@/components/marketing/LangProvider";
 import { MarketingFooter } from "@/components/marketing/MarketingFooter";
 import { MarketingNav } from "@/components/marketing/MarketingNav";
@@ -23,6 +24,7 @@ export default async function MarketingLayout({ children, params }: { children: 
         </Suspense>
         <main className="w-full flex-1">{children}</main>
         <MarketingFooter lang={lang} />
+        <LanguageWelcome />
       </div>
     </LangProvider>
   );

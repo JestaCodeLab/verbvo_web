@@ -4,17 +4,13 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { api } from "@/lib/api-client";
 import { LangProvider } from "@/components/marketing/LangProvider";
 import { DEFAULT_LANG, type Lang } from "@/lib/i18n";
-import { readLangCookie, writeLangCookie } from "@/lib/lang-cookie";
+import { readLangCookie, subscribeLang, writeLangCookie } from "@/lib/lang-cookie";
 
 type Dictionary = Record<string, string>;
-
-const listeners = new Set<() => void>();
-const subscribe = (callback: () => void) => (listeners.add(callback), () => void listeners.delete(callback));
 
 /** Changes the language everywhere (the choice is saved for the marketing pages and the next visit too). */
 export function setAppLang(lang: Lang) {
   writeLangCookie(lang);
-  listeners.forEach((l) => l());
   // Emails to this person (receipts, alerts, invitations) follow the language they chose here.
   void api("auth/language", { lang });
 }
@@ -33,7 +29,7 @@ const load = (lang: Lang): Promise<Dictionary> =>
  * once the text for it has arrived, so there is no flash of English.
  */
 export function AppLangProvider({ children }: { children: React.ReactNode }) {
-  const wanted = useSyncExternalStore(subscribe, readLangCookie, () => DEFAULT_LANG);
+  const wanted = useSyncExternalStore(subscribeLang, readLangCookie, () => DEFAULT_LANG);
   const [loaded, setLoaded] = useState<{ lang: Lang; dictionary: Dictionary }>({ lang: DEFAULT_LANG, dictionary: {} });
 
   useEffect(() => {

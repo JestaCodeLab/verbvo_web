@@ -316,6 +316,7 @@ function Members({ team }: { team: TeamData }) {
                 <button
                   type="button"
                   onClick={async () => {
+                    if (!(await confirmAction({ title: t("Cancel this invitation?"), text: t("The link sent to {email} will stop working.", { email: i.email }), confirmLabel: t("Cancel invitation"), cancelLabel: t("Keep it"), danger: true }))) return;
                     const { error } = await request("DELETE", `team/invites/${i.id}`);
                     if (error) return void toast.error(t("Couldn’t cancel it"), t(error));
                     toast.info(t("Invite cancelled"), t("The link sent to {email} no longer works.", { email: i.email }));

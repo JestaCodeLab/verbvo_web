@@ -15,7 +15,7 @@ import { card, secondaryButton } from "@/components/styles";
 import { request } from "@/lib/api-client";
 import { useApi } from "@/lib/hooks";
 import type { LanguageCode } from "@/lib/languages";
-import { toast } from "@/lib/toast";
+import { confirmAction, toast } from "@/lib/toast";
 import type { Overview, TranslationList, TranslationRow } from "@/lib/types";
 
 const tabs = (t: T) => [
@@ -179,6 +179,7 @@ function EditPanel({ projectId, row, lang, sourceLang, onSaved }: { projectId: s
   const [pending, setPending] = useState<"" | "save" | "approve">("");
 
   async function save(intent: "save" | "approve") {
+    if (intent === "approve" && !(await confirmAction({ title: t("Approve this translation?"), text: t("It goes live for your visitors."), confirmLabel: t("Approve") }))) return;
     setPending(intent);
     const { error: problem } = await request("PATCH", `projects/${projectId}/translations/${row.id}`, { text, intent });
     setPending("");

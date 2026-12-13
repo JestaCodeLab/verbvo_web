@@ -11,7 +11,7 @@ import { LANG_NAMES, type Lang, localePath, LOCALES, MARKETING_PATHS, splitPath 
 import { writeLangCookie } from "@/lib/lang-cookie";
 
 /** Picks the language of the marketing pages. Each choice is a real link to the same page in that language. */
-export function LanguageSwitcher({ className = "", footer = false, up = footer, onPick }: { className?: string; footer?: boolean; up?: boolean; onPick?: (lang: Lang) => void }) {
+export function LanguageSwitcher({ className = "", footer = false, up = footer, bordered = false, onPick }: { className?: string; footer?: boolean; up?: boolean; bordered?: boolean; onPick?: (lang: Lang) => void }) {
   const t = useT();
   const pathname = usePathname();
   const { path } = splitPath(pathname);
@@ -49,7 +49,7 @@ export function LanguageSwitcher({ className = "", footer = false, up = footer, 
         aria-controls={listId}
         aria-label={t("Language")}
         onClick={() => setOpen(!open)}
-        className={`flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 font-display text-[15px] font-medium ${footer ? "text-night-text hover:bg-white/10 hover:text-white" : "hover:bg-surface"}`}
+        className={`flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 font-display text-[15px] font-medium ${bordered ? "border border-line-strong bg-card" : ""} ${footer ? "text-night-text hover:bg-white/10 hover:text-white" : "hover:bg-surface"}`}
       >
         <Flag lang={t.lang} />
         <span className="uppercase">{t.lang}</span>

@@ -13,7 +13,7 @@ export default async function AuthLayout({ children, params }: { children: React
   const lang = asLang((await params).lang);
   return (
     <LangProvider lang={lang} dictionary={dictionaryOf(lang)}>
-      <div lang={lang} className="flex flex-1 bg-paper">
+      <div lang={lang} className="relative flex flex-1 bg-paper">
         {children}
       </div>
     </LangProvider>

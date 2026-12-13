@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { useT } from "@/components/marketing/LangProvider";
 import { api } from "@/lib/api-client";
 import { localePath } from "@/lib/i18n";
+import { useResetOnLeave } from "@/lib/use-reset-on-leave";
+import { toast } from "@/lib/toast";
 import { bubbleShape } from "./Bubble";
 import { field, primaryButton, textLink } from "./styles";
 
@@ -37,11 +39,14 @@ export function CodeForm({
   const [method, setMethod] = useState<Method>(start);
   const [digits, setDigits] = useState<string[]>(Array(6).fill(""));
   const [backup, setBackup] = useState("");
-  const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [wait, setWait] = useState(start === "app" ? 0 : RESEND_SECONDS);
-  const [resent, setResent] = useState(false);
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
+  useResetOnLeave(() => {
+    setDigits(Array(6).fill(""));
+    setBackup("");
+    setPending(false);
+  });
 
   useEffect(() => {
     if (wait <= 0) return;
@@ -51,7 +56,6 @@ export function CodeForm({
 
   async function submit(code: string) {
     setPending(true);
-    setError("");
     const { error: problem } = await api(
       signup ? "auth/signup/verify" : "auth/login/verify",
       signup ? { code } : { code, method, remember },
@@ -60,7 +64,7 @@ export function CodeForm({
       window.location.assign(signup ? "/welcome" : "/dashboard");
       return;
     }
-    setError(t(problem));
+    toast.error(t("Couldn’t verify the code"), t(problem));
     setPending(false);
     setDigits(Array(6).fill(""));
     setBackup("");
@@ -73,11 +77,9 @@ export function CodeForm({
   }
 
   async function resend() {
-    setResent(false);
     const { error: problem } = await api("auth/code/resend", { purpose: mode });
-    if (problem) return setError(t(problem));
-    setError("");
-    setResent(true);
+    if (problem) return void toast.error(t("Couldn’t send a new code"), t(problem));
+    toast.success(t("We sent a new code."), t("Check your inbox."));
     setWait(RESEND_SECONDS);
   }
 
@@ -85,7 +87,6 @@ export function CodeForm({
     // Switch the screen straight away; the email follows.
     setMethod("email");
     setDigits(Array(6).fill(""));
-    setError("");
     await resend();
   }
 
@@ -195,16 +196,6 @@ export function CodeForm({
             </p>
           </>
         )}
-        {error && (
-          <p role="alert" className="mb-4 text-sm text-danger">
-            {error}
-          </p>
-        )}
-        {resent && !error && (
-          <p role="status" className="mb-4 text-sm text-success">
-            {t("We sent a new code.")}
-          </p>
-        )}
         <button
           type="submit"
           disabled={
@@ -235,7 +226,6 @@ export function CodeForm({
             type="button"
             onClick={() => {
               setMethod("app");
-              setError("");
             }}
             className={textLink}
           >
@@ -256,7 +246,6 @@ export function CodeForm({
               type="button"
               onClick={() => {
                 setMethod("backup");
-                setError("");
               }}
               className="font-semibold text-gold-deep"
             >

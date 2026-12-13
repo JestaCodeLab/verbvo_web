@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from "lucide-react";
+import { Check, Info, TriangleAlert, X } from "lucide-react";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import {
   dismissToast,
@@ -13,16 +13,27 @@ import {
   type ToastItem,
   type ToastKind,
 } from "@/lib/toast";
+import { readLangCookie, subscribeLang } from "@/lib/lang-cookie";
 
-const LOOK: Record<ToastKind, { icon: typeof Info; chip: string; bar: string }> = {
-  success: { icon: CircleCheck, chip: "bg-success-tint text-success", bar: "bg-success" },
-  error: { icon: CircleAlert, chip: "bg-[#fde9e7] text-danger", bar: "bg-danger" },
-  warning: { icon: TriangleAlert, chip: "bg-warn-tint text-warn", bar: "bg-gold" },
-  info: { icon: Info, chip: "bg-gold-tint text-gold-deep", bar: "bg-gold" },
+/** The toaster sits outside the page's language provider, so its few fixed words are kept here. */
+const WORDS = {
+  en: { dismiss: "Dismiss", notifications: "Notifications", cancel: "Cancel", confirm: "Confirm" },
+  fr: { dismiss: "Fermer", notifications: "Notifications", cancel: "Annuler", confirm: "Confirmer" },
+  es: { dismiss: "Cerrar", notifications: "Notificaciones", cancel: "Cancelar", confirm: "Confirmar" },
+};
+const useWords = () => WORDS[useSyncExternalStore(subscribeLang, readLangCookie, () => "en" as const)];
+
+// A soft tinted card with a solid badge, so each kind is recognised by colour at a glance.
+const LOOK: Record<ToastKind, { icon: typeof Info; card: string; badge: string; bar: string }> = {
+  success: { icon: Check, card: "bg-[#eaf7f0] border-[#b9e3cd]", badge: "bg-[#1b7a4b] text-white", bar: "bg-[#1b7a4b]" },
+  error: { icon: X, card: "bg-[#fdeceb] border-[#f4c4bf]", badge: "bg-[#b42318] text-white", bar: "bg-[#b42318]" },
+  warning: { icon: TriangleAlert, card: "bg-[#fff6d6] border-[#f0dc8a]", badge: "bg-gold text-[#0b0b0b]", bar: "bg-gold" },
+  info: { icon: Info, card: "bg-[#eef2ff] border-[#cbd6f7]", badge: "bg-[#3549a8] text-white", bar: "bg-[#3549a8]" },
 };
 
 function ToastView({ item }: { item: ToastItem }) {
-  const { icon: Icon, chip, bar } = LOOK[item.kind];
+  const words = useWords();
+  const { icon: Icon, card, badge, bar } = LOOK[item.kind];
   const left = useRef(item.duration);
   const startedAt = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -53,29 +64,27 @@ function ToastView({ item }: { item: ToastItem }) {
       onMouseLeave={start}
       onFocus={pause}
       onBlur={start}
-      className="toast pointer-events-auto relative w-full overflow-hidden rounded-xl border border-line bg-white shadow-[0_12px_32px_rgba(14,17,22,0.16)]"
+      className={`toast pointer-events-auto relative flex w-full max-w-[28rem] items-center gap-3 overflow-hidden rounded-2xl border py-3 pr-3 pl-3 text-[#0b0b0b] shadow-[0_14px_36px_-14px_rgba(14,17,22,0.35)] ${card}`}
     >
-      <div className="flex items-start gap-3 p-3.5 pr-10">
-        <span className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg ${chip}`}>
-          <Icon size={18} aria-hidden="true" />
-        </span>
-        <div className="min-w-0 py-0.5">
-          <p className="text-sm font-semibold break-words text-ink">{item.title}</p>
-          {item.text && <p className="mt-0.5 text-[13px] leading-snug break-words text-body">{item.text}</p>}
-        </div>
+      <span className={`flex size-8 shrink-0 items-center justify-center rounded-full ${badge}`}>
+        <Icon size={17} strokeWidth={2.75} aria-hidden="true" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-[14px] leading-snug font-semibold break-words">{item.title}</p>
+        {item.text && <p className="mt-0.5 text-[13px] leading-snug break-words text-[#3a3f47]">{item.text}</p>}
       </div>
       <button
         type="button"
-        aria-label="Dismiss notification"
+        aria-label={words.dismiss}
         onClick={() => dismissToast(item.id)}
-        className="absolute top-2 right-2 flex size-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface hover:text-ink"
+        className="flex size-8 shrink-0 items-center justify-center rounded-full text-[#5c626b] transition-colors hover:bg-black/5 hover:text-[#0b0b0b]"
       >
-        <X size={16} aria-hidden="true" />
+        <X size={15} aria-hidden="true" />
       </button>
       <span
         ref={barRef}
         aria-hidden="true"
-        className={`toast-bar absolute inset-x-0 bottom-0 h-[3px] origin-left ${bar}`}
+        className={`toast-bar absolute inset-x-0 bottom-0 h-[2px] origin-left opacity-60 ${bar}`}
         style={{ animationDuration: `${item.duration}ms` }}
       />
     </div>
@@ -83,6 +92,7 @@ function ToastView({ item }: { item: ToastItem }) {
 }
 
 function ConfirmDialog() {
+  const words = useWords();
   const pending = useSyncExternalStore(subscribeConfirm, getConfirm, getServerConfirm);
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -104,7 +114,7 @@ function ConfirmDialog() {
       onClick={(e) => {
         if (e.target === ref.current) pending?.resolve(false);
       }}
-      className="confirm m-auto w-[min(92vw,26rem)] rounded-2xl border border-line bg-white p-0 text-ink shadow-[0_24px_64px_rgba(14,17,22,0.28)]"
+      className="confirm m-auto w-[min(92vw,26rem)] rounded-2xl border border-line bg-card p-0 text-ink shadow-[0_24px_64px_rgba(14,17,22,0.28)]"
     >
       {pending && (
         <div className="p-6">
@@ -116,9 +126,9 @@ function ConfirmDialog() {
             <button
               type="button"
               onClick={() => pending.resolve(false)}
-              className="inline-flex min-h-11 items-center rounded-[10px] border border-line-strong bg-white px-5 text-sm font-semibold transition hover:bg-surface active:scale-[0.98]"
+              className="inline-flex min-h-11 items-center rounded-[10px] border border-line-strong bg-card px-5 text-sm font-semibold transition hover:bg-surface active:scale-[0.98]"
             >
-              {pending.cancelLabel ?? "Cancel"}
+              {pending.cancelLabel ?? words.cancel}
             </button>
             <button
               type="button"
@@ -126,7 +136,7 @@ function ConfirmDialog() {
               onClick={() => pending.resolve(true)}
               className={`inline-flex min-h-11 items-center rounded-[10px] px-5 text-sm font-semibold transition active:scale-[0.98] ${pending.danger ? "bg-danger text-white hover:bg-[#9a1d13]" : "bg-gold text-ink hover:bg-[#f0b800]"}`}
             >
-              {pending.confirmLabel ?? "Confirm"}
+              {pending.confirmLabel ?? words.confirm}
             </button>
           </div>
         </div>
@@ -137,12 +147,13 @@ function ConfirmDialog() {
 
 /** Draws every toast and confirmation dialog. Mounted once, in the root layout. */
 export function Toaster() {
+  const words = useWords();
   const toasts = useSyncExternalStore(subscribeToasts, getToasts, getServerToasts);
   return (
     <>
       <section
-        aria-label="Notifications"
-        className="pointer-events-none fixed inset-x-3 bottom-3 z-50 flex flex-col items-stretch gap-2.5 sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-[24rem]"
+        aria-label={words.notifications}
+        className="pointer-events-none fixed inset-x-3 top-3 z-[60] flex flex-col items-center gap-2.5 sm:top-5"
       >
         {toasts.map((item) => (
           <ToastView key={item.id} item={item} />

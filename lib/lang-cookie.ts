@@ -9,6 +9,12 @@ export function readLangCookie(): Lang {
   return isLang(value) ? value : DEFAULT_LANG;
 }
 
+const listeners = new Set<() => void>();
+/** For components that show the saved language (useSyncExternalStore). */
+export const subscribeLang = (callback: () => void) => (listeners.add(callback), () => void listeners.delete(callback));
+
 export function writeLangCookie(lang: Lang) {
+  const changed = readLangCookie() !== lang;
   document.cookie = `${LANG_COOKIE}=${lang}; path=/; max-age=31536000; samesite=lax`;
+  if (changed) listeners.forEach((l) => l());
 }

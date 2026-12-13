@@ -16,7 +16,7 @@ import { card, secondaryButton } from "@/components/styles";
 import { API_URL, api, request } from "@/lib/api-client";
 import { useApi } from "@/lib/hooks";
 import type { LanguageCode } from "@/lib/languages";
-import { toast } from "@/lib/toast";
+import { confirmAction, toast } from "@/lib/toast";
 import type { Overview, PagesOverview, SeoStatus } from "@/lib/types";
 
 const TABS = ["pages", "new", "excluded"] as const;
@@ -142,6 +142,16 @@ function Inbox({ id, d, onChange }: { id: string; d: PagesOverview; onChange: ()
   const cost = (words: number | null, pageId: string) => (words === null ? t("Counted when translated") : chosen(pageId).length ? t("Uses {n} words", { n: n(words * chosen(pageId).length) }) : t("Pick a language"));
 
   async function decide(pageId: string, action: "translate" | "exclude" | "later", title: string) {
+    if (action === "translate") {
+      const words = d.inbox.find((p) => p.id === pageId)?.words ?? null;
+      const ok = await confirmAction({
+        title: t("Translate {title}?", { title }),
+        text: words === null ? t("It will be translated into {n} languages. Words are counted once it’s done.", { n: chosen(pageId).length }) : t("It will be translated into {n} languages and use {words} words.", { n: chosen(pageId).length, words: n(words * chosen(pageId).length) }),
+        confirmLabel: t("Translate"),
+      });
+      if (!ok) return;
+    }
+    if (action === "exclude" && !(await confirmAction({ title: t("Don’t translate {title}?", { title }), text: t("It stays in {language}, uses no words and is left out of the sitemap.", { language: name(d.sourceLang) }), confirmLabel: t("Don’t translate"), danger: true }))) return;
     setBusy(pageId);
     const { error } = await api(`projects/${id}/pages/${pageId}/decision`, { action, langs: action === "translate" ? chosen(pageId) : undefined });
     setBusy("");
@@ -153,6 +163,12 @@ function Inbox({ id, d, onChange }: { id: string; d: PagesOverview; onChange: ()
   }
   async function translateAll() {
     const open = d.inbox.filter((p) => chosen(p.id).length);
+    const ok = await confirmAction({
+      title: open.length === 1 ? t("Translate 1 page?") : t("Translate {n} pages?", { n: open.length }),
+      text: openWords ? t("They will use about {words} words in total.", { words: n(openWords) }) : undefined,
+      confirmLabel: t("Translate all"),
+    });
+    if (!ok) return;
     setBusy("all");
     for (const p of open) {
       const { error } = await api(`projects/${id}/pages/${p.id}/decision`, { action: "translate", langs: chosen(p.id) });
@@ -257,6 +273,7 @@ function PagesTable({ id, d, onChange }: { id: string; d: PagesOverview; onChang
   const langs: LanguageCode[] = d.targetLangs;
 
   async function toggle(pageId: string, stopped: boolean, title: string) {
+    if (stopped && !(await confirmAction({ title: t("Stop translating {title}?", { title }), text: t("Existing translations stay live. New changes aren’t translated."), confirmLabel: t("Stop translating"), danger: true }))) return;
     const { error } = await api(`projects/${id}/pages/${pageId}/stop`, { stopped });
     if (error) return void toast.error(t("That didn’t work"), t(error));
     toast.info(stopped ? t("Stopped translating {title}", { title }) : t("Resumed {title}", { title }), stopped ? t("Existing translations stay live. New changes aren’t translated.") : undefined);

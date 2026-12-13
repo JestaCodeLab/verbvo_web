@@ -7,7 +7,7 @@ import { PasswordInput } from "@/components/PasswordInput";
 import { card, darkButton, field, secondaryButton } from "@/components/styles";
 import { TwoStep } from "@/components/TwoStep";
 import { postAuth } from "@/lib/api-client";
-import { toast } from "@/lib/toast";
+import { confirmAction, toast } from "@/lib/toast";
 
 /** Runs an account change and reports how it went with a toast. `done` is "Title" or ["Title", "More detail"]. */
 function useRequest() {
@@ -81,6 +81,7 @@ export function ProfileForms({ name, email, twoStepApp, sessions }: { name: stri
                   <button
                     type="button"
                     onClick={async () => {
+                      if (!(await confirmAction({ title: t("Sign out this device?"), text: t("{device} will need to sign in again.", { device: s.label }), confirmLabel: t("Sign out"), danger: true }))) return;
                       if (await others.run("sessions/revoke", { id: s.id }, "Device signed out")) mutate("auth/sessions");
                     }}
                     className="font-semibold text-muted hover:text-danger"
@@ -96,6 +97,7 @@ export function ProfileForms({ name, email, twoStepApp, sessions }: { name: stri
               type="button"
               disabled={others.pending}
               onClick={async () => {
+                if (!(await confirmAction({ title: t("Sign out of your other sessions?"), text: t("Every other device will need to sign in again."), confirmLabel: t("Sign out"), danger: true }))) return;
                 if (await others.run("sessions/revoke-others", {}, "Other devices signed out")) mutate("auth/sessions");
               }}
               className="mt-3 text-sm font-semibold text-gold-deep"
@@ -148,8 +150,10 @@ export function ProfileForms({ name, email, twoStepApp, sessions }: { name: stri
               method="post"
               onSubmit={async (e) => {
                 e.preventDefault();
+                const password = String(new FormData(e.currentTarget).get("password"));
+                if (!(await confirmAction({ title: t("Delete your account?"), text: t("Your projects, API keys and translations are deleted for good, and your plan is cancelled."), confirmLabel: t("Delete everything"), danger: true }))) return;
                 // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-                if (await remove.run("delete", { password: String(new FormData(e.currentTarget).get("password")) }, "Account deleted")) window.location.assign("/");
+                if (await remove.run("delete", { password }, "Account deleted")) window.location.assign("/");
               }}
             >
               <label htmlFor="confirm" className="text-sm font-semibold">

@@ -398,5 +398,19 @@
  "Something went wrong. Please try again.": "Une erreur s’est produite. Veuillez réessayer.",
  "Couldn’t reach the server. Please try again.": "Impossible de joindre le serveur. Veuillez réessayer.",
  "Invalid request.": "Requête invalide.",
- "Please sign in again.": "Veuillez vous reconnecter."
+ "Please sign in again.": "Veuillez vous reconnecter.",
+ "Welcome to Verbvo": "Bienvenue sur Verbvo",
+ "Choose the language you’d like to read Verbvo in.": "Choisissez la langue dans laquelle vous souhaitez lire Verbvo.",
+ "Save preferences": "Enregistrer mes préférences",
+ "Close": "Fermer",
+ "{name} home": "Accueil {name}",
+ "Couldn’t create your account": "Impossible de créer votre compte",
+ "Couldn’t sign you in": "Impossible de vous connecter",
+ "Couldn’t send the link": "Impossible d’envoyer le lien",
+ "Reset link sent": "Lien de réinitialisation envoyé",
+ "Check your inbox. It expires in 30 minutes.": "Consultez votre boîte de réception. Il expire dans 30 minutes.",
+ "Couldn’t change your password": "Impossible de changer votre mot de passe",
+ "Couldn’t verify the code": "Impossible de vérifier le code",
+ "Couldn’t send a new code": "Impossible d’envoyer un nouveau code",
+ "Check your inbox.": "Consultez votre boîte de réception."
 }

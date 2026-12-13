@@ -3,10 +3,12 @@
 import { LogOut } from "lucide-react";
 import { useT } from "@/components/marketing/LangProvider";
 import { postAuth } from "@/lib/api-client";
+import { confirmAction } from "@/lib/toast";
 
 export function SignOutButton() {
   const t = useT();
   async function signOut() {
+    if (!(await confirmAction({ title: t("Sign out of Verbvo?"), text: t("You’ll need to sign in again to get back into your account."), confirmLabel: t("Sign out"), danger: true }))) return;
     await postAuth("logout");
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign("/");

@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useT } from "@/components/marketing/LangProvider";
 import { SITE_NAME } from "@/lib/site";
 
 /** The outlined wordmark from the brand kit. The letters take the text colour; the bubble "o" is always gold. */
@@ -18,8 +21,9 @@ export function Wordmark({ height = 24, className }: { height?: number; classNam
 }
 
 export function Logo({ href = "/", height = 24, className = "text-ink" }: { href?: string; height?: number; className?: string }) {
+  const t = useT();
   return (
-    <Link href={href} aria-label={`${SITE_NAME} home`} className={`inline-flex items-center ${className}`}>
+    <Link href={href} aria-label={t("{name} home", { name: SITE_NAME })} className={`inline-flex items-center ${className}`}>
       <Wordmark height={height} />
     </Link>
   );

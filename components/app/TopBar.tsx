@@ -9,6 +9,7 @@ import { LanguageSwitcher } from "@/components/marketing/LanguageSwitcher";
 import { useT } from "@/components/marketing/LangProvider";
 import { postAuth } from "@/lib/api-client";
 import { localePath } from "@/lib/i18n";
+import { confirmAction } from "@/lib/toast";
 import { useApi } from "@/lib/hooks";
 import type { NotificationItem } from "@/lib/types";
 
@@ -222,6 +223,7 @@ function UserMenu({ user, planName }: { user: { name: string; email: string; isA
             type="button"
             role="menuitem"
             onClick={async () => {
+              if (!(await confirmAction({ title: t("Sign out of Verbvo?"), text: t("You’ll need to sign in again to get back into your account."), confirmLabel: t("Sign out"), danger: true }))) return;
               await postAuth("logout");
               window.location.assign(localePath(t.lang, "/login"));
             }}
