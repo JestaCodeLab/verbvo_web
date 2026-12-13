@@ -2,14 +2,15 @@
 
 import { Check } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { api } from "@/lib/api-client";
 import { formatAmount } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
 import type { Prices } from "@/lib/types";
 import { PROJECT_KINDS, type ProjectKind } from "@/lib/project-kinds";
-import { money, PLANS, plural, PRICED_PLANS, type PlanId } from "@/lib/plans";
+import { money, PLANS, PRICED_PLANS, type PlanId } from "@/lib/plans";
 import { Bubble, bubbleShape } from "./Bubble";
+import { Select } from "./Select";
 import { Logo } from "./Logo";
 import {
   darkButton,
@@ -35,15 +36,15 @@ const KINDS: [ProjectKind, string, string, string][] = [
 
 type Props = {
   user: { name: string; email: string; twoStepApp: boolean };
-  plan: { id: PlanId; name: string; words: number; languages: number };
-  /** Just came back from paying: carry on from the saved answers. */
-  paid: boolean;
+  /** The person already has a website, so this is setting up another one. */
+  hasWebsites: boolean;
+  /** One website per account can be on Free, and one already is. */
+  freeTaken: boolean;
+  /** Just came back from Paystack. `projectId` is the website the payment was for. */
+  returned?: { projectId: string; paid: boolean };
   paymentsReady: boolean;
 };
 
-const DRAFT = "verbvo-setup";
-const rank = (id: PlanId) =>
-  PRICED_PLANS.indexOf(id as (typeof PRICED_PLANS)[number]);
 /** $12.75, but $30 when there are no cents. */
 const price = (amount: number) => {
   const rounded = Math.round(amount * 100) / 100;
@@ -52,56 +53,51 @@ const price = (amount: number) => {
 const planLine = (id: PlanId, yearly: boolean) => {
   const p = PLANS[id];
   if (id === "enterprise")
-    return "Enterprise · unlimited languages · custom pricing";
-  if (id === "free") return "Free · $0 · 1 language · 2,000 words a month";
-  return `${p.name} · ${plural(p.languages, "language")} · ${price(p.monthly * (yearly ? 0.85 : 1))}/month${yearly ? `, billed yearly (${price(p.monthly * 12 * 0.85)} a year)` : ""}`;
+    return "Enterprise · every language · custom pricing";
+  if (id === "free") return "Free · $0 · every language · 2,000 words";
+  return `${p.name} · ${p.words.toLocaleString("en-US")} words · ${price(p.monthly * (yearly ? 0.85 : 1))}/month${yearly ? `, billed yearly (${price(p.monthly * 12 * 0.85)} a year)` : ""}`;
 };
 
-export function SetupWizard({ user, plan, paid, paymentsReady }: Props) {
-  const [step, setStep] = useState(1);
+export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsReady }: Props) {
+  // A new website skips the account security step. Coming back from a payment goes straight to the end, or back to the plan if it failed.
+  const [step, setStep] = useState(returned ? (returned.paid ? 4 : 3) : hasWebsites ? 2 : 1);
   const [twoStep, setTwoStep] = useState(user.twoStepApp);
   const [kind, setKind] = useState<ProjectKind>("wordpress");
   const [siteUrl, setSiteUrl] = useState("");
   const [languages, setLanguages] = useState(1);
+  // About how much text the site has, in its own language, to suggest a plan with enough room.
+  const [siteWords, setSiteWords] = useState(10_000);
   const [yearly, setYearly] = useState(false);
   const [pick, setPick] = useState<PlanId>();
-  const [projectId, setProjectId] = useState("");
-  const [error, setError] = useState("");
+  const [projectId, setProjectId] = useState(returned?.projectId ?? "");
+  const [error, setError] = useState(returned && !returned.paid ? "We couldn’t confirm that payment. If you were charged it will show up in Billing shortly. Otherwise, try again." : "");
   const [paying, setPaying] = useState(false);
   const [pending, setPending] = useState(false);
 
-  // The cheapest plan with room for that many languages, and never lower than the one they already have.
-  const cheapest = PRICED_PLANS.find((id) => PLANS[id].languages >= languages);
+  // Words are counted once per language, so the room needed is the site's words times its languages.
+  const need = siteWords * languages;
+  // The cheapest plan with that much room. Free only counts if this account hasn't used its free website yet.
+  const cheapest = PRICED_PLANS.find((id) => PLANS[id].words >= need && !(id === "free" && freeTaken));
   // Past what the priced plans cover, that's Enterprise.
-  const suggested: PlanId = !cheapest
-    ? "enterprise"
-    : rank(cheapest) > rank(plan.id)
-      ? cheapest
-      : plan.id;
+  const suggested: PlanId = cheapest ?? "enterprise";
   const selected = pick ?? suggested;
   const chosen = PLANS[selected];
   const enterprise = selected === "enterprise";
-  // Nothing to pay now: a plan they already have, or Enterprise (arranged with sales).
-  const free = enterprise || rank(selected) <= rank(plan.id);
+  // Nothing to pay now: Free, or Enterprise (arranged with sales).
+  const free = enterprise || selected === "free";
   const prices = useApi<Prices>("billing/prices");
   const quote = prices.data?.plans[selected]?.[yearly ? "yearly" : "monthly"];
 
-  async function create(
-    draft: { kind: ProjectKind; siteUrl: string },
-    chosenPlan: PlanId,
-  ) {
-    setPending(true);
-    const { error: problem, data } = await api<{ projectId: string }>(
-      "projects",
-      draft,
-    );
-    setPending(false);
-    if (problem || !data) return setError(problem);
-    sessionStorage.removeItem(DRAFT);
-    setError("");
-    setPick(chosenPlan);
+  /** Makes the website, once. If paying fails and they try again, it is the same website. */
+  async function createWebsite() {
+    if (projectId) return projectId;
+    const { error: problem, data } = await api<{ projectId: string; plan: string }>("projects", { kind, siteUrl });
+    if (problem || !data) {
+      setError(problem);
+      return "";
+    }
     setProjectId(data.projectId);
-    setStep(4);
+    return data.projectId;
   }
 
   async function next() {
@@ -109,6 +105,12 @@ export function SetupWizard({ user, plan, paid, paymentsReady }: Props) {
     if (step === 2 && !siteUrl.trim())
       return setError("Enter your website or app address.");
     if (step !== 3) return setStep(step + 1);
+    if (selected === "free" && freeTaken)
+      return setError("Free is already used by another of your websites. Each website has its own plan, so choose a paid plan for this one.");
+
+    setPending(true);
+    const id = await createWebsite();
+    if (!id) return setPending(false);
     if (enterprise) {
       // Tell sales, then carry on with what they have until it's arranged.
       await api("contact", {
@@ -116,53 +118,29 @@ export function SetupWizard({ user, plan, paid, paymentsReady }: Props) {
         email: user.email,
         website: siteUrl,
         languages: String(languages),
-        message: `Enterprise interest from the setup wizard: ${languages} languages, ${siteUrl}.`,
+        message: `Enterprise interest from the setup wizard: about ${siteWords.toLocaleString("en-US")} words in ${languages} languages, ${siteUrl}.`,
       });
     }
-    if (free) return create({ kind, siteUrl }, selected);
+    if (free) {
+      setPending(false);
+      return setStep(4);
+    }
 
-    // A bigger plan: pay first, and carry on from here afterwards.
+    // A paid plan: pay for this website, and carry on from here afterwards.
+    setPending(false);
     setPaying(true);
-    sessionStorage.setItem(
-      DRAFT,
-      JSON.stringify({ kind, siteUrl, languages, plan: selected, yearly }),
-    );
-    const { error: problem, data } = await api<{ url: string }>(
-      "billing/checkout",
-      {
-        plan: selected,
-        interval: yearly ? "yearly" : "monthly",
-        returnTo: "welcome",
-      },
-    );
+    const { error: problem, data } = await api<{ url: string }>("billing/checkout", {
+      projectId: id,
+      plan: selected,
+      interval: yearly ? "yearly" : "monthly",
+      returnTo: "welcome",
+    });
     if (problem || !data?.url) {
       setError(problem);
       return setPaying(false);
     }
     window.location.assign(data.url);
   }
-
-  // Back from Paystack: pick up the saved answers and finish.
-  const resumed = useRef(false);
-  useEffect(() => {
-    if (!paid || resumed.current) return;
-    resumed.current = true;
-    void (async () => {
-      await Promise.resolve(); // after the effect has finished, so the updates below are an ordinary event
-      try {
-        const draft = JSON.parse(sessionStorage.getItem(DRAFT) ?? "null");
-        if (!draft?.siteUrl) return;
-        setKind(draft.kind);
-        setSiteUrl(draft.siteUrl);
-        setLanguages(draft.languages);
-        setYearly(draft.yearly);
-        setStep(3);
-        create({ kind: draft.kind, siteUrl: draft.siteUrl }, draft.plan);
-      } catch {
-        // nothing saved: start again from the first step
-      }
-    })();
-  }, [paid]);
 
   const name = siteUrl
     .trim()
@@ -206,11 +184,9 @@ export function SetupWizard({ user, plan, paid, paymentsReady }: Props) {
         </ol>
         <div className="mt-auto hidden rounded-[14px] border border-night-line bg-night p-5 text-sm leading-normal text-night-text lg:block">
           <p className="mb-2 text-[13px] font-semibold text-gold">
-            {plan.name} plan
+            One plan per website
           </p>
-          {plural(plan.languages, "language")} and{" "}
-          {plan.words.toLocaleString("en-US")} words a month.
-          {plan.id === "free" ? " No card needed." : ""}
+          Every plan includes every language. Each website has its own plan and its own words, so you can add another website whenever you need one.
         </div>
       </aside>
 
@@ -220,7 +196,7 @@ export function SetupWizard({ user, plan, paid, paymentsReady }: Props) {
             Step {step} of 4
           </p>
 
-          {paid && step < 4 && !error && (
+          {returned?.paid && step < 4 && !error && (
             <p
               role="status"
               className="mb-6 rounded-xl bg-success-tint px-4 py-3 text-sm font-semibold text-success"
@@ -295,9 +271,10 @@ export function SetupWizard({ user, plan, paid, paymentsReady }: Props) {
                 Choose your plan
               </h1>
               <p className="mb-4 leading-relaxed text-body">
-                Plans differ by how many languages and words they include. Words
-                count once per language. You’ll pick the actual languages next,
-                in your account.
+                Every plan includes every language. Plans differ by how much
+                translated text your website can have. Words count once per
+                language. You’ll pick the actual languages next, in your
+                account.
               </p>
               <div className="mb-4 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-white px-[18px] py-3.5">
                 <div>
@@ -305,7 +282,8 @@ export function SetupWizard({ user, plan, paid, paymentsReady }: Props) {
                     How many languages do you want to translate into?
                   </b>
                   <p className="mt-0.5 text-[13px] text-muted">
-                    More languages use more words each month.
+                    Each language uses its own words, so more languages need
+                    more room.
                   </p>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -339,6 +317,52 @@ export function SetupWizard({ user, plan, paid, paymentsReady }: Props) {
                   </button>
                 </div>
               </div>
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-white px-[18px] py-3.5">
+                <div>
+                  <b className="text-[15px]">
+                    Roughly how much text is on your site?
+                  </b>
+                  <p className="mt-0.5 text-[13px] text-muted">
+                    A guess is fine. It only helps us suggest a plan.
+                  </p>
+                </div>
+                <Select
+                  aria-label="Roughly how much text is on your site"
+                  className="!mt-0 w-64"
+                  value={String(siteWords)}
+                  onChange={(v) => {
+                    setSiteWords(Number(v));
+                    setPick(undefined);
+                  }}
+                  options={[
+                    {
+                      value: "1500",
+                      label: "A few pages",
+                      hint: "about 1,500 words",
+                    },
+                    {
+                      value: "10000",
+                      label: "A small site",
+                      hint: "about 10,000 words",
+                    },
+                    {
+                      value: "30000",
+                      label: "A business site",
+                      hint: "about 30,000 words",
+                    },
+                    {
+                      value: "80000",
+                      label: "A large site",
+                      hint: "about 80,000 words",
+                    },
+                    {
+                      value: "200000",
+                      label: "A very large site",
+                      hint: "about 200,000 words",
+                    },
+                  ]}
+                />
+              </div>
               <div className="mb-4 inline-flex gap-1 rounded-[10px] bg-[#efefea] p-1">
                 {[false, true].map((value) => (
                   <button
@@ -355,14 +379,16 @@ export function SetupWizard({ user, plan, paid, paymentsReady }: Props) {
               <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                 {PRICED_PLANS.map((id) => {
                   const p = PLANS[id];
-                  const fits = p.languages >= languages;
+                  const fits = p.words >= need;
+                  const used = id === "free" && freeTaken;
                   return (
                     <li key={id}>
                       <button
                         type="button"
                         aria-pressed={selected === id}
+                        disabled={used}
                         onClick={() => setPick(id)}
-                        className="flex h-full w-full flex-col gap-2 rounded-[14px] border-2 border-line bg-white px-3.5 py-4 text-left aria-pressed:border-ink aria-pressed:bg-gold-wash"
+                        className="flex h-full w-full flex-col gap-2 rounded-[14px] border-2 border-line bg-white px-3.5 py-4 text-left aria-pressed:border-ink aria-pressed:bg-gold-wash disabled:cursor-not-allowed disabled:opacity-55"
                       >
                         <span className="flex min-h-[22px] flex-wrap items-center justify-between gap-1 font-display text-base font-bold">
                           {p.name}
@@ -385,15 +411,17 @@ export function SetupWizard({ user, plan, paid, paymentsReady }: Props) {
                               : "per month"}
                         </span>
                         <span className="text-[13px] font-semibold">
-                          {plural(p.languages, "language")} ·{" "}
-                          {p.words.toLocaleString("en-US")} words/mo
+                          {p.words.toLocaleString("en-US")} words · every
+                          language
                         </span>
                         <span
                           className={`text-xs leading-snug ${fits ? "text-success" : "text-danger"}`}
                         >
-                          {fits
-                            ? `✓ Covers your ${plural(languages, "language")}`
-                            : `Only ${plural(p.languages, "language")}, you want ${languages}`}
+                          {used
+                            ? "Already used by another of your websites"
+                            : fits
+                              ? `✓ Room for about ${need.toLocaleString("en-US")} words`
+                              : `You may need about ${need.toLocaleString("en-US")} words`}
                         </span>
                       </button>
                     </li>
@@ -421,10 +449,10 @@ export function SetupWizard({ user, plan, paid, paymentsReady }: Props) {
                       talk to sales
                     </span>
                     <span className="text-[13px] font-semibold">
-                      Unlimited languages · custom words
+                      Every language · custom words
                     </span>
                     <span className="text-xs leading-snug text-success">
-                      ✓ Any number of languages
+                      ✓ As much room as you need
                     </span>
                   </button>
                 </li>
@@ -435,8 +463,8 @@ export function SetupWizard({ user, plan, paid, paymentsReady }: Props) {
                     {planLine(selected, yearly)}
                   </p>
                   <p className="mt-0.5 text-[13px] text-muted">
-                    {!enterprise && chosen.languages < languages
-                      ? `This plan includes ${plural(chosen.languages, "language")}, so only your first ${chosen.languages} will go live. `
+                    {!enterprise && chosen.words < need
+                      ? `Your estimate is more than this plan includes, so some text will wait until there is room. `
                       : ""}
                     {enterprise
                       ? "Our team will contact you within one business day. You can start on Free in the meantime."
@@ -516,7 +544,7 @@ export function SetupWizard({ user, plan, paid, paymentsReady }: Props) {
                   <span className="text-[13px] leading-snug text-body">
                     {enterprise
                       ? "Choose your site language and your first language to translate into. Our team will set up your Enterprise limits."
-                      : `Choose your site language and up to ${plural(chosen.languages, "language")} to translate into.`}
+                      : "Choose your site language and the languages to translate into."}
                   </span>
                 </a>
                 <a
@@ -569,7 +597,7 @@ export function SetupWizard({ user, plan, paid, paymentsReady }: Props) {
             <div className="mt-12 flex justify-between border-t border-line pt-6">
               <button
                 type="button"
-                disabled={step === 1}
+                disabled={step === 1 || (step === 2 && hasWebsites)}
                 onClick={() => setStep(step - 1)}
                 className="min-h-11 px-1 text-[15px] font-semibold text-muted disabled:invisible"
               >

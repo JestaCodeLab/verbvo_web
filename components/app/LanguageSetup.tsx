@@ -4,10 +4,9 @@ import { Check, Search } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { api } from "@/lib/api-client";
-import { card, primaryButton, textLink } from "@/components/styles";
+import { card, primaryButton } from "@/components/styles";
 import { Select } from "@/components/Select";
 import { LANGUAGES, type LanguageCode } from "@/lib/languages";
-import { PLANS } from "@/lib/plans";
 
 const STEPS = [
   "Language of your site",
@@ -26,8 +25,6 @@ const COMMON_SOURCES: [LanguageCode, string][] = [
 type Props = {
   projectId: string;
   siteName: string;
-  planName: string;
-  limit: number;
   initialSource: LanguageCode;
   overviewHref: string;
 };
@@ -36,8 +33,6 @@ type Props = {
 export function LanguageSetup({
   projectId,
   siteName,
-  planName,
-  limit,
   initialSource,
   overviewHref,
 }: Props) {
@@ -47,8 +42,6 @@ export function LanguageSetup({
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
-  const atLimit = targets.length >= limit;
-  const unlimited = limit === Infinity;
 
   const codes = (Object.keys(LANGUAGES) as LanguageCode[]).filter(
     (c) =>
@@ -157,27 +150,10 @@ export function LanguageSetup({
                   Which languages do you want?
                 </h1>
                 <p className="text-[15px] text-body">
-                  Your <b>{planName}</b> plan includes{" "}
-                  {unlimited ? "unlimited" : `up to ${limit}`} translated{" "}
-                  {limit === 1 ? "language" : "languages"}.
+                  Every plan includes every language. Pick the ones your
+                  customers speak.
                 </p>
               </div>
-              {!unlimited && (
-                <div className="text-right">
-                  <p className="font-display text-[28px] font-bold">
-                    {targets.length}{" "}
-                    <span className="text-base text-muted">of {limit}</span>
-                  </p>
-                  <div className="mt-1.5 h-1.5 w-40 rounded-full bg-[#eeeee8]">
-                    <div
-                      className="h-full rounded-full bg-gold"
-                      style={{
-                        width: `${Math.min(100, (targets.length / limit) * 100)}%`,
-                      }}
-                    />
-                  </div>
-                </div>
-              )}
             </div>
             <label className="mb-4 flex items-center gap-2 rounded-[10px] border border-line-strong px-3 focus-within:outline-2 focus-within:outline-gold-deep">
               <Search size={16} aria-hidden="true" className="text-muted" />
@@ -200,7 +176,6 @@ export function LanguageSetup({
                     key={code}
                     type="button"
                     aria-pressed={on}
-                    disabled={!on && atLimit}
                     onClick={() =>
                       setTargets(
                         on
@@ -219,33 +194,6 @@ export function LanguageSetup({
                 <p className="text-sm text-muted">No language matches.</p>
               )}
             </div>
-            {atLimit && !unlimited && (
-              <p className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ink bg-gold-wash px-4 py-3.5 text-sm">
-                <span>
-                  You’ve chosen all {limit}{" "}
-                  {limit === 1 ? "language" : "languages"} on {planName}. Need
-                  more?
-                  {limit >= PLANS.pro.languages && (
-                    <>
-                      {" "}
-                      <b>Enterprise</b> has no language limit.
-                    </>
-                  )}
-                </span>
-                <Link
-                  href={
-                    limit >= PLANS.pro.languages
-                      ? "/contact"
-                      : "/dashboard/settings/billing"
-                  }
-                  className={textLink}
-                >
-                  {limit >= PLANS.pro.languages
-                    ? "Talk to sales →"
-                    : "Upgrade plan →"}
-                </Link>
-              </p>
-            )}
           </>
         )}
 

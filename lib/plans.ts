@@ -1,15 +1,16 @@
 /**
  * Prices in US dollars. Annual is twelve months less 15%.
- * `words` is per month across all languages; `languages` is how many a project can translate into.
- * Keep web/lib/plans.ts in step with this file.
+ * A plan covers one website. `words` is how much translated text that website can have at one time, counted once for
+ * every language. It does not renew. Every plan includes every language.
+ * Keep api/src/config/plans.js in step with this file.
  */
 export const PLANS = {
-  free: { name: "Free", monthly: 0, yearly: 0, words: 2_000, languages: 1, projects: 1, members: 1 },
-  starter: { name: "Starter", monthly: 15, yearly: 153, words: 10_000, languages: 1, projects: 1, members: 2 },
-  business: { name: "Business", monthly: 30, yearly: 306, words: 50_000, languages: 3, projects: 3, members: 5 },
-  pro: { name: "Pro", monthly: 80, yearly: 816, words: 200_000, languages: 5, projects: 10, members: 10 },
+  free: { name: "Free", monthly: 0, yearly: 0, words: 2_000, members: 1 },
+  starter: { name: "Starter", monthly: 15, yearly: 153, words: 40_000, members: 2 },
+  business: { name: "Business", monthly: 30, yearly: 306, words: 100_000, members: 5 },
+  pro: { name: "Pro", monthly: 80, yearly: 816, words: 350_000, members: 10 },
   /** Priced and sized per customer through sales; these are the floor. */
-  enterprise: { name: "Enterprise", monthly: 0, yearly: 0, words: 1_000_000, languages: Infinity, projects: Infinity, members: Infinity },
+  enterprise: { name: "Enterprise", monthly: 0, yearly: 0, words: 1_000_000, members: Infinity },
 } as const;
 
 export type PlanId = keyof typeof PLANS;

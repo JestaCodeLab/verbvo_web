@@ -9,15 +9,15 @@ import { confirmAction, toast } from "@/lib/toast";
 import { formatAmount } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
 import type { Prices } from "@/lib/types";
-import { money, PLANS, plural, PRICED_PLANS, type PlanId } from "@/lib/plans";
+import { money, PLANS, PRICED_PLANS, type PlanId } from "@/lib/plans";
 
-type Props = { current: PlanId; ready: boolean; renewing: boolean };
+type Props = { projectId: string; siteName: string; current: PlanId | "none"; ready: boolean; renewing: boolean };
 
 /** Choosing and paying for a plan. The payment itself happens on Paystack's page. */
-export function PlanPicker({ current, ready, renewing }: Props) {
+export function PlanPicker({ projectId, siteName, current, ready, renewing }: Props) {
   const [yearly, setYearly] = useState(false);
   const [choice, setChoice] = useState<PlanId>(
-    current === "free" ? "starter" : current,
+    current === "free" || current === "none" ? "starter" : current,
   );
   const [pending, setPending] = useState(false);
   const chosen = PLANS[choice];
@@ -29,6 +29,7 @@ export function PlanPicker({ current, ready, renewing }: Props) {
     const { error: problem, data } = await api<{ url: string }>(
       "billing/checkout",
       {
+        projectId,
         plan: choice,
         interval: yearly ? "yearly" : "monthly",
         returnTo: "billing",
@@ -45,7 +46,7 @@ export function PlanPicker({ current, ready, renewing }: Props) {
     <section className={`${card} p-6`}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg">
-          {current === "free" ? "Upgrade your plan" : "Change plan"}
+          {current === "free" || current === "none" ? `Choose a plan for ${siteName}` : `Change the plan for ${siteName}`}
         </h2>
         <div className="inline-flex gap-1 rounded-[10px] bg-[#efefea] p-1">
           {[false, true].map((value) => (
@@ -81,8 +82,7 @@ export function PlanPicker({ current, ready, renewing }: Props) {
                   )}
                 </span>
                 <span className="mt-1 block text-[13px] text-muted">
-                  {plural(plan.languages, "language")} ·{" "}
-                  {plan.words.toLocaleString("en-US")} words / month
+                  {plan.words.toLocaleString("en-US")} words · every language
                 </span>
                 <span className="mt-2.5 block text-[15px] font-bold">
                   {yearly
@@ -130,7 +130,7 @@ export function PlanPicker({ current, ready, renewing }: Props) {
   );
 }
 
-export function CancelPlan() {
+export function CancelPlan({ projectId }: { projectId: string }) {
   const [pending, setPending] = useState(false);
   return (
     <>
@@ -149,10 +149,14 @@ export function CancelPlan() {
           )
             return;
           setPending(true);
-          const { error: problem } = await api("billing/cancel");
+          const { error: problem } = await api("billing/cancel", { projectId });
           setPending(false);
-          if (problem) return void toast.error("Couldn’t cancel your plan", problem);
-          toast.info("Plan cancelled", "It stays active until the end of your paid period.");
+          if (problem)
+            return void toast.error("Couldn’t cancel your plan", problem);
+          toast.info(
+            "Plan cancelled",
+            "It stays active until the end of your paid period.",
+          );
           mutate("billing");
           mutate("me");
         }}

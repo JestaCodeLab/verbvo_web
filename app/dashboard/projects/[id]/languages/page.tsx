@@ -18,25 +18,19 @@ export default function LanguagesPage() {
 
   return (
     <Loadable swr={overview}>
-      {({ project, plan, stats }) => {
-        const limit = plan.languages ?? Infinity;
+      {({ project, stats }) => {
         if (!project.languagesSet) {
           return (
             <LanguageSetup
               projectId={id}
               siteName={project.name}
-              planName={plan.name}
-              limit={limit}
               initialSource={project.sourceLang}
               overviewHref={`/dashboard/projects/${id}`}
             />
           );
         }
         const count = project.targetLangs.length;
-        const allowance =
-          limit === Infinity
-            ? plural(count, "language")
-            : `${count} of ${plural(limit, "language")} used on ${plan.name}`;
+        const allowance = plural(count, "language");
 
         return (
           <>
@@ -106,9 +100,6 @@ export default function LanguagesPage() {
             <AddLanguages
               projectId={id}
               exclude={[project.sourceLang, ...project.targetLangs]}
-              room={limit - count}
-              planName={plan.name}
-              limit={limit}
               onDone={() => overview.mutate()}
             />
           </>

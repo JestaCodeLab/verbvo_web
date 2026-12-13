@@ -20,8 +20,6 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <AppShell
       user={{ name: me.user.name, email: me.user.email, isAdmin: me.user.role === "admin" }}
-      plan={{ name: me.plan.name, words: me.plan.words, canAddProject: me.canAddProject }}
-      used={me.used}
       projects={me.projects}
     >
       {children}

@@ -3,18 +3,18 @@ import type { LanguageCode } from "./languages";
 import type { PlanId } from "./plans";
 import type { ProjectKind } from "./project-kinds";
 
-/** `null` means unlimited (JSON has no Infinity). */
-export type PlanInfo = { id: PlanId; name: string; words: number; languages: number | null; projects: number | null; members: number | null };
+/** "none" is a website that hasn't chosen a plan yet. */
+/** `members: null` means unlimited (JSON has no Infinity). */
+export type PlanInfo = { id: PlanId | "none"; name: string; words: number; members: number | null };
 
 export type Role = "admin" | "translator" | "viewer";
 
+/** One of the person's websites, with its own plan and how much of it is used. */
+export type MyProject = { id: string; name: string; setup: boolean; role: "owner" | Role; siteUrl: string | null; plan: PlanInfo; used: number; paidUntil: string | null };
+
 export type Me = {
   user: { id: string; name: string; email: string; role: "user" | "admin"; twoStepApp: boolean };
-  plan: PlanInfo;
-  used: number;
-  canAddProject: boolean;
-  projects: { id: string; name: string; setup: boolean; role: "owner" | Role; siteUrl: string | null }[];
-  paidUntil: string | null;
+  projects: MyProject[];
   paymentsReady: boolean;
 };
 
@@ -37,12 +37,8 @@ export type TranslationList = { lang: LanguageCode | null; total: number; page: 
 export type KeyList = { projects: (ProjectInfo & { keys: { id: string; lastFour: string; createdAt: string; lastUsedAt: string | null }[] })[] };
 
 export type Billing = {
-  plan: PlanInfo;
-  used: number;
-  projectCount: number;
-  mostLanguages: number;
-  subscription: { interval: "monthly" | "yearly"; periodEnd: string; cancelled: boolean } | null;
-  invoices: { id: string; number: string; plan: string; interval: string; amount: number; fee: number; currency: string; paidAt: string }[];
+  projects: { id: string; name: string; plan: PlanInfo; used: number; languages: number; subscription: { interval: "monthly" | "yearly"; periodEnd: string; cancelled: boolean } | null }[];
+  invoices: { id: string; number: string; site: string | null; plan: string; interval: string; amount: number; fee: number; currency: string; paidAt: string }[];
   paymentsReady: boolean;
   currency: string;
   feePercent: number;

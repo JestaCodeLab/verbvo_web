@@ -22,7 +22,7 @@ export function NotFoundChips() {
           type="button"
           aria-pressed={selected === code}
           onClick={() => setSelected(code)}
-          className={`${bubbleChip} inline-flex items-center gap-2 border border-line-strong bg-white px-4 py-2.5 text-[15px] font-semibold whitespace-nowrap aria-pressed:border-gold aria-pressed:bg-gold aria-pressed:shadow-[0_12px_30px_-14px_rgba(0,0,0,0.35)]`}
+          className={`${bubbleChip} inline-flex items-center gap-2 border border-line-strong bg-card px-4 py-2.5 text-[15px] font-semibold whitespace-nowrap aria-pressed:border-gold aria-pressed:bg-gold aria-pressed:shadow-[0_12px_30px_-14px_rgba(0,0,0,0.35)]`}
         >
           <b className="text-[11px] font-bold tracking-[0.06em] opacity-60">
             {code}

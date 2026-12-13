@@ -1,15 +1,13 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
-import Link from "next/link";
 import { useState } from "react";
 import { LanguagePicker } from "@/components/LanguagePicker";
-import { card, primaryButton, textLink } from "@/components/styles";
+import { card, primaryButton } from "@/components/styles";
 import { mutate } from "swr";
 import { api, request } from "@/lib/api-client";
 import { confirmAction, toast } from "@/lib/toast";
 import { LANGUAGES, type LanguageCode } from "@/lib/languages";
-import { PLANS } from "@/lib/plans";
 
 export function RemoveLanguage({
   projectId,
@@ -37,9 +35,13 @@ export function RemoveLanguage({
         )
           return;
         setPending(true);
-        const { error } = await request("DELETE", `projects/${projectId}/languages/${lang}`);
+        const { error } = await request(
+          "DELETE",
+          `projects/${projectId}/languages/${lang}`,
+        );
         setPending(false);
-        if (error) return void toast.error("Couldn’t remove the language", error);
+        if (error)
+          return void toast.error("Couldn’t remove the language", error);
         toast.success(`${LANGUAGES[lang]} removed`);
         onDone();
       }}
@@ -53,46 +55,14 @@ export function RemoveLanguage({
 export function AddLanguages({
   projectId,
   exclude,
-  room,
-  planName,
-  limit,
   onDone,
 }: {
   projectId: string;
   exclude: LanguageCode[];
-  room: number;
-  planName: string;
-  limit: number;
   onDone: () => void;
 }) {
   const [selected, setSelected] = useState<LanguageCode[]>([]);
   const [pending, setPending] = useState(false);
-
-  if (room <= 0) {
-    return (
-      <section className={`${card} p-6`}>
-        <h2 className="text-lg">Add a language</h2>
-        <p className="mt-2 text-sm text-body">
-          {limit >= PLANS.pro.languages ? (
-            <>
-              {planName} includes {limit} languages and you’re using all {limit}
-              . Move to Enterprise for as many languages as you need.{" "}
-              <Link href="/contact" className={textLink}>
-                Talk to us about Enterprise →
-              </Link>
-            </>
-          ) : (
-            <>
-              You’re using every language on the {planName} plan.{" "}
-              <Link href="/dashboard/settings/billing" className={textLink}>
-                See bigger plans →
-              </Link>
-            </>
-          )}
-        </p>
-      </section>
-    );
-  }
 
   return (
     <form
@@ -105,8 +75,13 @@ export function AddLanguages({
           { targetLangs: selected },
         );
         setPending(false);
-        if (problem) return void toast.error("Couldn’t add the language", problem);
-        toast.success(selected.length > 1 ? `${selected.length} languages added` : "Language added");
+        if (problem)
+          return void toast.error("Couldn’t add the language", problem);
+        toast.success(
+          selected.length > 1
+            ? `${selected.length} languages added`
+            : "Language added",
+        );
         setSelected([]);
         onDone();
         mutate("me");
@@ -120,7 +95,7 @@ export function AddLanguages({
         selected={selected}
         onChange={setSelected}
         exclude={exclude}
-        max={room}
+        max={Infinity}
       />
       <button
         type="submit"

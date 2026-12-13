@@ -59,28 +59,28 @@ export function HeroDemo() {
       />
       <span
         aria-hidden="true"
-        className={`${chip} top-[135px] -left-[45px] bg-ink text-white`}
+        className={`${chip} top-[135px] -left-[45px] bg-deep text-white`}
       >
         <b className={code}>EN</b>Hello
       </span>
       <span
         aria-hidden="true"
-        className={`${chip} top-[210px] -right-9 bg-gold text-ink`}
+        className={`${chip} top-[210px] -right-9 bg-gold text-brand`}
       >
         <b className={code}>FR</b>Bonjour
       </span>
       <span
         aria-hidden="true"
-        className={`${chip} -bottom-5 left-[55%] border border-[#e2e2db] bg-white text-ink`}
+        className={`${chip} -bottom-5 left-[55%] border border-edge bg-card text-ink`}
       >
         <b className={code}>ES</b>Hola
       </span>
-      <div className="relative z-10 overflow-hidden rounded-2xl border border-[#e2e2db] bg-white shadow-[0_24px_60px_-24px_rgba(14,17,22,0.25)]">
+      <div className="relative z-10 overflow-hidden rounded-2xl border border-edge bg-card shadow-[0_24px_60px_-24px_rgba(14,17,22,0.25)]">
         <div className="flex items-center gap-2 border-b border-line bg-surface px-4 py-3">
           {[0, 1, 2].map((i) => (
             <span key={i} className="size-2.5 rounded-full bg-line-strong" />
           ))}
-          <div className="ml-3 flex-1 rounded-md border border-line bg-white px-2.5 py-1.5 font-mono text-xs text-muted">
+          <div className="ml-3 flex-1 rounded-md border border-line bg-card px-2.5 py-1.5 font-mono text-xs text-muted">
             yourstore.com/{lang}/
           </div>
         </div>
@@ -95,7 +95,7 @@ export function HeroDemo() {
                   aria-label={SHOP[code].name}
                   aria-pressed={code === lang}
                   onClick={() => setLang(code)}
-                  className="min-h-8 rounded-[7px] px-3 text-[13px] font-semibold text-muted aria-pressed:bg-white aria-pressed:text-ink aria-pressed:shadow-sm"
+                  className="min-h-8 rounded-[7px] px-3 text-[13px] font-semibold text-muted aria-pressed:bg-card aria-pressed:text-ink aria-pressed:shadow-sm"
                 >
                   {SHOP[code].label}
                 </button>
@@ -103,8 +103,8 @@ export function HeroDemo() {
             </div>
           </div>
           <div lang={lang}>
-            <div className="mb-5 flex h-36 items-end rounded-xl bg-[#efebe3] p-4">
-              <span className="rounded-md bg-ink px-2.5 py-1.5 text-xs font-semibold text-white">
+            <div className="mb-5 flex h-36 items-end rounded-xl bg-sand p-4">
+              <span className="rounded-md bg-deep px-2.5 py-1.5 text-xs font-semibold text-white">
                 {shop.badge}
               </span>
             </div>
@@ -113,7 +113,7 @@ export function HeroDemo() {
               {shop.body}
             </p>
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="rounded-lg bg-ink px-4 py-2.5 text-sm font-semibold text-white">
+              <span className="rounded-lg bg-deep px-4 py-2.5 text-sm font-semibold text-white">
                 {shop.cta}
               </span>
               <span className="rounded-md bg-success-tint px-2 py-1 text-xs font-semibold text-success">

@@ -15,7 +15,7 @@ import type { LanguageCode } from "@/lib/languages";
 import type { PageDetails, StringStatus } from "@/lib/types";
 
 const PILL: Record<StringStatus, { label: string; style: string }> = {
-  ai: { label: "AI translated", style: "bg-[#f1f1ec] text-[#3a3f47]" },
+  ai: { label: "Waiting for approval", style: "bg-[#f1f1ec] text-[#3a3f47]" },
   edited: { label: "Edited by your team", style: "bg-[#eef2ff] text-[#3549a8]" },
   approved: { label: "Approved", style: "bg-success-tint text-success" },
   missing: { label: "Not translated yet", style: "bg-[#fdecea] text-danger" },

@@ -1,4 +1,6 @@
 import { Link2 } from "lucide-react";
+import { type Lang } from "@/lib/i18n";
+import { getT } from "@/lib/i18n-server";
 import { BRAND_LOGOS } from "@/lib/brand-logos";
 
 const nameClass = "font-display text-[19px] font-bold tracking-tight text-ink";
@@ -23,11 +25,12 @@ function Items() {
 }
 
 /** "Works with" strip: the logos slide past in a loop, and stop when hovered or for people who prefer less motion. */
-export function WorksWith() {
+export function WorksWith({ lang }: { lang: Lang }) {
+  const label = getT(lang)("Works with");
   return (
-    <section aria-label="Works with" className="overflow-hidden border-y border-line bg-white py-7">
+    <section aria-label={label} className="overflow-hidden border-y border-line bg-card py-7">
       <div className="mx-auto flex max-w-[1360px] items-center gap-10 px-5 sm:px-8">
-        <p className="flex-none text-sm font-medium tracking-[0.08em] text-muted uppercase max-sm:hidden">Works with</p>
+        <p className="flex-none text-sm font-medium tracking-[0.08em] text-muted uppercase max-sm:hidden">{label}</p>
         <div className="marquee relative min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_8%,#000_92%,transparent)]">
           <div className="marquee-track flex w-max">
             <ul className="flex flex-none items-center gap-14 pr-14">

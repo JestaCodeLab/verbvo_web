@@ -118,7 +118,7 @@ export function Select({ value, onChange, options, placeholder = "Choose…", na
         disabled={disabled}
         onClick={() => (open ? close() : show())}
         onKeyDown={onKeyDown}
-        className="flex h-12 w-full items-center justify-between gap-3 rounded-[10px] border border-line-strong bg-white px-3.5 text-left text-[15px] font-normal text-ink transition-colors hover:border-ink aria-expanded:border-ink disabled:opacity-60"
+        className="flex h-12 w-full items-center justify-between gap-3 rounded-[10px] border border-line-strong bg-card px-3.5 text-left text-[15px] font-normal text-ink transition-colors hover:border-ink aria-expanded:border-ink disabled:opacity-60"
       >
         <span className={`truncate ${selected < 0 ? "text-muted/70" : ""}`}>{selected < 0 ? placeholder : options[selected].label}</span>
         <ChevronDown size={18} aria-hidden="true" className={`shrink-0 text-muted transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
@@ -129,7 +129,7 @@ export function Select({ value, onChange, options, placeholder = "Choose…", na
           id={listId}
           role="listbox"
           aria-label={rest["aria-label"]}
-          className={`select-pop absolute z-40 max-h-64 w-full min-w-48 overflow-auto rounded-xl border border-line bg-white p-1.5 shadow-[0_16px_40px_rgba(14,17,22,0.14)] ${up ? "bottom-full mb-2" : "top-full mt-2"}`}
+          className={`select-pop absolute z-40 max-h-64 w-full min-w-48 overflow-auto rounded-xl border border-line bg-card p-1.5 shadow-[0_16px_40px_rgba(14,17,22,0.14)] ${up ? "bottom-full mb-2" : "top-full mt-2"}`}
         >
           {options.map((o, i) => (
             <li

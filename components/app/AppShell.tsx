@@ -19,13 +19,13 @@ import { TopBar } from "./TopBar";
 
 type Props = {
   user: { name: string; email: string; isAdmin: boolean };
-  plan: { name: string; words: number; canAddProject: boolean };
-  used: number;
   projects: {
     id: string;
     name: string;
     setup: boolean;
     siteUrl: string | null;
+    plan: { id: string; name: string; words: number };
+    used: number;
   }[];
   children: React.ReactNode;
 };
@@ -42,12 +42,10 @@ const initials = (name: string) =>
 function ProjectSwitcher({
   projects,
   current,
-  plan,
   collapsed,
 }: {
   projects: Props["projects"];
   current: Props["projects"][number];
-  plan: Props["plan"];
   collapsed: boolean;
 }) {
   const [open, setOpen] = useState(false);
@@ -117,13 +115,11 @@ function ProjectSwitcher({
           ))}
           <div className="my-1.5 border-t border-[#eeeee8]" />
           <Link
-            href={
-              plan.canAddProject ? "/welcome" : "/dashboard/settings/billing"
-            }
+            href="/welcome?new=1"
             className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold text-gold-deep hover:bg-surface"
           >
             <Plus size={15} aria-hidden="true" />
-            {plan.canAddProject ? "New project" : "Upgrade to add projects"}
+            New website
           </Link>
         </div>
       )}
@@ -131,7 +127,7 @@ function ProjectSwitcher({
   );
 }
 
-export function AppShell({ user, plan, used, projects, children }: Props) {
+export function AppShell({ user, projects, children }: Props) {
   const pathname = usePathname();
   const openId = pathname.match(/^\/dashboard\/projects\/([^/]+)/)?.[1];
   const current = projects.find((p) => p.id === openId) ?? projects[0];
@@ -217,7 +213,6 @@ export function AppShell({ user, plan, used, projects, children }: Props) {
           <ProjectSwitcher
             projects={projects}
             current={current}
-            plan={plan}
             collapsed={collapsed}
           />
         )}
@@ -255,27 +250,28 @@ export function AppShell({ user, plan, used, projects, children }: Props) {
           </Link>
         </nav>
         <div className="mt-auto hidden flex-col gap-3 lg:flex">
-          {!collapsed && (
+          {!collapsed && current && (
             <Link
-              href="/dashboard/settings/billing"
+              href={`/dashboard/settings/billing?project=${current.id}`}
               className="block rounded-xl border border-[#2b2b2b] bg-[#1a1a1a] p-3.5 text-white"
             >
-              <span className="mb-2.5 flex justify-between text-[13px] font-semibold">
-                {plan.name} plan{" "}
-                <span className="text-[#a9afb9]">
-                  {Math.min(100, Math.round((used / plan.words) * 100))}%
-                </span>
-              </span>
-              <Meter
-                label="Words used this month"
-                value={used}
-                max={plan.words}
-                dark
-              />
-              <span className="mt-2 block text-xs text-[#a9afb9]">
-                {used.toLocaleString("en-US")} of{" "}
-                {plan.words.toLocaleString("en-US")} words this month
-              </span>
+              {current.plan.id === "none" ? (
+                <>
+                  <span className="block text-[13px] font-semibold">No plan yet</span>
+                  <span className="mt-1.5 block text-xs text-[#a9afb9]">Choose a plan for {current.name} to start translating.</span>
+                </>
+              ) : (
+                <>
+                  <span className="mb-2.5 flex justify-between text-[13px] font-semibold">
+                    {current.plan.name} plan{" "}
+                    <span className="text-[#a9afb9]">{Math.min(100, Math.round((current.used / current.plan.words) * 100))}%</span>
+                  </span>
+                  <Meter label="Words in use" value={current.used} max={current.plan.words} dark />
+                  <span className="mt-2 block text-xs text-[#a9afb9]">
+                    {current.used.toLocaleString("en-US")} of {current.plan.words.toLocaleString("en-US")} words in use
+                  </span>
+                </>
+              )}
             </Link>
           )}
           <Link
@@ -295,7 +291,7 @@ export function AppShell({ user, plan, used, projects, children }: Props) {
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar
           user={user}
-          planName={plan.name}
+          planName={current?.plan.name ?? ""}
           projectId={current?.id}
           siteUrl={current?.siteUrl ?? null}
           collapsed={collapsed}

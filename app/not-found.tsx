@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Bubble, bubbleShape } from "@/components/Bubble";
 import { MarketingFooter } from "@/components/marketing/MarketingFooter";
+import { ThemeInit } from "@/components/marketing/ThemeInit";
 import { MarketingNav } from "@/components/marketing/MarketingNav";
 import { NotFoundChips } from "@/components/marketing/NotFoundChips";
 
@@ -24,9 +25,10 @@ const LINKS = [
 
 export default function NotFound() {
   return (
-    <div className="flex flex-1 flex-col bg-paper">
+    <div className="mk flex flex-1 flex-col bg-paper">
+      <ThemeInit />
       <Suspense
-        fallback={<div className="h-[77px] border-b border-line bg-white" />}
+        fallback={<div className="h-[77px] border-b border-line bg-card" />}
       >
         <MarketingNav />
       </Suspense>
@@ -72,7 +74,7 @@ export default function NotFound() {
                   fontFamily="Space Grotesk, sans-serif"
                   fontWeight="700"
                   fontSize="190"
-                  fill="#0B0B0B"
+                  fill="currentColor"
                 >
                   ?
                 </text>
@@ -94,13 +96,13 @@ export default function NotFound() {
             <div className="flex flex-wrap justify-center gap-3">
               <Link
                 href="/"
-                className="rounded-xl bg-ink px-5.5 py-3.5 text-[15px] font-semibold text-white"
+                className="rounded-xl bg-deep px-5.5 py-3.5 text-[15px] font-semibold text-white"
               >
                 Back to home
               </Link>
               <Link
                 href="/contact"
-                className="rounded-xl border border-line-strong bg-white px-5.5 py-3.5 text-[15px] font-semibold"
+                className="rounded-xl border border-line-strong bg-card px-5.5 py-3.5 text-[15px] font-semibold"
               >
                 Report a broken link
               </Link>
@@ -115,7 +117,7 @@ export default function NotFound() {
               <li key={href}>
                 <Link
                   href={href}
-                  className="block h-full rounded-2xl border border-line bg-white p-[22px]"
+                  className="block h-full rounded-2xl border border-line bg-card p-[22px]"
                 >
                   <span
                     className={`mb-4 flex size-10 items-center justify-center ${bubbleShape} bg-gold-tint font-display text-[15px] font-bold text-gold-deep`}

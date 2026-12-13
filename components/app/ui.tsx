@@ -13,7 +13,7 @@ export function PageHeader({ title, text, children }: { title: string; text?: Re
 }
 
 const STATUS: Record<TranslationStatus, { label: string; style: string }> = {
-  ai: { label: "AI", style: "bg-gold-tint text-gold-deep" },
+  ai: { label: "Not live yet", style: "bg-gold-tint text-gold-deep" },
   edited: { label: "Edited", style: "bg-[#efefea] text-[#3a3f47]" },
   approved: { label: "Approved", style: "bg-success-tint text-success" },
 };

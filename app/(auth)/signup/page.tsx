@@ -8,7 +8,7 @@ export default function SignupPage() {
   return (
     <AuthScreen
       title="Reach new markets, fast."
-      text="Start free with 1 language and 2,000 words a month. Upgrade to add more languages whenever you’re ready."
+      text="Start free with every language and 2,000 words. Upgrade whenever you need more room."
       points={["REST API and JavaScript SDK", "Edit and approve every translation", "Text is translated once, then reused"]}
       heading="Create your account"
       switchText="Already have one?"

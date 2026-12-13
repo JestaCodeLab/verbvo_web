@@ -4,16 +4,19 @@ import { Check } from "lucide-react";
 import { useState } from "react";
 import { darkButton, field } from "@/components/styles";
 import { Select } from "@/components/Select";
+import { useT } from "@/components/marketing/LangProvider";
 import { api } from "@/lib/api-client";
 
-const INPUTS = [
-  { name: "name", label: "Full name", autoComplete: "name", required: true },
-  { name: "email", label: "Work email", type: "email", autoComplete: "email", required: true },
-  { name: "company", label: "Company", autoComplete: "organization" },
-  { name: "website", label: "Website", placeholder: "https://" },
-];
 
 export function ContactForm() {
+  const t = useT();
+  const volumes = [t("Under 500,000"), t("500,000 – 2 million"), t("2 – 10 million"), t("Over 10 million")];
+  const inputs = [
+    { name: "name", label: t("Full name"), autoComplete: "name", required: true },
+    { name: "email", label: t("Work email"), type: "email", autoComplete: "email", required: true },
+    { name: "company", label: t("Company"), autoComplete: "organization" },
+    { name: "website", label: t("Website"), placeholder: "https://" },
+  ];
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -30,8 +33,8 @@ export function ContactForm() {
         <span className="mx-auto mb-5 flex size-14 items-center justify-center rounded-2xl bg-success-tint text-success">
           <Check size={28} aria-hidden="true" />
         </span>
-        <h2 className="text-3xl">Thanks, we’ll be in touch</h2>
-        <p className="mt-2.5 text-body">Someone from our team will reply by email.</p>
+        <h2 className="text-3xl">{t("Thanks, we’ll be in touch")}</h2>
+        <p className="mt-2.5 text-body">{t("Someone from our team will reply by email.")}</p>
       </div>
     );
   }
@@ -47,30 +50,30 @@ export function ContactForm() {
         setSent(true);
       }}
     >
-      <h2 className="mb-6 text-2xl">Talk to sales</h2>
+      <h2 className="mb-6 text-2xl">{t("Talk to sales")}</h2>
       <div className="grid gap-4 sm:grid-cols-2">
-        {INPUTS.map(({ label, name, ...props }) => (
+        {inputs.map(({ label, name, ...props }) => (
           <label key={name} className="text-sm font-semibold">
             {label}
             <input {...props} {...bind(name)} className={field} />
           </label>
         ))}
         <label className="text-sm font-semibold">
-          Words on your site
+          {t("Words on your site")}
           <Select
-            aria-label="Words on your site"
-            value={values.volume ?? "Under 500,000"}
+            aria-label={t("Words on your site")}
+            value={values.volume ?? volumes[0]}
             onChange={(volume) => setValues((v) => ({ ...v, volume }))}
-            options={["Under 500,000", "500,000 – 2 million", "2 – 10 million", "Over 10 million"].map((o) => ({ value: o, label: o }))}
+            options={volumes.map((o) => ({ value: o, label: o }))}
           />
         </label>
         <label className="text-sm font-semibold">
-          Languages needed
-          <input {...bind("languages")} placeholder="e.g. 12" className={field} />
+          {t("Languages needed")}
+          <input {...bind("languages")} placeholder={t("e.g. 12")} className={field} />
         </label>
       </div>
       <label className="mt-4 block text-sm font-semibold">
-        What are you working on?
+        {t("What are you working on?")}
         <textarea {...bind("message")} rows={4} className={`${field} h-auto py-3`} />
       </label>
       {error && (
@@ -79,7 +82,7 @@ export function ContactForm() {
         </p>
       )}
       <button type="submit" disabled={pending} className={`${darkButton} mt-5 min-h-12 w-full text-base`}>
-        {pending ? "Sending…" : "Send"}
+        {pending ? t("Sending…") : t("Send")}
       </button>
     </form>
   );

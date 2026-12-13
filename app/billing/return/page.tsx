@@ -24,11 +24,13 @@ function Confirm() {
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    api<{ ok: boolean }>("billing/confirm", { reference }).then(({ data, status }) => {
+    const named = (query.get("project") ?? "").slice(0, 40);
+    api<{ ok: boolean; projectId?: string }>("billing/confirm", { reference }).then(({ data, status }) => {
       if (status === 401) return router.replace("/login");
-      router.replace(`${base}?${data?.ok ? "paid" : "failed"}=1`);
+      const project = data?.projectId ?? named;
+      router.replace(`${base}?${data?.ok ? "paid" : "failed"}=1${project ? `&project=${project}` : ""}`);
     });
-  }, [reference, base, router]);
+  }, [reference, base, router, query]);
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-2 p-10 text-center">
