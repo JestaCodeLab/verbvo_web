@@ -13,6 +13,7 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { Bubble } from "@/components/Bubble";
 import { Logo } from "@/components/Logo";
 import { useT } from "@/components/marketing/LangProvider";
 import { Meter } from "./ui";
@@ -196,13 +197,15 @@ export function AppShell({ user, projects, children }: Props) {
   return (
     <div className="flex flex-1 flex-col bg-surface lg:flex-row">
       <div
-        className={`flex flex-col gap-3 border-b border-[#1f1f1f] bg-ink p-3 text-white transition-[width] duration-300 ease-[var(--ease-out)] lg:shrink-0 lg:border-e lg:border-b-0 lg:px-3.5 lg:py-5 ${collapsed ? "lg:w-[76px]" : "lg:w-[248px]"}`}
+        className={`flex flex-col gap-3 border-b border-[#1f1f1f] bg-ink p-3 text-white transition-[width] duration-300 ease-[var(--ease-out)] lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:self-start lg:overflow-y-auto lg:border-e lg:border-b-0 lg:px-3.5 lg:py-5 ${collapsed ? "lg:w-[76px]" : "lg:w-[248px]"}`}
       >
         <div
-          className={`hidden pb-5 lg:block ${collapsed ? "px-0.5" : "px-2.5"}`}
+          className={`hidden pb-5 ${collapsed ? "lg:flex lg:justify-center" : "px-2.5 lg:block"}`}
         >
           {collapsed ? (
-            <Logo href="/dashboard" height={16} className="text-white" />
+            <Link href="/dashboard" aria-label={t("{name} home", { name: "Verbvo" })} className="flex size-11 items-center justify-center rounded-xl hover:bg-white/10">
+              <Bubble size={30} solid />
+            </Link>
           ) : (
             <Logo href="/dashboard" className="text-white" />
           )}
@@ -300,7 +303,7 @@ export function AppShell({ user, projects, children }: Props) {
           collapsed={collapsed}
           onToggle={toggle}
         />
-        <main className="w-full max-w-[1180px] flex-1 p-4 sm:p-7">
+        <main className="w-full flex-1 p-4 sm:p-7">
           {children}
         </main>
         <footer className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 border-t border-line bg-white px-4 py-4 text-[13px] text-muted sm:px-7">

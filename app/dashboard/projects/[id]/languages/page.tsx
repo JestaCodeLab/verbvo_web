@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { WithFlag } from "@/components/LangFlag";
 import { useLanguageName } from "@/components/app/useLanguageName";
 import { useT } from "@/components/marketing/LangProvider";
 import { AddLanguages, RemoveLanguage } from "@/components/app/Languages";
@@ -62,7 +63,7 @@ export default function LanguagesPage() {
                     return (
                       <tr key={lang} className="border-t border-line">
                         <th scope="row" className="font-semibold">
-                          {name(lang)}
+                          <WithFlag code={lang}>{name(lang)}</WithFlag>
                         </th>
                         <td>
                           <code className="font-mono text-[13px]">{lang}</code>

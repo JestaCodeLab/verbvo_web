@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useT } from "@/components/marketing/LangProvider";
+import { Flag } from "@/components/marketing/Flag";
 import { Select } from "@/components/Select";
 import { darkButton } from "@/components/styles";
 import { isLang, LANG_NAMES, type Lang, localePath, LOCALES, splitPath } from "@/lib/i18n";
@@ -85,7 +86,7 @@ export function LanguageWelcome() {
         <p className="mx-auto mt-3 mb-7 max-w-xs text-[15px] leading-normal text-body">{t("Choose the language you’d like to read Verbvo in.")}</p>
         <div className="text-start text-sm font-semibold">
           {t("Language")}
-          <Select aria-label={t("Language")} value={choice} onChange={(v) => isLang(v) && setChoice(v)} options={LOCALES.map((code) => ({ value: code, label: LANG_NAMES[code] }))} />
+          <Select aria-label={t("Language")} value={choice} onChange={(v) => isLang(v) && setChoice(v)} options={LOCALES.map((code) => ({ value: code, label: LANG_NAMES[code], icon: <Flag lang={code} /> }))} />
         </div>
         <button type="button" onClick={save} className={`${darkButton} mt-4 min-h-12 w-full text-sm tracking-wide uppercase`}>
           {t("Save preferences")}

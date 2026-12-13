@@ -412,5 +412,11 @@
  "Couldn’t change your password": "تعذّر تغيير كلمة المرور",
  "Couldn’t verify the code": "تعذّر التحقق من الرمز",
  "Couldn’t send a new code": "تعذّر إرسال رمز جديد",
- "Check your inbox.": "تحقق من بريدك الوارد."
+ "Check your inbox.": "تحقق من بريدك الوارد.",
+ "Your profile": "ملفك الشخصي",
+ "Plan & billing": "الباقة والفوترة",
+ "Sign out": "تسجيل الخروج",
+ "Account menu": "قائمة الحساب",
+ "Sign out of Verbvo?": "تسجيل الخروج من Verbvo؟",
+ "You’ll need to sign in again to get back into your account.": "ستحتاج إلى تسجيل الدخول مرة أخرى للعودة إلى حسابك."
 }

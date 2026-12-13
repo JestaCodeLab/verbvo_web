@@ -718,5 +718,11 @@
  "You own this team already.": "Você já é dono desta equipe.",
  "Your current password is wrong.": "Sua senha atual está errada.",
  "Your password is wrong.": "Sua senha está errada.",
- "Your role on this team doesn’t allow that.": "Sua função nesta equipe não permite isso."
+ "Your role on this team doesn’t allow that.": "Sua função nesta equipe não permite isso.",
+ "Enter the full address, starting with https://, for example https://yourdomain.com.": "Digite o endereço completo, começando por https://, por exemplo https://seudominio.com.",
+ "Lost your phone? Set up a new app": "Perdeu o celular? Configure um novo app",
+ "Reset the authenticator app?": "Redefinir o app autenticador?",
+ "Your old app stops working right away and your other devices are signed out. You’ll set up a new app now.": "Seu app antigo para de funcionar na hora e seus outros dispositivos são desconectados. Você vai configurar um novo app agora.",
+ "Reset app": "Redefinir o app",
+ "Enter your password to reset the authenticator app": "Digite sua senha para redefinir o app autenticador"
 }

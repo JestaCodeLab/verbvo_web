@@ -412,5 +412,11 @@
  "Couldn’t change your password": "No se pudo cambiar tu contraseña",
  "Couldn’t verify the code": "No se pudo verificar el código",
  "Couldn’t send a new code": "No se pudo enviar un código nuevo",
- "Check your inbox.": "Revisa tu bandeja de entrada."
+ "Check your inbox.": "Revisa tu bandeja de entrada.",
+ "Your profile": "Tu perfil",
+ "Plan & billing": "Plan y facturación",
+ "Sign out": "Cerrar sesión",
+ "Account menu": "Menú de la cuenta",
+ "Sign out of Verbvo?": "¿Cerrar sesión en Verbvo?",
+ "You’ll need to sign in again to get back into your account.": "Tendrás que volver a iniciar sesión para entrar en tu cuenta."
 }

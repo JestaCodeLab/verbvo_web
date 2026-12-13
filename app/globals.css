@@ -216,6 +216,15 @@ html[data-theme="dark"]:has(.mk) body {
   animation: drawer-in 0.28s var(--ease-out) both;
 }
 
+/*
+ * Sections animate in with a transform, which gives each its own stacking layer, so a dropdown opening near the bottom
+ * of one section was painted over by the next. The section with an open dropdown (or menu) goes on top.
+ */
+main section:has([aria-expanded="true"]) {
+  position: relative;
+  z-index: 30;
+}
+
 @keyframes pop-in {
   from {
     opacity: 0;

@@ -3,6 +3,7 @@
 import { Check, Search } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { LangFlag } from "@/components/LangFlag";
 import { useLanguageName } from "@/components/app/useLanguageName";
 import { useT } from "@/components/marketing/LangProvider";
 import { api } from "@/lib/api-client";
@@ -117,9 +118,12 @@ export function LanguageSetup({
                   }}
                   className="flex items-center justify-between rounded-xl border-2 border-line bg-card px-4 py-3.5 text-start aria-pressed:border-ink aria-pressed:bg-gold-wash"
                 >
-                  <span>
-                    <b className="block text-[15px]">{name(code)}</b>
-                    <span className="text-[13px] text-muted">{native}</span>
+                  <span className="flex items-center gap-3">
+                    <LangFlag code={code} size={28} />
+                    <span>
+                      <b className="block text-[15px]">{name(code)}</b>
+                      <span className="text-[13px] text-muted">{native}</span>
+                    </span>
                   </span>
                   {source === code && <Check size={16} aria-hidden="true" />}
                 </button>
@@ -135,7 +139,7 @@ export function LanguageSetup({
                   setSource(next as LanguageCode);
                   setTargets(targets.filter((t) => t !== next));
                 }}
-                options={others.map((c) => ({ value: c, label: name(c) }))}
+                options={others.map((c) => ({ value: c, label: name(c), icon: <LangFlag code={c} /> }))}
               />
             </label>
           </>

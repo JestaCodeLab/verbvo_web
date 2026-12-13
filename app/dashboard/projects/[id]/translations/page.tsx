@@ -8,6 +8,7 @@ import { Suspense, useState } from "react";
 import { mutate } from "swr";
 import { LanguagesFirst } from "@/components/app/Locked";
 import { Loadable } from "@/components/app/Loadable";
+import { WithFlag } from "@/components/LangFlag";
 import { useLanguageName } from "@/components/app/useLanguageName";
 import { EmptyState, PageHeader } from "@/components/app/ui";
 import { useT } from "@/components/marketing/LangProvider";
@@ -312,7 +313,7 @@ function PagesTable({ id, d, onChange }: { id: string; d: PagesOverview; onChang
                 <th scope="col">{t("Words")}</th>
                 {langs.map((l) => (
                   <th key={l} scope="col">
-                    {name(l)}
+                    <WithFlag code={l}>{name(l)}</WithFlag>
                   </th>
                 ))}
                 <th scope="col">{t("SEO")}</th>

@@ -12,6 +12,12 @@ import { useApi } from "@/lib/hooks";
 import type { Prices } from "@/lib/types";
 import { money, PLANS, PRICED_PLANS, type PlanId } from "@/lib/plans";
 
+const DETAILS: Record<string, { blurb: string; features: string[] }> = {
+  starter: { blurb: "For personal or early-stage sites.", features: ["Translation memory", "Custom switcher"] },
+  business: { blurb: "For small businesses going multilingual.", features: ["Everything in Starter", "Import / export", "5 team members"] },
+  pro: { blurb: "For growing companies in several markets.", features: ["Everything in Business", "Review workflow & roles", "Priority support"] },
+};
+
 type Props = { projectId: string; siteName: string; current: PlanId | "none"; ready: boolean; renewing: boolean };
 
 /** Choosing and paying for a plan. The payment itself happens on Paystack's page. */
@@ -64,32 +70,39 @@ export function PlanPicker({ projectId, siteName, current, ready, renewing }: Pr
           ))}
         </div>
       </div>
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid gap-4 lg:grid-cols-3">
         {PRICED_PLANS.filter((id) => id !== "free").map((id) => {
           const plan = PLANS[id];
+          const on = choice === id;
+          const info = DETAILS[id];
           return (
             <li key={id}>
               <button
                 type="button"
-                aria-pressed={choice === id}
+                aria-pressed={on}
                 onClick={() => setChoice(id)}
-                className="h-full w-full rounded-xl border-2 border-line p-4 text-start aria-pressed:border-ink aria-pressed:bg-gold-wash"
+                className={`relative flex h-full w-full flex-col rounded-2xl border-2 p-5 text-start transition-[border-color,background-color,box-shadow] ${on ? "border-ink bg-gold-wash shadow-[0_10px_30px_-18px_rgba(14,17,22,0.5)]" : "border-line bg-card hover:border-line-strong"}`}
               >
-                <span className="flex items-center justify-between font-display font-bold">
-                  {plan.name}
-                  {id === current && (
-                    <span className="flex items-center gap-1 font-sans text-xs font-semibold text-gold-deep">
-                      <Check size={14} aria-hidden="true" /> {t("Current")}
+                <span className="flex items-center justify-between gap-2">
+                  <span className="font-display text-xl font-bold">{plan.name}</span>
+                  <span className="flex items-center gap-2">
+                    {id === "pro" && <span className="rounded-full bg-gold px-2 py-1 text-[11px] font-bold text-brand">{t("Best value")}</span>}
+                    {id === current && <span className="rounded-full bg-surface px-2 py-1 text-[11px] font-semibold text-gold-deep">{t("Current")}</span>}
+                    <span aria-hidden="true" className={`flex size-6 items-center justify-center rounded-full border-2 ${on ? "border-ink bg-ink text-white" : "border-line-strong"}`}>
+                      {on && <Check size={14} />}
                     </span>
-                  )}
+                  </span>
                 </span>
-                <span className="mt-1 block text-[13px] text-muted">
-                  {t("{n} words · every language", { n: t.n(plan.words) })}
-                </span>
-                <span className="mt-2.5 block text-[15px] font-bold">
-                  {yearly
-                    ? t("{price}/yr", { price: money(plan.yearly) })
-                    : t("{price}/mo", { price: money(plan.monthly) })}
+                <span className="mt-1.5 block min-h-10 text-[13px] leading-snug text-muted">{t(info.blurb)}</span>
+                <span className="mt-4 block font-display text-4xl font-bold">{money(yearly ? plan.yearly : plan.monthly)}</span>
+                <span className="mb-4 block text-xs text-muted">{yearly ? t("per year · 15% off") : t("per month")}</span>
+                <span className="flex flex-col gap-2.5 border-t border-line pt-4 text-[13.5px]">
+                  {[t("{n} words in total", { n: t.n(plan.words) }), t("All languages"), t("One website"), ...info.features.map((f) => t(f))].map((item) => (
+                    <span key={item} className="flex gap-2.5">
+                      <Check size={15} aria-hidden="true" className="mt-0.5 shrink-0 text-success" />
+                      {item}
+                    </span>
+                  ))}
                 </span>
               </button>
             </li>

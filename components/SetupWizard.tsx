@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useT } from "@/components/marketing/LangProvider";
 import type { T } from "@/lib/i18n";
 import { api } from "@/lib/api-client";
+import { fullSiteUrl } from "@/lib/site-url";
 import { formatAmount } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
 import type { Prices } from "@/lib/types";
@@ -44,6 +45,8 @@ type Props = {
   freeTaken: boolean;
   /** Just came back from Paystack. `projectId` is the website the payment was for. */
   returned?: { projectId: string; paid: boolean };
+  /** A website started earlier that is waiting on payment: setup carries on from the plan step. */
+  pending?: { id: string; kind: ProjectKind | null; siteUrl: string | null } | null;
   paymentsReady: boolean;
 };
 
@@ -60,21 +63,21 @@ const planLine = (t: T, id: PlanId, yearly: boolean) => {
   return yearly ? `${monthly}${t(", billed yearly ({price} a year)", { price: price(p.monthly * 12 * 0.85) })}` : monthly;
 };
 
-export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsReady }: Props) {
+export function SetupWizard({ user, hasWebsites, freeTaken, returned, pending: unfinished, paymentsReady }: Props) {
   const t = useT();
   const STEPS = steps(t);
   const KINDS = kinds(t);
   // A new website skips the account security step. Coming back from a payment goes straight to the end, or back to the plan if it failed.
-  const [step, setStep] = useState(returned ? (returned.paid ? 4 : 3) : hasWebsites ? 2 : 1);
+  const [step, setStep] = useState(returned ? (returned.paid ? 4 : 3) : unfinished?.siteUrl ? 3 : hasWebsites ? 2 : 1);
   const [twoStep, setTwoStep] = useState(user.twoStepApp);
-  const [kind, setKind] = useState<ProjectKind>("wordpress");
-  const [siteUrl, setSiteUrl] = useState("");
+  const [kind, setKind] = useState<ProjectKind>(unfinished?.kind ?? "wordpress");
+  const [siteUrl, setSiteUrl] = useState(unfinished?.siteUrl ?? "");
   const [languages, setLanguages] = useState(1);
   // About how much text the site has, in its own language, to suggest a plan with enough room.
   const [siteWords, setSiteWords] = useState(10_000);
   const [yearly, setYearly] = useState(false);
   const [pick, setPick] = useState<PlanId>();
-  const [projectId, setProjectId] = useState(returned?.projectId ?? "");
+  const [projectId, setProjectId] = useState(returned?.projectId ?? unfinished?.id ?? "");
   const [error, setError] = useState(returned && !returned.paid ? t("We couldn’t confirm that payment. If you were charged it will show up in Billing shortly. Otherwise, try again.") : "");
   const [paying, setPaying] = useState(false);
   const [pending, setPending] = useState(false);
@@ -93,10 +96,10 @@ export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsRe
   const prices = useApi<Prices>("billing/prices");
   const quote = prices.data?.plans[selected]?.[yearly ? "yearly" : "monthly"];
 
-  /** Makes the website, once. If paying fails and they try again, it is the same website. */
+  /** Makes the website with the plan chosen. If paying fails and they try again, it is the same website. */
   async function createWebsite() {
-    if (projectId) return projectId;
-    const { error: problem, data } = await api<{ projectId: string; plan: string }>("projects", { kind, siteUrl });
+    // Asking again is safe: the API updates the same unfinished website rather than making a second one.
+    const { error: problem, data } = await api<{ projectId: string; plan: string }>("projects", { kind, siteUrl, plan: selected });
     if (problem || !data) {
       setError(t(problem));
       return "";
@@ -107,8 +110,11 @@ export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsRe
 
   async function next() {
     setError("");
-    if (step === 2 && !siteUrl.trim())
-      return setError(t("Enter your website or app address."));
+    if (step === 2) {
+      const full = fullSiteUrl(siteUrl);
+      if (!full) return setError(t("Enter the full address, starting with https://, for example https://yourdomain.com."));
+      setSiteUrl(full);
+    }
     if (step !== 3) return setStep(step + 1);
     if (selected === "free" && freeTaken)
       return setError(t("Free is already used by another of your websites. Each website has its own plan, so choose a paid plan for this one."));
@@ -258,8 +264,11 @@ export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsRe
                 <input
                   value={siteUrl}
                   onChange={(e) => setSiteUrl(e.target.value)}
+                  // Leaving https:// off is fine: it is added when they move on.
+                  onBlur={() => setSiteUrl((v) => fullSiteUrl(v) ?? v)}
                   maxLength={200}
-                  placeholder="https://nordicgoods.com"
+                  inputMode="url"
+                  placeholder="https://yourdomain.com"
                   autoComplete="url"
                   className={`${field} h-[52px]`}
                 />

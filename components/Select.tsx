@@ -3,7 +3,7 @@
 import { Check, ChevronDown } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
-export type SelectOption = { value: string; label: string; hint?: string };
+export type SelectOption = { value: string; label: string; hint?: string; icon?: React.ReactNode };
 
 type Props = {
   value: string;
@@ -120,7 +120,7 @@ export function Select({ value, onChange, options, placeholder = "Choose…", na
         onKeyDown={onKeyDown}
         className="flex h-12 w-full items-center justify-between gap-3 rounded-[10px] border border-line-strong bg-card px-3.5 text-start text-[15px] font-normal text-ink transition-colors hover:border-ink aria-expanded:border-ink disabled:opacity-60"
       >
-        <span className={`truncate ${selected < 0 ? "text-muted/70" : ""}`}>{selected < 0 ? placeholder : options[selected].label}</span>
+        <span className={`flex min-w-0 items-center gap-2.5 ${selected < 0 ? "text-muted/70" : ""}`}>{selected >= 0 && options[selected].icon}<span className="truncate">{selected < 0 ? placeholder : options[selected].label}</span></span>
         <ChevronDown size={18} aria-hidden="true" className={`shrink-0 text-muted transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
@@ -141,9 +141,12 @@ export function Select({ value, onChange, options, placeholder = "Choose…", na
               onClick={() => choose(i)}
               className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-sm ${i === active ? "bg-surface" : ""} ${i === selected ? "font-semibold" : ""}`}
             >
-              <span className="min-w-0">
-                <span className="block truncate">{o.label}</span>
-                {o.hint && <span className="block text-[13px] font-normal text-muted">{o.hint}</span>}
+              <span className="flex min-w-0 items-center gap-2.5">
+                {o.icon}
+                <span className="min-w-0">
+                  <span className="block truncate">{o.label}</span>
+                  {o.hint && <span className="block text-[13px] font-normal text-muted">{o.hint}</span>}
+                </span>
               </span>
               {i === selected && <Check size={16} aria-hidden="true" className="shrink-0 text-gold-deep" />}
             </li>

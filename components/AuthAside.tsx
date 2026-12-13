@@ -17,7 +17,7 @@ export function AuthAside({
 }) {
   const to = useLocalePath();
   return (
-    <aside className="relative hidden w-[40%] max-w-[560px] flex-col gap-10 overflow-hidden bg-ink p-12 text-white lg:flex">
+    <aside className="relative hidden w-[40%] max-w-[560px] flex-col gap-10 overflow-hidden bg-ink p-12 text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:self-start">
       <Bubble size={420} opacity={0.16} className="absolute -end-[150px] -bottom-[150px]" />
       <Bubble solid size={56} opacity={0.21} className="absolute end-[200px] bottom-[210px]" />
       <Logo href={to("/")} className="text-white" height={28} />

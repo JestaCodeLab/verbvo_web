@@ -412,5 +412,11 @@
  "Couldn’t change your password": "Ihr Passwort konnte nicht geändert werden",
  "Couldn’t verify the code": "Der Code konnte nicht bestätigt werden",
  "Couldn’t send a new code": "Ein neuer Code konnte nicht gesendet werden",
- "Check your inbox.": "Prüfen Sie Ihren Posteingang."
+ "Check your inbox.": "Prüfen Sie Ihren Posteingang.",
+ "Your profile": "Ihr Profil",
+ "Plan & billing": "Tarif & Abrechnung",
+ "Sign out": "Abmelden",
+ "Account menu": "Kontomenü",
+ "Sign out of Verbvo?": "Von Verbvo abmelden?",
+ "You’ll need to sign in again to get back into your account.": "Sie müssen sich erneut anmelden, um wieder in Ihr Konto zu kommen."
 }

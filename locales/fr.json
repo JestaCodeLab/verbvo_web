@@ -412,5 +412,11 @@
  "Couldn’t change your password": "Impossible de changer votre mot de passe",
  "Couldn’t verify the code": "Impossible de vérifier le code",
  "Couldn’t send a new code": "Impossible d’envoyer un nouveau code",
- "Check your inbox.": "Consultez votre boîte de réception."
+ "Check your inbox.": "Consultez votre boîte de réception.",
+ "Your profile": "Votre profil",
+ "Plan & billing": "Forfait et facturation",
+ "Sign out": "Se déconnecter",
+ "Account menu": "Menu du compte",
+ "Sign out of Verbvo?": "Se déconnecter de Verbvo ?",
+ "You’ll need to sign in again to get back into your account.": "Vous devrez vous reconnecter pour accéder de nouveau à votre compte."
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, ChevronDown, CircleHelp, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
+import { Bell, ChevronDown, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -242,7 +242,7 @@ export function TopBar({ user, planName, projectId, siteUrl, collapsed, onToggle
   const live = siteUrl ? (/^https?:\/\//i.test(siteUrl) ? siteUrl : `https://${siteUrl}`) : null;
   const base = projectId ? `/dashboard/projects/${projectId}` : "/dashboard";
   return (
-    <header className="relative z-20 flex h-16 items-center gap-4 border-b border-line bg-white px-4 sm:px-7">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b border-line bg-white px-4 sm:px-7">
       <button type="button" onClick={onToggle} aria-label={collapsed ? t("Expand sidebar") : t("Collapse sidebar")} title={collapsed ? t("Expand sidebar") : t("Collapse sidebar")} className="flex size-11 items-center justify-center rounded-[10px] border border-line text-[#3a3f47] transition-colors hover:bg-surface max-lg:hidden">
         {collapsed ? <PanelLeftOpen size={20} aria-hidden="true" /> : <PanelLeftClose size={20} aria-hidden="true" />}
       </button>
@@ -254,9 +254,6 @@ export function TopBar({ user, planName, projectId, siteUrl, collapsed, onToggle
         )}
         <LanguageSwitcher onPick={setAppLang} />
         <SearchMenu base={base} />
-        <a href="/developers" target="_blank" rel="noopener" aria-label={t("Help")} className={`${iconButton} max-sm:hidden`}>
-          <CircleHelp size={20} aria-hidden="true" />
-        </a>
         <Notifications projectId={projectId} />
         <UserMenu user={user} planName={planName} />
       </div>

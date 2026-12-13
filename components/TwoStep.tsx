@@ -34,7 +34,7 @@ export function TwoStep({ email, enabled, onChange }: Props) {
   const [code, setCode] = useState("");
   const [codes, setCodes] = useState<string[]>([]);
   const [password, setPassword] = useState("");
-  const [action, setAction] = useState<"disable" | "backup-codes">("disable");
+  const [action, setAction] = useState<"disable" | "backup-codes" | "reset">("disable");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
 
@@ -68,11 +68,18 @@ export function TwoStep({ email, enabled, onChange }: Props) {
   async function confirmPassword(e: React.FormEvent) {
     e.preventDefault();
     setPending(true);
-    const { error: problem, data } = await api<{ backupCodes?: string[] }>(`auth/2fa/${action}`, { password });
+    const { error: problem, data } = await api<{ backupCodes?: string[]; qr?: string; key?: string }>(`auth/2fa/${action}`, { password });
     setPending(false);
     if (problem) return setError(t(problem));
     setError("");
     setPassword("");
+    if (action === "reset" && data?.qr && data.key) {
+      // The old app is gone; set up the new one right here.
+      setSetup({ qr: data.qr, key: data.key });
+      setCode("");
+      setStage("setup");
+      return done(false);
+    }
     if (action === "disable") {
       setStage("idle");
       return done(false);
@@ -81,9 +88,11 @@ export function TwoStep({ email, enabled, onChange }: Props) {
     setStage("codes");
   }
 
-  const ask = async (next: "disable" | "backup-codes") => {
+  const ask = async (next: "disable" | "backup-codes" | "reset") => {
     const ok = await confirmAction(
-      next === "disable"
+      next === "reset"
+        ? { title: t("Reset the authenticator app?"), text: t("Your old app stops working right away and your other devices are signed out. You’ll set up a new app now."), confirmLabel: t("Reset app"), danger: true }
+        : next === "disable"
         ? { title: t("Turn off the authenticator app?"), text: t("Your account will be protected by email codes only."), confirmLabel: t("Turn off"), danger: true }
         : { title: t("Get new backup codes?"), text: t("Your current backup codes stop working."), confirmLabel: t("Get new codes"), danger: true },
     );
@@ -170,6 +179,9 @@ export function TwoStep({ email, enabled, onChange }: Props) {
             <button type="button" onClick={() => ask("backup-codes")} className="text-gold-deep">
               {t("Get new backup codes")}
             </button>
+            <button type="button" onClick={() => ask("reset")} className="text-gold-deep">
+              {t("Lost your phone? Set up a new app")}
+            </button>
             <button type="button" onClick={() => ask("disable")} className="text-danger">
               {t("Turn off")}
             </button>
@@ -179,7 +191,7 @@ export function TwoStep({ email, enabled, onChange }: Props) {
         {stage === "password" && (
           <form onSubmit={confirmPassword} className="mt-4 border-t border-line pt-4">
             <label htmlFor="twostep-password" className="text-sm font-semibold">
-              {action === "disable" ? t("Enter your password to turn off the authenticator app") : t("Enter your password to get new backup codes")}
+              {action === "disable" ? t("Enter your password to turn off the authenticator app") : action === "reset" ? t("Enter your password to reset the authenticator app") : t("Enter your password to get new backup codes")}
             </label>
             <PasswordInput id="twostep-password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
             <div className="mt-3 flex gap-2.5">

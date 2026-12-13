@@ -15,6 +15,8 @@ export type MyProject = { id: string; name: string; setup: boolean; role: "owner
 export type Me = {
   user: { id: string; name: string; email: string; role: "user" | "admin"; twoStepApp: boolean };
   projects: MyProject[];
+  /** A website started in the setup wizard and waiting on its first payment. */
+  pendingProject: { id: string; kind: ProjectKind | null; siteUrl: string | null } | null;
   paymentsReady: boolean;
 };
 

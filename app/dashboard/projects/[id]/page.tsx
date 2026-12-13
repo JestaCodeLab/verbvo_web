@@ -5,6 +5,7 @@ import { Clock, Globe } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Loadable } from "@/components/app/Loadable";
+import { WithFlag } from "@/components/LangFlag";
 import { useLanguageName } from "@/components/app/useLanguageName";
 import { useT } from "@/components/marketing/LangProvider";
 import { EmptyState, Meter, PageHeader, StatusChip } from "@/components/app/ui";
@@ -170,7 +171,7 @@ export default function ProjectPage() {
                               href={`/dashboard/projects/${id}/translations?lang=${r.lang}`}
                               className="hover:underline"
                             >
-                              {name(r.lang)}
+                              <WithFlag code={r.lang}>{name(r.lang)}</WithFlag>
                             </Link>
                           </th>
                           <td>{t.n(r.total)}</td>

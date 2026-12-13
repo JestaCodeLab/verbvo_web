@@ -3,6 +3,7 @@
 import { Mail, Pencil, RotateCw, Trash2, Users, X } from "lucide-react";
 import { Fragment, useState } from "react";
 import { Loadable } from "@/components/app/Loadable";
+import { WithFlag } from "@/components/LangFlag";
 import { useLanguageName } from "@/components/app/useLanguageName";
 import { useT } from "@/components/marketing/LangProvider";
 import type { T } from "@/lib/i18n";
@@ -75,7 +76,7 @@ function LanguageChecks({ options, value, onChange }: { options: LanguageCode[];
       <div className="flex flex-wrap gap-x-5 gap-y-2.5">
         {options.map((code) => (
           <Checkbox key={code} checked={value.includes(code)} onChange={(e) => onChange(e.target.checked ? [...value, code] : value.filter((c) => c !== code))}>
-            {name(code)}
+            <WithFlag code={code}>{name(code)}</WithFlag>
           </Checkbox>
         ))}
       </div>

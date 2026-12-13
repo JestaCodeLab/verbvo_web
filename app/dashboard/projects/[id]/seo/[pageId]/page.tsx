@@ -8,6 +8,7 @@ import { useState } from "react";
 import { mutate } from "swr";
 import { Loadable } from "@/components/app/Loadable";
 import { EmptyState } from "@/components/app/ui";
+import { LangFlag } from "@/components/LangFlag";
 import { useLanguageName } from "@/components/app/useLanguageName";
 import { useT } from "@/components/marketing/LangProvider";
 import type { T } from "@/lib/i18n";
@@ -262,6 +263,7 @@ function Report({ id, pageKey, data }: { id: string; pageKey: string; data: SeoR
             {data.langs.map((l) => (
               <button key={l.lang} type="button" role="tab" aria-selected={l.lang === lang} onClick={() => setLang(l.lang)} className="-mb-px flex items-center gap-2 border-b-2 border-transparent px-3.5 py-2.5 text-sm font-semibold text-muted transition-colors aria-selected:border-ink aria-selected:text-ink">
                 <span className={`size-2 rounded-full ${dot[l.status]}`} />
+                <LangFlag code={l.lang} size={16} />
                 {name(l.lang)}
               </button>
             ))}

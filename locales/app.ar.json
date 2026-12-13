@@ -718,5 +718,11 @@
  "You own this team already.": "أنت مالك هذا الفريق بالفعل.",
  "Your current password is wrong.": "كلمة مرورك الحالية غير صحيحة.",
  "Your password is wrong.": "كلمة مرورك غير صحيحة.",
- "Your role on this team doesn’t allow that.": "دورك في هذا الفريق لا يسمح بذلك."
+ "Your role on this team doesn’t allow that.": "دورك في هذا الفريق لا يسمح بذلك.",
+ "Enter the full address, starting with https://, for example https://yourdomain.com.": "أدخل العنوان كاملًا بدءًا من https://، مثل https://yourdomain.com.",
+ "Lost your phone? Set up a new app": "هل فقدت هاتفك؟ أعدّ تطبيقًا جديدًا",
+ "Reset the authenticator app?": "إعادة تعيين تطبيق المصادقة؟",
+ "Your old app stops working right away and your other devices are signed out. You’ll set up a new app now.": "يتوقف تطبيقك القديم عن العمل فورًا ويُسجَّل خروج أجهزتك الأخرى. ستُعدّ تطبيقًا جديدًا الآن.",
+ "Reset app": "إعادة تعيين التطبيق",
+ "Enter your password to reset the authenticator app": "أدخل كلمة مرورك لإعادة تعيين تطبيق المصادقة"
 }
