@@ -26,6 +26,11 @@ Content-Type: application/json
 
 { "to": "fr", "content": ["Add to cart"] }`;
 
+const SCRIPT = `<!-- Paste before </head> on every page -->
+<script src="https://api.verbvo.com/v1/script.js"
+  data-key="vb_pub_…"
+  defer></script>`;
+
 const RESPONSE = `200 OK
 
 {
@@ -38,11 +43,10 @@ const RESPONSE = `200 OK
 export default async function DevelopersPage({ params }: Props) {
   const t = getT(await routeLang(params));
   const stacks = [
-    ["api/v1", "REST API", t("Any language, any backend."), true],
-    ["@verbvo/sdk", "JavaScript", t("Server-side JavaScript and Node."), true],
-    ["@verbvo/react", "React", t("Provider, hook and switcher."), false],
-    ["@verbvo/next", "Next.js", t("Server rendering and localised routes."), false],
-    ["<script>", t("Script tag"), t("Any website, any CMS. One line."), false],
+    ["WordPress", t("WordPress plugin"), t("Upload a zip and your site is live in every language."), "/wordpress"],
+    ["<script>", t("Script tag"), t("Any website, any CMS. One line."), "#script"],
+    ["@verbvo/sdk", "JavaScript", t("Server-side JavaScript and Node."), "#api"],
+    ["api/v1", "REST API", t("Any language, any backend."), "#api"],
   ] as const;
   const notes = [
     [t("Up to 100 strings"), t("and 20,000 characters in one request.")],
@@ -58,7 +62,7 @@ export default async function DevelopersPage({ params }: Props) {
           <div>
             <Eyebrow dark>{t("Verbvo for developers")}</Eyebrow>
             <h1 className="mt-3.5 mb-5 text-4xl leading-[1.06] sm:text-[56px]">{t("Ship your app in every language.")}</h1>
-            <p className="mb-7 text-lg leading-relaxed text-night-text">{t("A JavaScript SDK and a REST API. Translations are cached, and your original text shows if anything goes wrong.")}</p>
+            <p className="mb-7 text-lg leading-relaxed text-night-text">{t("A WordPress plugin, a script tag, a JavaScript SDK and a REST API. Translations are cached, and your original text shows if anything goes wrong.")}</p>
             <div className="flex flex-wrap gap-3">
               <MLink href="/signup" className="rounded-[10px] bg-white px-5 py-3.5 text-[15px] font-semibold text-brand">
                 {t("Get an API key")}
@@ -74,18 +78,27 @@ export default async function DevelopersPage({ params }: Props) {
 
       <section className="mx-auto max-w-[1360px] px-5 pt-[88px] pb-12 sm:px-8">
         <h2 className="mb-8 text-3xl sm:text-[40px]">{t("Pick your stack")}</h2>
-        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
-          {stacks.map(([tag, title, text, ready]) => (
-            <div key={title} className="rounded-[14px] border border-line p-5">
-              <p className="mb-3 flex items-center justify-between gap-2 font-mono text-[13px] text-gold-deep">
-                {tag}
-                {!ready && <span className="rounded-full bg-surface px-2 py-0.5 font-sans text-[11px] font-semibold text-muted">{t("Soon")}</span>}
-              </p>
+        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+          {stacks.map(([tag, title, text, href]) => (
+            <MLink key={title} href={href} className="block rounded-[14px] border border-line p-5 transition-colors hover:border-ink">
+              <p className="mb-3 font-mono text-[13px] text-gold-deep">{tag}</p>
               <h3 className="mb-1.5 text-lg">{title}</h3>
               <p className="text-sm leading-normal text-body">{text}</p>
-            </div>
+            </MLink>
           ))}
         </div>
+        <p className="mt-5 text-sm text-muted">{t("A website connects one way. Pick the plugin, the script tag or the API, not several.")}</p>
+      </section>
+
+      <section id="script" className="mx-auto max-w-[1360px] scroll-mt-6 px-5 pt-12 pb-12 sm:px-8">
+        <h2 className="mb-3 text-3xl">{t("Script tag")}</h2>
+        <p className="mb-6 max-w-2xl leading-relaxed text-body">
+          {t("For sites that can’t run a plugin. Paste one line before the closing head tag. It translates the page in the visitor’s browser, with a public key that only works on your website and only fetches approved translations.")}
+        </p>
+        <div className="rounded-[14px] bg-deep p-5">
+          <pre className="overflow-x-auto font-mono text-sm leading-7 text-[#d7dbe2]">{SCRIPT}</pre>
+        </div>
+        <p className="mt-4 max-w-2xl text-sm text-muted">{t("Leave something out with data-verbvo=\"ignore\". Search engines may not see translations made in the browser, so for SEO use the plugin or the SDK.")}</p>
       </section>
 
       <section id="api" className="mx-auto max-w-[1360px] scroll-mt-6 px-5 pt-12 pb-24 sm:px-8">

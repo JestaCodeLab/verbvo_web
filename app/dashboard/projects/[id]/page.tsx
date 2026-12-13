@@ -141,7 +141,7 @@ export default function ProjectPage() {
               ))}
             </dl>
 
-            <div className="grid items-start gap-5 xl:grid-cols-[2fr_1fr]">
+            <div className="grid items-start gap-5">
               <section className={`${card} overflow-hidden`}>
                 <div className="flex items-center justify-between gap-3 p-5">
                   <h2 className="text-lg">{t("Languages")}</h2>

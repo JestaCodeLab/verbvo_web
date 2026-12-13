@@ -23,9 +23,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function WordPressPage({ params }: Props) {
   const t = getT(await routeLang(params));
   const steps = [
-    [t("Install the plugin"), t("Search “verbvo” in Plugins → Add New, then install and activate.")],
-    [t("Paste your project key"), t("Create a free account, copy your key and paste it into Settings → verbvo.")],
-    [t("Pick your languages"), t("Your site is translated and the switcher appears.")],
+    [t("Download and install"), t("Sign in, download the zip from Settings → Developers, then upload it in WordPress under Plugins → Add New → Upload Plugin and activate it.")],
+    [t("Paste your secret key"), t("Create a key in Settings → Developers and paste it into the Verbvo page in your WordPress menu. Your languages appear on their own.")],
+    [t("Pick your languages"), t("Your site is translated at /fr/, /es/ and so on, and the language switcher appears.")],
   ];
   const content = [t("Posts & pages"), t("Menus & widgets"), t("WooCommerce products"), t("Cart & checkout"), t("Order emails"), t("SEO titles & meta"), t("Custom fields"), t("Forms & buttons"), t("Image alt text")];
   const menu = [t("Dashboard"), t("Posts"), t("Pages"), t("Products"), "Verbvo", t("Settings")];
@@ -33,8 +33,7 @@ export default async function WordPressPage({ params }: Props) {
     <>
       <section className="mx-auto grid max-w-[1360px] items-center gap-14 px-5 pt-16 pb-16 sm:px-8 lg:grid-cols-2 lg:pt-20">
         <div>
-          {/* Remove once the plugin is in the WordPress directory. */}
-          <span className="inline-block rounded-full bg-gold-tint px-3 py-1.5 text-[13px] font-semibold text-gold-deep">{t("Plugin coming soon")}</span>
+          <span className="inline-block rounded-full bg-gold-tint px-3 py-1.5 text-[13px] font-semibold text-gold-deep">{t("Plugin available")}</span>
           <h1 className="mt-4 mb-5 text-4xl leading-[1.06] sm:text-[58px]">{t("Translate your WordPress site without touching a line of code.")}</h1>
           <p className="mb-7 max-w-[520px] text-lg leading-relaxed text-body">
             {t("Install the plugin, choose your languages and you’re live. Posts, pages, menus, products and checkout are all translated, and kept up to date as you publish.")}
@@ -114,9 +113,11 @@ export default async function WordPressPage({ params }: Props) {
         items={[
           [t("What happens if I uninstall it?"), t("Your original site is untouched. Translations stay in your Verbvo account if you reinstall later.")],
           [t("Does it work with multisite?"), t("Yes. Connect each site as its own project.")],
+          [t("Can I also add the script tag?"), t("No. A website connects one way. Use the plugin on WordPress and the script tag on sites that can’t run a plugin. If both are on, the script stays off.")],
+          [t("Do I need to pay to try it?"), t("No. The free plan includes every language and 2,000 translated words.")],
         ]}
       />
-      <CtaBand title={t("Get your account ready.")} text={t("Set up your languages now and connect WordPress when the plugin arrives.")} action={t("Start free")} />
+      <CtaBand title={t("Get your account ready.")} text={t("Create your account, download the plugin and connect it in a few minutes.")} action={t("Start free")} />
     </>
   );
 }

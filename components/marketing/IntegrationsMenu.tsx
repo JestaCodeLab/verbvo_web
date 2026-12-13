@@ -17,7 +17,7 @@ function useItems() {
     {
       href: "/wordpress",
       title: "WordPress",
-      text: t("Plugin coming soon"),
+      text: t("Plugin available"),
       blurb: t("Install the plugin, choose your languages and you’re live. Posts, pages, menus, products and checkout are all translated, and kept up to date as you publish."),
       cta: t("Learn more →"),
       icon: (
@@ -42,8 +42,8 @@ function useItems() {
     {
       href: "/developers",
       title: t("Custom"),
-      text: t("SDK & REST API"),
-      blurb: t("Call one function from your server, or use the REST API. Translations are cached, and your original text shows if anything goes wrong."),
+      text: t("Script tag, SDK & REST API"),
+      blurb: t("Add one script tag, call one function from your server, or use the REST API. Translations are cached, and your original text shows if anything goes wrong."),
       cta: t("Read the docs"),
       icon: <Code2 size={24} aria-hidden="true" />,
       preview: (
