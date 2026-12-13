@@ -2,23 +2,51 @@
 
 import { Globe } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 import { ApiKeys } from "@/components/ApiKeys";
+import { pluginActive, ScriptTag } from "@/components/app/ScriptTag";
 import { CodeTabs } from "@/components/CodeTabs";
 import { Loadable } from "@/components/app/Loadable";
 import { EmptyState } from "@/components/app/ui";
 import { useT } from "@/components/marketing/LangProvider";
 import { primaryButton, textLink } from "@/components/styles";
-import { API_URL } from "@/lib/api-client";
+import { API_URL, request } from "@/lib/api-client";
 import { codeSamples } from "@/lib/code-samples";
 import { useApi } from "@/lib/hooks";
-import type { KeyList } from "@/lib/types";
+import { toast } from "@/lib/toast";
+import type { KeyList, PluginInfo } from "@/lib/types";
 
 export default function DevelopersPage() {
   const t = useT();
   const list = useApi<KeyList>("keys");
+  const plugin = useApi<PluginInfo>("plugin");
+  const known = list.data?.projects ?? [];
+  // A website uses the plugin or the script, not both: the card steps aside once the plugin is in use.
+  const scriptOpen = known.filter((p) => !pluginActive(p.connections));
+  const [starting, setStarting] = useState(false);
+  const release = plugin.data?.available ? plugin.data : null;
+
+  /** Checks the session first, which renews an expired one, because the download is a plain page load. */
+  async function downloadPlugin() {
+    setStarting(true);
+    const { error } = await request("GET", "plugin");
+    setStarting(false);
+    if (error) return void toast.error(t("Couldn’t start the download"), t(error));
+    // The file comes from the API, not a page of this site.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign(`${API_URL}/v1/plugin/download`);
+  }
   const downloads = [
-    { icon: "WP", title: t("WordPress plugin"), text: t("For WordPress 6.0+ and WooCommerce. Paste your key after installing."), ready: false, action: t("Not released yet") },
-    { icon: "</>", title: t("Script tag"), text: t("Any website or CMS. One line before the closing head tag."), ready: false, action: t("Not released yet") },
+    {
+      icon: "WP",
+      title: t("WordPress plugin"),
+      text: release ? t("Upload it in WordPress under Plugins → Add New. Then paste your API key.") : t("For WordPress and WooCommerce. Paste your key after installing."),
+      ready: !!release,
+      action: release ? t("Download v{version}", { version: release.version }) : t("Not released yet"),
+      onClick: release ? downloadPlugin : undefined,
+      meta: release ? `${(release.size / 1024).toFixed(0)} KB` : undefined,
+    },
+    { icon: "</>", title: t("Script tag"), text: t("Any website or CMS. One line before the closing head tag."), ready: scriptOpen.length > 0, action: scriptOpen.length ? t("Get the snippet ↓") : known.length ? t("Your website uses the plugin") : t("Add a website first"), href: scriptOpen.length ? `#script-tag-${scriptOpen[0].id}` : undefined, badge: !scriptOpen.length && known.length ? t("Not needed") : undefined },
     { icon: "{ }", title: "JavaScript SDK", text: t("Server-side JavaScript and Node. Translate strings in one call."), ready: false, action: t("Not published to npm yet") },
     { icon: "API", title: t("REST API"), text: t("Any language, any backend. POST text, get translations back."), ready: true, action: t("API reference →"), href: "/developers#api" },
   ];
@@ -35,11 +63,18 @@ export default function DevelopersPage() {
                 <div key={d.title} className="flex flex-col gap-2.5 rounded-[14px] border border-line bg-card p-[18px]">
                   <span className="flex items-center justify-between">
                     <span className="flex size-9 items-center justify-center rounded-[10px] bg-gold-tint font-mono text-xs font-bold">{d.icon}</span>
-                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${d.ready ? "bg-success-tint text-success" : "bg-surface text-muted"}`}>{d.ready ? t("Available") : t("Coming soon")}</span>
+                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${d.ready ? "bg-success-tint text-success" : "bg-surface text-muted"}`}>{d.ready ? t("Available") : (d.badge ?? t("Coming soon"))}</span>
                   </span>
                   <b className="text-[15px]">{d.title}</b>
                   <span className="text-[13px] leading-snug text-body">{d.text}</span>
-                  {d.href ? (
+                  {d.onClick ? (
+                    <span className="mt-auto flex items-center gap-3">
+                      <button type="button" onClick={d.onClick} disabled={starting} className={`${primaryButton} !min-h-10 !px-4 !text-[13px]`}>
+                        {starting ? t("Starting…") : d.action}
+                      </button>
+                      {d.meta && <span className="text-xs text-muted">{d.meta}</span>}
+                    </span>
+                  ) : d.href ? (
                     <Link href={d.href} className={`${textLink} mt-auto text-[13px]`}>
                       {d.action}
                     </Link>
@@ -64,7 +99,10 @@ export default function DevelopersPage() {
             />
           )}
           {projects.map((p) => (
-            <ApiKeys key={p.id} projectId={p.id} projectName={p.name} keys={p.keys} onChange={() => list.mutate()} />
+            <div key={p.id} className="flex flex-col gap-5">
+              <ApiKeys projectId={p.id} projectName={p.name} keys={p.keys} onChange={() => list.mutate()} />
+              <ScriptTag projectId={p.id} projectName={p.name} siteUrl={p.siteUrl} publicKey={p.publicKey} connections={p.connections} onChange={() => list.mutate()} />
+            </div>
           ))}
 
           {projects.length > 0 && (

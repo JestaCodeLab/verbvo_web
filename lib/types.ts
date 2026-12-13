@@ -23,7 +23,10 @@ export type Me = {
 export type TranslationStatus = "ai" | "edited" | "approved";
 export type LanguageStats = { total: number; ai: number; edited: number; approved: number };
 
-export type ProjectInfo = { id: string; name: string; kind: ProjectKind | null; siteUrl: string | null; sourceLang: LanguageCode; targetLangs: LanguageCode[]; languagesSet: boolean };
+/** How a site reached Verbvo: the WordPress plugin, the SDK or the REST API, with the version and when it last did. */
+export type Connections = Partial<Record<"wordpress" | "sdk" | "script" | "api", { version: string | null; at: string }>>;
+
+export type ProjectInfo = { id: string; name: string; kind: ProjectKind | null; siteUrl: string | null; sourceLang: LanguageCode; targetLangs: LanguageCode[]; languagesSet: boolean; connections: Connections };
 
 export type Overview = {
   project: ProjectInfo;
@@ -36,7 +39,10 @@ export type Overview = {
 export type TranslationRow = { id: string; source: string; text: string; status: TranslationStatus; updatedAt: string };
 export type TranslationList = { lang: LanguageCode | null; total: number; page: number; perPage: number; counts: LanguageStats; rows: TranslationRow[] };
 
-export type KeyList = { projects: (ProjectInfo & { keys: { id: string; lastFour: string; createdAt: string; lastUsedAt: string | null }[] })[] };
+export type PluginInfo = { available: false } | { available: true; version: string; size: number; publishedAt: string; notes: string; fileName: string };
+export type ApiKeyRow = { id: string; lastFour: string; createdAt: string; lastUsedAt: string | null; canCopy: boolean; connection: { type: "wordpress" | "sdk" | "script" | "api"; version: string | null } | null };
+export type UnlockStatus = { unlocked: boolean; until: string | null; app: boolean };
+export type KeyList = { projects: (ProjectInfo & { publicKey: string; keys: ApiKeyRow[] })[] };
 
 export type Billing = {
   projects: { id: string; name: string; plan: PlanInfo; used: number; languages: number; subscription: { interval: "monthly" | "yearly"; periodEnd: string; cancelled: boolean } | null }[];

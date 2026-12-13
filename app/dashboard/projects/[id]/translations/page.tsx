@@ -10,6 +10,7 @@ import { LanguagesFirst } from "@/components/app/Locked";
 import { Loadable } from "@/components/app/Loadable";
 import { WithFlag } from "@/components/LangFlag";
 import { useLanguageName } from "@/components/app/useLanguageName";
+import { ConnectionStatus } from "@/components/app/ConnectionStatus";
 import { EmptyState, PageHeader } from "@/components/app/ui";
 import { useT } from "@/components/marketing/LangProvider";
 import type { T } from "@/lib/i18n";
@@ -77,6 +78,7 @@ function Screen({ id }: { id: string }) {
   const tab: Tab = TABS.find((x) => x === query.get("tab")) ?? "pages";
   const key = `projects/${id}/pages`;
   const data = useApi<PagesOverview>(key, { revalidateOnFocus: true });
+  const project = useApi<Overview>(`projects/${id}`);
 
   async function exportCsv() {
     try {
@@ -113,6 +115,10 @@ function Screen({ id }: { id: string }) {
                 </button>
               </div>
             </PageHeader>
+
+            <div className="mb-[18px]">
+              <ConnectionStatus connections={project.data?.project.connections ?? {}} />
+            </div>
 
             <div role="tablist" aria-label={t("Translations")} className="mb-[18px] flex gap-1 border-b border-edge">
               {tabs.map(([key, label, count]) => (
