@@ -1,19 +1,21 @@
 "use client";
 
+import { Clock, Globe } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Loadable } from "@/components/app/Loadable";
-import { Meter, PageHeader, StatusChip } from "@/components/app/ui";
+import { useLanguageName } from "@/components/app/useLanguageName";
+import { useT } from "@/components/marketing/LangProvider";
+import { EmptyState, Meter, PageHeader, StatusChip } from "@/components/app/ui";
 import { card, darkButton, primaryButton, textLink } from "@/components/styles";
 import { useApi, useMe } from "@/lib/hooks";
-import { LANGUAGES } from "@/lib/languages";
 import type { Overview } from "@/lib/types";
-
-const date = (d: string) =>
-  new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 
 export default function ProjectPage() {
   const { id } = useParams<{ id: string }>();
+  const t = useT();
+  const name = useLanguageName();
+  const date = (d: string) => new Date(d).toLocaleDateString(t.lang === "en" ? "en-GB" : t.lang, { day: "numeric", month: "short" });
   const overview = useApi<Overview>(`projects/${id}`);
   const { data: me } = useMe();
 
@@ -31,37 +33,34 @@ export default function ProjectPage() {
           whole ? `${Math.round((part / whole) * 100)}%` : "—";
         const tiles = [
           {
-            label: "Words in use",
-            value: used.toLocaleString("en-US"),
-            note: `of ${plan.words.toLocaleString("en-US")} on ${plan.name}`,
+            label: t("Words in use"),
+            value: t.n(used),
+            note: t("of {words} on {plan}", { words: t.n(plan.words), plan: plan.name }),
           },
           {
-            label: "Translated strings",
-            value: strings.toLocaleString("en-US"),
-            note: "Reused for free from now on",
+            label: t("Translated strings"),
+            value: t.n(strings),
+            note: t("Reused for free from now on"),
           },
           {
-            label: "Approved",
+            label: t("Approved"),
             value: share(approved, strings),
-            note: `${(strings - approved).toLocaleString("en-US")} still to review`,
+            note: t("{n} still to review", { n: t.n(strings - approved) }),
           },
           {
-            label: "Languages",
+            label: t("Languages"),
             value: String(project.targetLangs.length),
-            note: "Every language is included",
+            note: t("Every language is included"),
           },
         ];
 
         return (
           <>
             <PageHeader
-              title={`Welcome, ${me?.user.name.split(" ")[0] ?? ""}`.replace(
-                /, $/,
-                "",
-              )}
+              title={me ? t("Welcome, {name}", { name: me.user.name.split(" ")[0] }) : t("Welcome")}
               text={
                 setup
-                  ? `${project.name} · ${LANGUAGES[project.sourceLang]} → ${project.targetLangs.map((l) => LANGUAGES[l]).join(", ")}`
+                  ? `${project.name} · ${name(project.sourceLang)} → ${project.targetLangs.map((l) => name(l)).join(", ")}`
                   : project.name
               }
             >
@@ -70,7 +69,7 @@ export default function ProjectPage() {
                   href={`/dashboard/projects/${id}/languages`}
                   className={darkButton}
                 >
-                  Manage languages
+                  {t("Manage languages")}
                 </Link>
               )}
             </PageHeader>
@@ -78,18 +77,16 @@ export default function ProjectPage() {
             {plan.id === "none" && (
               <section className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-ink bg-gold-wash p-6">
                 <div>
-                  <h2 className="text-lg">Choose a plan for {project.name}</h2>
+                  <h2 className="text-lg">{t("Choose a plan for {name}", { name: project.name })}</h2>
                   <p className="mt-1 text-sm text-body">
-                    Each website has its own plan. Until you choose one, new
-                    text can’t be translated. Anything already live keeps
-                    working.
+                    {t("Each website has its own plan. Until you choose one, new text can’t be translated. Anything already live keeps working.")}
                   </p>
                 </div>
                 <Link
                   href={`/dashboard/settings/billing?project=${id}`}
                   className={primaryButton}
                 >
-                  Choose a plan
+                  {t("Choose a plan")}
                 </Link>
               </section>
             )}
@@ -97,17 +94,16 @@ export default function ProjectPage() {
             {!setup && (
               <section className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-ink bg-gold-wash p-6">
                 <div>
-                  <h2 className="text-lg">Set up your languages</h2>
+                  <h2 className="text-lg">{t("Set up your languages")}</h2>
                   <p className="mt-1 text-sm text-body">
-                    Choose your site’s language and what to translate into. It
-                    takes about two minutes.
+                    {t("Choose your site’s language and what to translate into. It takes about two minutes.")}
                   </p>
                 </div>
                 <Link
                   href={`/dashboard/projects/${id}/languages`}
                   className={primaryButton}
                 >
-                  Set up languages
+                  {t("Set up languages")}
                 </Link>
               </section>
             )}
@@ -115,31 +111,30 @@ export default function ProjectPage() {
             {setup && !strings && (
               <section className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-ink bg-gold-wash p-6">
                 <div>
-                  <h2 className="text-lg">Make your first translation</h2>
+                  <h2 className="text-lg">{t("Make your first translation")}</h2>
                   <p className="mt-1 text-sm text-body">
-                    Create an API key and send some text. It will show up here
-                    to review.
+                    {t("Create an API key and send some text. It will show up here to review.")}
                   </p>
                 </div>
                 <Link
                   href="/dashboard/settings/developers"
                   className={primaryButton}
                 >
-                  Get your API key
+                  {t("Get your API key")}
                 </Link>
               </section>
             )}
 
             <dl className="mb-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {tiles.map((t) => (
-                <div key={t.label} className={`${card} p-5`}>
+              {tiles.map((tile) => (
+                <div key={tile.label} className={`${card} p-5`}>
                   <dt className="text-[13px] font-medium text-muted">
-                    {t.label}
+                    {tile.label}
                   </dt>
                   <dd className="mt-2 mb-1 font-display text-3xl font-bold">
-                    {t.value}
+                    {tile.value}
                   </dd>
-                  <dd className="text-[13px] text-muted">{t.note}</dd>
+                  <dd className="text-[13px] text-muted">{tile.note}</dd>
                 </div>
               ))}
             </dl>
@@ -147,22 +142,22 @@ export default function ProjectPage() {
             <div className="grid items-start gap-5 xl:grid-cols-[2fr_1fr]">
               <section className={`${card} overflow-hidden`}>
                 <div className="flex items-center justify-between gap-3 p-5">
-                  <h2 className="text-lg">Languages</h2>
+                  <h2 className="text-lg">{t("Languages")}</h2>
                   <Link
                     href={`/dashboard/projects/${id}/translations`}
                     className={`${textLink} text-sm`}
                   >
-                    Review translations →
+                    {t("Review translations →")}
                   </Link>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[480px] text-left text-sm [&_td]:px-5 [&_td]:py-3.5 [&_th]:px-5 [&_th]:py-3.5">
                     <thead className="bg-paper text-xs uppercase tracking-wider text-muted">
                       <tr>
-                        <th scope="col">Language</th>
-                        <th scope="col">Strings</th>
+                        <th scope="col">{t("Language")}</th>
+                        <th scope="col">{t("Strings")}</th>
                         <th scope="col" className="w-[40%]">
-                          Approved
+                          {t("Approved")}
                         </th>
                       </tr>
                     </thead>
@@ -174,15 +169,15 @@ export default function ProjectPage() {
                               href={`/dashboard/projects/${id}/translations?lang=${r.lang}`}
                               className="hover:underline"
                             >
-                              {LANGUAGES[r.lang]}
+                              {name(r.lang)}
                             </Link>
                           </th>
-                          <td>{r.total.toLocaleString("en-US")}</td>
+                          <td>{t.n(r.total)}</td>
                           <td>
                             <div className="flex items-center gap-3">
                               <div className="flex-1">
                                 <Meter
-                                  label={`${LANGUAGES[r.lang]} approved`}
+                                  label={t("{language} approved", { language: name(r.lang) })}
                                   value={r.approved}
                                   max={r.total || 1}
                                 />
@@ -196,8 +191,17 @@ export default function ProjectPage() {
                       ))}
                       {!rows.length && (
                         <tr className="border-t border-line">
-                          <td colSpan={3} className="text-muted">
-                            No languages yet.
+                          <td colSpan={3}>
+                            <EmptyState
+                              icon={Globe}
+                              title={t("No languages yet")}
+                              text={t("Choose the languages your site should be translated into.")}
+                              action={
+                                <Link href={`/dashboard/projects/${id}/languages`} className={primaryButton}>
+                                  {t("Set up languages")}
+                                </Link>
+                              }
+                            />
                           </td>
                         </tr>
                       )}
@@ -207,19 +211,17 @@ export default function ProjectPage() {
               </section>
 
               <section className={`${card} p-5`}>
-                <h2 className="mb-3 text-lg">Recent translations</h2>
-                {!recent.length && (
-                  <p className="text-sm text-muted">Nothing yet.</p>
-                )}
+                <h2 className="mb-3 text-lg">{t("Recent translations")}</h2>
+                {!recent.length && <EmptyState icon={Clock} title={t("No translations yet")} text={t("Text you translate will show up here to review.")} />}
                 <ul className="flex flex-col gap-3.5">
-                  {recent.map((t) => (
-                    <li key={t.id} className="text-sm">
-                      <p className="mb-1 line-clamp-2" lang={t.lang} dir="auto">
-                        {t.text}
+                  {recent.map((item) => (
+                    <li key={item.id} className="text-sm">
+                      <p className="mb-1 line-clamp-2" lang={item.lang} dir="auto">
+                        {item.text}
                       </p>
                       <p className="flex items-center gap-2 text-[13px] text-muted">
-                        <StatusChip status={t.status} />
-                        {LANGUAGES[t.lang]} · {date(t.updatedAt)}
+                        <StatusChip status={item.status} />
+                        {name(item.lang)} · {date(item.updatedAt)}
                       </p>
                     </li>
                   ))}

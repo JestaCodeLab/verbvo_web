@@ -2,14 +2,21 @@
 
 import { createContext, useContext, useEffect, useMemo } from "react";
 import { type Lang, localePath, makeT, type T } from "@/lib/i18n";
+import { writeLangCookie } from "@/lib/lang-cookie";
 
 const Context = createContext<T>(makeT("en"));
 
 /** Gives the client components of the marketing site their language and its text. */
-export function LangProvider({ lang, dictionary, children }: { lang: Lang; dictionary: Record<string, string>; children: React.ReactNode }) {
+/** `remember` is off in the dashboard, where the saved choice is the source of the language rather than a result of it. */
+export function LangProvider({ lang, dictionary, remember = true, children }: { lang: Lang; dictionary: Record<string, string>; remember?: boolean; children: React.ReactNode }) {
   const t = useMemo(() => makeT(lang, dictionary), [lang, dictionary]);
 
   // The root layout is shared with the app, so it can't know the language; correct <html lang> here.
+  // Opening a page in a language is a choice: remember it for the next page and the next visit.
+  useEffect(() => {
+    if (remember) writeLangCookie(lang);
+  }, [lang, remember]);
+
   useEffect(() => {
     const root = document.documentElement;
     const before = root.lang;

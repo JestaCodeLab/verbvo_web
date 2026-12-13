@@ -1,39 +1,42 @@
 "use client";
 
-import { Mail, Pencil, RotateCw, Trash2, X } from "lucide-react";
+import { Mail, Pencil, RotateCw, Trash2, Users, X } from "lucide-react";
 import { Fragment, useState } from "react";
 import { Loadable } from "@/components/app/Loadable";
+import { useLanguageName } from "@/components/app/useLanguageName";
+import { useT } from "@/components/marketing/LangProvider";
+import type { T } from "@/lib/i18n";
 import { Checkbox } from "@/components/Checkbox";
+import { EmptyState } from "@/components/app/ui";
 import { Select } from "@/components/Select";
 import { card, darkButton, field, primaryButton, secondaryButton } from "@/components/styles";
 import { api, request } from "@/lib/api-client";
 import { useApi } from "@/lib/hooks";
-import { LANGUAGES, type LanguageCode } from "@/lib/languages";
-import { plural } from "@/lib/plans";
+import type { LanguageCode } from "@/lib/languages";
 import { confirmAction, toast } from "@/lib/toast";
 import type { Role, TeamData } from "@/lib/types";
 import { mutate } from "swr";
 
-const ROLE_OPTIONS = [
-  { value: "translator", label: "Translator", hint: "Edits and approves text" },
-  { value: "admin", label: "Admin", hint: "Languages, keys and team" },
-  { value: "viewer", label: "Viewer", hint: "Read only" },
+const roleOptions = (t: T) => [
+  { value: "translator", label: t("Translator"), hint: t("Edits and approves text") },
+  { value: "admin", label: t("Admin"), hint: t("Languages, keys and team") },
+  { value: "viewer", label: t("Viewer"), hint: t("Read only") },
 ];
 const ROLE_CHIP: Record<string, string> = {
   owner: "bg-ink text-white",
   admin: "bg-gold-tint text-gold-deep",
-  translator: "bg-[#efefea] text-[#3a3f47]",
-  viewer: "bg-[#efefea] text-[#3a3f47]",
+  translator: "bg-surface text-strong",
+  viewer: "bg-surface text-strong",
 };
-const ROLE_CARDS = [
-  ["Owner", "Everything, including billing and deleting the project."],
-  ["Admin", "Languages, API keys, translations and publishing. No billing."],
-  ["Translator", "Edit and approve text in their assigned languages."],
-  ["Viewer", "Sees translations and stats. Can’t change anything."],
+const roleCards = (t: T) => [
+  [t("Owner"), t("Everything, including billing and deleting the project.")],
+  [t("Admin"), t("Languages, API keys, translations and publishing. No billing.")],
+  [t("Translator"), t("Edit and approve text in their assigned languages.")],
+  [t("Viewer"), t("Sees translations and stats. Can’t change anything.")],
 ];
 const AVATARS = ["#1b7a4b", "#c2410c", "#6b4fbb", "#0f6b8a", "#9a3412", "#7a3f98"];
 
-const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+const roleLabel = (t: T, role: string) => t(role[0].toUpperCase() + role.slice(1));
 const initials = (name: string) =>
   name
     .split(/\s+/)
@@ -41,40 +44,48 @@ const initials = (name: string) =>
     .map((p) => p[0]?.toUpperCase())
     .join("");
 const colourFor = (key: string) => AVATARS[[...key].reduce((n, c) => n + c.charCodeAt(0), 0) % AVATARS.length];
-const languageText = (langs: LanguageCode[]) => (langs.length ? langs.map((l) => LANGUAGES[l]).join(", ") : "All");
+function useLanguageText() {
+  const t = useT();
+  const name = useLanguageName();
+  return (langs: LanguageCode[]) => (langs.length ? langs.map((l) => name(l)).join(", ") : t("All"));
+}
 
-function since(iso: string | null) {
-  if (!iso) return "Never";
+function since(t: T, iso: string | null) {
+  if (!iso) return t("Never");
   const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60_000);
-  if (minutes < 10) return "Now";
-  if (minutes < 60) return `${minutes} minutes ago`;
+  if (minutes < 10) return t("Now");
+  if (minutes < 60) return t("{n} minutes ago", { n: minutes });
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${plural(hours, "hour")} ago`;
+  if (hours < 24) return hours === 1 ? t("1 hour ago") : t("{n} hours ago", { n: hours });
   const days = Math.round(hours / 24);
-  return days === 1 ? "Yesterday" : `${days} days ago`;
+  return days === 1 ? t("Yesterday") : t("{n} days ago", { n: days });
 }
 
 const refresh = () => mutate("team");
 
 /** Languages a translator can be limited to. Nothing ticked means all of them. */
 function LanguageChecks({ options, value, onChange }: { options: LanguageCode[]; value: LanguageCode[]; onChange: (next: LanguageCode[]) => void }) {
-  if (!options.length) return <p className="mt-1.5 text-[13px] text-muted">Set up your languages first to limit a translator to some of them.</p>;
+  const t = useT();
+  const name = useLanguageName();
+  const languageText = useLanguageText();
+  if (!options.length) return <p className="mt-1.5 text-[13px] text-muted">{t("Set up your languages first to limit a translator to some of them.")}</p>;
   return (
     <fieldset className="mt-1.5">
-      <legend className="sr-only">Languages</legend>
+      <legend className="sr-only">{t("Languages")}</legend>
       <div className="flex flex-wrap gap-x-5 gap-y-2.5">
         {options.map((code) => (
           <Checkbox key={code} checked={value.includes(code)} onChange={(e) => onChange(e.target.checked ? [...value, code] : value.filter((c) => c !== code))}>
-            {LANGUAGES[code]}
+            {name(code)}
           </Checkbox>
         ))}
       </div>
-      <p className="mt-2 text-[13px] text-muted">{value.length ? `Limited to ${languageText(value)}.` : "Nothing ticked means all languages."}</p>
+      <p className="mt-2 text-[13px] text-muted">{value.length ? t("Limited to {languages}.", { languages: languageText(value) }) : t("Nothing ticked means all languages.")}</p>
     </fieldset>
   );
 }
 
 function InviteForm({ team }: { team: TeamData }) {
+  const t = useT();
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<Role>("translator");
   const [languages, setLanguages] = useState<LanguageCode[]>([]);
@@ -89,42 +100,42 @@ function InviteForm({ team }: { team: TeamData }) {
         setPending(true);
         const { error } = await api("team/invites", { email, role, languages: role === "translator" ? languages : [] });
         setPending(false);
-        if (error) return void toast.error("Couldn’t send the invite", error);
-        toast.success("Invite sent", `${email} has 7 days to accept it.`);
+        if (error) return void toast.error(t("Couldn’t send the invite"), t(error));
+        toast.success(t("Invite sent"), t("{email} has 7 days to accept it.", { email }));
         setEmail("");
         setLanguages([]);
         refresh();
       }}
     >
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3">
-        <h2 className="text-lg">Invite people</h2>
+        <h2 className="text-lg">{t("Invite people")}</h2>
         <span className="text-[13px] text-muted">
-          {team.plan.seats === null ? `${team.seatsUsed} seats used` : `${team.seatsUsed} of ${team.plan.seats} seats used`} on {team.plan.name}
+          {team.plan.seats === null ? t("{n} seats used on {plan}", { n: team.seatsUsed, plan: team.plan.name }) : t("{n} of {total} seats used on {plan}", { n: team.seatsUsed, total: team.plan.seats, plan: team.plan.name })}
         </span>
       </div>
       <div className="grid items-end gap-4 md:grid-cols-[2fr_1fr_auto]">
         <label className="text-sm font-semibold">
-          Email
-          <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@company.com" autoComplete="off" className={field} />
+          {t("Email")}
+          <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t("name@company.com")} autoComplete="off" className={field} />
         </label>
         <div className="text-sm font-semibold">
-          Role
-          <Select aria-label="Role" value={role} onChange={(v) => setRole(v as Role)} options={ROLE_OPTIONS} />
+          {t("Role")}
+          <Select aria-label={t("Role")} value={role} onChange={(v) => setRole(v as Role)} options={roleOptions(t)} />
         </div>
         <button type="submit" disabled={pending || full} className={`${darkButton} h-12`}>
           <Mail size={16} aria-hidden="true" />
-          {pending ? "Sending…" : "Send invite"}
+          {pending ? t("Sending…") : t("Send invite")}
         </button>
       </div>
       {role === "translator" && (
         <div className="mt-4 text-sm font-semibold">
-          Languages
+          {t("Languages")}
           <LanguageChecks options={team.languages} value={languages} onChange={setLanguages} />
         </div>
       )}
       {full && (
         <p role="status" className="mt-4 rounded-[10px] bg-warn-tint px-4 py-3 text-sm text-warn">
-          Your {team.plan.name} plan has no seats left. Remove someone, or move to a bigger plan.
+          {t("Your {plan} plan has no seats left. Remove someone, or move to a bigger plan.", { plan: team.plan.name })}
         </p>
       )}
     </form>
@@ -132,6 +143,7 @@ function InviteForm({ team }: { team: TeamData }) {
 }
 
 function EditRow({ member, languages, onDone }: { member: TeamData["members"][number]; languages: LanguageCode[]; onDone: () => void }) {
+  const t = useT();
   const [role, setRole] = useState<Role>(member.role);
   const [picked, setPicked] = useState<LanguageCode[]>(member.languages);
   const [pending, setPending] = useState(false);
@@ -141,17 +153,17 @@ function EditRow({ member, languages, onDone }: { member: TeamData["members"][nu
       <td colSpan={5} className="!px-5 !py-4">
         <div className="grid items-start gap-4 md:grid-cols-[220px_1fr_auto]">
           <div className="text-sm font-semibold">
-            Role
-            <Select aria-label={`Role for ${member.name}`} value={role} onChange={(v) => setRole(v as Role)} options={ROLE_OPTIONS} />
+            {t("Role")}
+            <Select aria-label={t("Role for {name}", { name: member.name })} value={role} onChange={(v) => setRole(v as Role)} options={roleOptions(t)} />
           </div>
           <div className="text-sm font-semibold">
             {role === "translator" ? (
               <>
-                Languages
+                {t("Languages")}
                 <LanguageChecks options={languages} value={picked} onChange={setPicked} />
               </>
             ) : (
-              <p className="mt-7 text-[13px] font-normal text-muted">{role === "admin" ? "Admins work on every language." : "Viewers can see every language."}</p>
+              <p className="mt-7 text-[13px] font-normal text-muted">{role === "admin" ? t("Admins work on every language.") : t("Viewers can see every language.")}</p>
             )}
           </div>
           <div className="flex flex-wrap gap-2.5 md:justify-end">
@@ -162,32 +174,32 @@ function EditRow({ member, languages, onDone }: { member: TeamData["members"][nu
                 setPending(true);
                 const { error } = await request("PATCH", `team/members/${member.id}`, { role, languages: role === "translator" ? picked : [] });
                 setPending(false);
-                if (error) return void toast.error("Couldn’t save the changes", error);
-                toast.success(`${member.name} updated`);
+                if (error) return void toast.error(t("Couldn’t save the changes"), t(error));
+                toast.success(t("{name} updated", { name: member.name }));
                 refresh();
                 onDone();
               }}
               className={primaryButton}
             >
-              {pending ? "Saving…" : "Save"}
+              {pending ? t("Saving…") : t("Save")}
             </button>
             <button type="button" onClick={onDone} className={secondaryButton}>
-              Cancel
+              {t("Cancel")}
             </button>
             <button
               type="button"
               onClick={async () => {
-                if (!(await confirmAction({ title: `Remove ${member.name}?`, text: "They lose access to your projects straight away. You can invite them again later.", confirmLabel: "Remove", danger: true }))) return;
+                if (!(await confirmAction({ title: t("Remove {name}?", { name: member.name }), text: t("They lose access to your projects straight away. You can invite them again later."), confirmLabel: t("Remove"), danger: true }))) return;
                 const { error } = await request("DELETE", `team/members/${member.id}`);
-                if (error) return void toast.error("Couldn’t remove them", error);
-                toast.success(`${member.name} removed`);
+                if (error) return void toast.error(t("Couldn’t remove them"), t(error));
+                toast.success(t("{name} removed", { name: member.name }));
                 refresh();
               }}
-              aria-label={`Remove ${member.name}`}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] px-3 text-sm font-semibold text-danger hover:bg-[#fde9e7]"
+              aria-label={t("Remove {name}", { name: member.name })}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] px-3 text-sm font-semibold text-danger hover:bg-danger/10"
             >
               <Trash2 size={15} aria-hidden="true" />
-              Remove
+              {t("Remove")}
             </button>
           </div>
         </div>
@@ -205,22 +217,24 @@ function Avatar({ name, seed, own }: { name: string; seed: string; own?: boolean
 }
 
 function Members({ team }: { team: TeamData }) {
+  const t = useT();
+  const languageText = useLanguageText();
   const [editing, setEditing] = useState("");
-  const chip = (role: string) => <span className={`rounded-md px-2 py-1 text-xs font-semibold ${ROLE_CHIP[role]}`}>{cap(role)}</span>;
+  const chip = (role: string) => <span className={`rounded-md px-2 py-1 text-xs font-semibold ${ROLE_CHIP[role]}`}>{roleLabel(t, role)}</span>;
 
   return (
     <section className={`${card} overflow-hidden`}>
-      <h2 className="p-5 text-lg">Members</h2>
+      <h2 className="p-5 text-lg">{t("Members")}</h2>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] text-left text-sm [&_td]:px-5 [&_td]:py-3.5 [&_th]:px-5 [&_th]:py-3.5">
           <thead className="bg-paper text-xs uppercase tracking-wider text-muted">
             <tr>
-              <th scope="col" className="w-[34%]">Name</th>
-              <th scope="col">Role</th>
-              <th scope="col">Languages</th>
-              <th scope="col">Last active</th>
+              <th scope="col" className="w-[34%]">{t("Name")}</th>
+              <th scope="col">{t("Role")}</th>
+              <th scope="col">{t("Languages")}</th>
+              <th scope="col">{t("Last active")}</th>
               <th scope="col" className="w-24">
-                <span className="sr-only">Actions</span>
+                <span className="sr-only">{t("Actions")}</span>
               </th>
             </tr>
           </thead>
@@ -231,15 +245,15 @@ function Members({ team }: { team: TeamData }) {
                   <Avatar name={team.owner.name} seed={team.owner.email} own />
                   <div className="min-w-0">
                     <p className="font-semibold">
-                      {team.owner.name} <span className="font-normal text-muted">(you)</span>
+                      {team.owner.name} <span className="font-normal text-muted">{t("(you)")}</span>
                     </p>
                     <p className="truncate text-[13px] text-muted">{team.owner.email}</p>
                   </div>
                 </div>
               </th>
               <td>{chip("owner")}</td>
-              <td>All</td>
-              <td className="text-muted">Now</td>
+              <td>{t("All")}</td>
+              <td className="text-muted">{t("Now")}</td>
               <td />
             </tr>
             {team.members.map((m) => (
@@ -255,12 +269,12 @@ function Members({ team }: { team: TeamData }) {
                     </div>
                   </th>
                   <td>{chip(m.role)}</td>
-                  <td>{m.role === "translator" ? languageText(m.languages) : "All"}</td>
-                  <td className="text-muted">{since(m.lastActiveAt)}</td>
+                  <td>{m.role === "translator" ? languageText(m.languages) : t("All")}</td>
+                  <td className="text-muted">{since(t, m.lastActiveAt)}</td>
                   <td>
                     <button type="button" aria-expanded={editing === m.id} onClick={() => setEditing(editing === m.id ? "" : m.id)} className="inline-flex items-center gap-1.5 font-semibold text-gold-deep hover:underline">
                       <Pencil size={14} aria-hidden="true" />
-                      Edit
+                      {t("Edit")}
                     </button>
                   </td>
                 </tr>
@@ -269,8 +283,8 @@ function Members({ team }: { team: TeamData }) {
             ))}
             {!team.members.length && (
               <tr className="border-t border-line">
-                <td colSpan={5} className="text-muted">
-                  It’s just you for now. Invite someone above to share the work.
+                <td colSpan={5}>
+                  <EmptyState icon={Users} title={t("It’s just you for now")} text={t("Invite someone above to share the work.")} />
                 </td>
               </tr>
             )}
@@ -282,7 +296,7 @@ function Members({ team }: { team: TeamData }) {
           {team.invites.map((i) => (
             <li key={i.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-5 py-3.5 text-sm text-muted">
               <span>
-                Pending: <b className="text-ink">{i.email}</b> · {cap(i.role)}
+                {t("Pending:")} <b className="text-ink">{i.email}</b> · {roleLabel(t, i.role)}
                 {i.role === "translator" && ` · ${languageText(i.languages)}`}
               </span>
               <span className="flex gap-4 sm:ml-auto">
@@ -290,27 +304,27 @@ function Members({ team }: { team: TeamData }) {
                   type="button"
                   onClick={async () => {
                     const { error } = await api(`team/invites/${i.id}/resend`);
-                    if (error) return void toast.error("Couldn’t resend it", error);
-                    toast.success("Invite sent again", `${i.email} has 7 days from now.`);
+                    if (error) return void toast.error(t("Couldn’t resend it"), t(error));
+                    toast.success(t("Invite sent again"), t("{email} has 7 days from now.", { email: i.email }));
                     refresh();
                   }}
                   className="inline-flex items-center gap-1.5 font-semibold text-gold-deep hover:underline"
                 >
                   <RotateCw size={14} aria-hidden="true" />
-                  Resend
+                  {t("Resend")}
                 </button>
                 <button
                   type="button"
                   onClick={async () => {
                     const { error } = await request("DELETE", `team/invites/${i.id}`);
-                    if (error) return void toast.error("Couldn’t cancel it", error);
-                    toast.info("Invite cancelled", `The link sent to ${i.email} no longer works.`);
+                    if (error) return void toast.error(t("Couldn’t cancel it"), t(error));
+                    toast.info(t("Invite cancelled"), t("The link sent to {email} no longer works.", { email: i.email }));
                     refresh();
                   }}
                   className="inline-flex items-center gap-1.5 font-semibold hover:text-danger"
                 >
                   <X size={14} aria-hidden="true" />
-                  Cancel
+                  {t("Cancel")}
                 </button>
               </span>
             </li>
@@ -322,6 +336,7 @@ function Members({ team }: { team: TeamData }) {
 }
 
 export default function TeamPage() {
+  const t = useT();
   const team = useApi<TeamData>("team", { revalidateOnFocus: true });
   return (
     <Loadable swr={team}>
@@ -329,8 +344,8 @@ export default function TeamPage() {
         <div className="flex flex-col gap-5">
           <InviteForm team={data} />
           <Members team={data} />
-          <section aria-label="What each role can do" className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
-            {ROLE_CARDS.map(([name, text]) => (
+          <section aria-label={t("What each role can do")} className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+            {roleCards(t).map(([name, text]) => (
               <div key={name} className={`${card} p-[18px]`}>
                 <b className="text-[15px]">{name}</b>
                 <p className="mt-1.5 text-[13px] leading-normal text-body">{text}</p>

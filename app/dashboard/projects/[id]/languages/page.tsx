@@ -2,18 +2,20 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { useLanguageName } from "@/components/app/useLanguageName";
+import { useT } from "@/components/marketing/LangProvider";
 import { AddLanguages, RemoveLanguage } from "@/components/app/Languages";
 import { LanguageSetup } from "@/components/app/LanguageSetup";
 import { Loadable } from "@/components/app/Loadable";
 import { Meter, PageHeader } from "@/components/app/ui";
 import { card, textLink } from "@/components/styles";
 import { useApi } from "@/lib/hooks";
-import { LANGUAGES } from "@/lib/languages";
-import { plural } from "@/lib/plans";
 import type { Overview } from "@/lib/types";
 
 export default function LanguagesPage() {
   const { id } = useParams<{ id: string }>();
+  const t = useT();
+  const name = useLanguageName();
   const overview = useApi<Overview>(`projects/${id}`);
 
   return (
@@ -30,27 +32,27 @@ export default function LanguagesPage() {
           );
         }
         const count = project.targetLangs.length;
-        const allowance = plural(count, "language");
+        const allowance = count === 1 ? t("{n} language", { n: count }) : t("{n} languages", { n: count });
 
         return (
           <>
             <PageHeader
-              title="Languages"
-              text={`Original: ${LANGUAGES[project.sourceLang]} · ${allowance}`}
+              title={t("Languages")}
+              text={t("Original: {language} · {count}", { language: name(project.sourceLang), count: allowance })}
             />
 
             <section className={`${card} mb-5 overflow-x-auto`}>
               <table className="w-full min-w-[560px] text-left text-sm [&_td]:px-5 [&_td]:py-3.5 [&_th]:px-5 [&_th]:py-3.5">
                 <thead className="bg-paper text-xs uppercase tracking-wider text-muted">
                   <tr>
-                    <th scope="col">Language</th>
-                    <th scope="col">Code</th>
-                    <th scope="col">Strings</th>
+                    <th scope="col">{t("Language")}</th>
+                    <th scope="col">{t("Code")}</th>
+                    <th scope="col">{t("Strings")}</th>
                     <th scope="col" className="w-[28%]">
-                      Approved
+                      {t("Approved")}
                     </th>
                     <th scope="col">
-                      <span className="sr-only">Actions</span>
+                      <span className="sr-only">{t("Actions")}</span>
                     </th>
                   </tr>
                 </thead>
@@ -60,15 +62,15 @@ export default function LanguagesPage() {
                     return (
                       <tr key={lang} className="border-t border-line">
                         <th scope="row" className="font-semibold">
-                          {LANGUAGES[lang]}
+                          {name(lang)}
                         </th>
                         <td>
                           <code className="font-mono text-[13px]">{lang}</code>
                         </td>
-                        <td>{s.total.toLocaleString("en-US")}</td>
+                        <td>{t.n(s.total)}</td>
                         <td>
                           <Meter
-                            label={`${LANGUAGES[lang]} approved`}
+                            label={t("{language} approved", { language: name(lang) })}
                             value={s.approved}
                             max={s.total || 1}
                           />
@@ -79,7 +81,7 @@ export default function LanguagesPage() {
                               href={`/dashboard/projects/${id}/translations?lang=${lang}`}
                               className={textLink}
                             >
-                              Review
+                              {t("Review")}
                             </Link>
                             {count > 1 && (
                               <RemoveLanguage

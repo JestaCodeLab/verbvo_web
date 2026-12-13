@@ -80,10 +80,22 @@ html[data-theme="dark"] .mk {
   --color-night: #10141a;
   --color-night-line: #2a2f38;
 }
+/*
+ * Behind the page (short pages, overscroll, the strip beside a scrollbar) the browser paints html and body. In dark mode
+ * on a marketing page they need the dark colour too. ":has(.mk)" keeps the app's pages out of it.
+ */
+html[data-theme="dark"]:has(.mk),
+html[data-theme="dark"]:has(.mk) body {
+  background-color: #0e1116;
+  color-scheme: dark;
+}
+
 @layer base {
   .mk {
     background: var(--color-page);
     color: var(--color-ink);
+    /* Decorative bubbles hang past the edge; don't let them widen the page. */
+    overflow-x: clip;
   }
   body {
     background: #fff;
@@ -148,6 +160,36 @@ html[data-theme="dark"] .mk {
       animation-range: entry 0% entry 35%;
     }
   }
+}
+
+/* The phone menu slides in from the right. */
+@keyframes drawer-in {
+  from {
+    opacity: 0.4;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Each row of the phone menu rises into place a moment after the one before. */
+@keyframes drawer-item-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.drawer-item {
+  animation: drawer-item-in 0.35s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 45ms + 120ms);
+}
+.drawer-in {
+  animation: drawer-in 0.28s var(--ease-out) both;
 }
 
 @keyframes pop-in {

@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef } from "react";
 import { Loading } from "@/components/Loading";
+import { useT } from "@/components/marketing/LangProvider";
 import { api } from "@/lib/api-client";
 
 export default function BillingReturnPage() {
@@ -15,6 +16,7 @@ export default function BillingReturnPage() {
 
 /** Where Paystack sends people back to. The API checks the payment with Paystack; the address isn't trusted. */
 function Confirm() {
+  const t = useT();
   const router = useRouter();
   const query = useSearchParams();
   const started = useRef(false);
@@ -35,7 +37,7 @@ function Confirm() {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-2 p-10 text-center">
       <Loading />
-      <p className="text-sm text-muted">Confirming your payment…</p>
+      <p className="text-sm text-muted">{t("Confirming your payment…")}</p>
     </div>
   );
 }

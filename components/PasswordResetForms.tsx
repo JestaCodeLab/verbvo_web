@@ -2,12 +2,15 @@
 
 import { KeyRound, Mail } from "lucide-react";
 import { useState } from "react";
+import { useT } from "@/components/marketing/LangProvider";
+import { MLink } from "@/components/marketing/MLink";
 import { api } from "@/lib/api-client";
 import { bubbleShape } from "./Bubble";
 import { PasswordInput } from "./PasswordInput";
 import { darkButton, field } from "./styles";
 
 export function ForgotPasswordForm() {
+  const t = useT();
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [pending, setPending] = useState(false);
@@ -16,9 +19,9 @@ export function ForgotPasswordForm() {
   async function submit(e?: React.FormEvent) {
     e?.preventDefault();
     setPending(true);
-    const { error: problem } = await api("auth/password/forgot", { email });
+    const { error: problem } = await api("auth/password/forgot", { email, lang: t.lang });
     setPending(false);
-    if (problem) return setError(problem);
+    if (problem) return setError(t(problem));
     setError("");
     setSent(true);
   }
@@ -31,17 +34,18 @@ export function ForgotPasswordForm() {
         >
           <Mail size={24} aria-hidden="true" />
         </span>
-        <h1 className="mb-2 text-[30px]">Check your email</h1>
+        <h1 className="mb-2 text-[30px]">{t("Check your email")}</h1>
         <p role="status" className="mb-6 text-[15px] leading-normal text-muted">
-          If there’s an account for <b className="text-ink">{email}</b>, we sent
-          a reset link. It expires in 30 minutes.
+          {t("If there’s an account for {email}, we sent a reset link. It expires in 30 minutes.", { email: "\u0000" })
+            .split("\u0000")
+            .flatMap((part, i) => (i === 0 ? [part] : [<b key="email" className="text-ink">{email}</b>, part]))}
         </p>
         <button
           type="button"
           onClick={() => setSent(false)}
           className="text-sm font-semibold text-gold-deep"
         >
-          Didn’t get it? Send again
+          {t("Didn’t get it? Send again")}
         </button>
       </>
     );
@@ -54,13 +58,12 @@ export function ForgotPasswordForm() {
       >
         <KeyRound size={24} aria-hidden="true" />
       </span>
-      <h1 className="mb-2 text-[30px]">Reset your password</h1>
+      <h1 className="mb-2 text-[30px]">{t("Reset your password")}</h1>
       <p className="mb-7 text-[15px] leading-normal text-muted">
-        Enter the email you signed up with and we’ll send you a link to choose a
-        new password.
+        {t("Enter the email you signed up with and we’ll send you a link to choose a new password.")}
       </p>
       <label className="text-sm font-semibold">
-        Email
+        {t("Email")}
         <input
           type="email"
           required
@@ -80,13 +83,14 @@ export function ForgotPasswordForm() {
         disabled={pending}
         className={`${darkButton} mt-5 min-h-13 w-full text-base`}
       >
-        {pending ? "Sending…" : "Send reset link"}
+        {pending ? t("Sending…") : t("Send reset link")}
       </button>
     </form>
   );
 }
 
 export function ResetPasswordForm({ token }: { token: string }) {
+  const t = useT();
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [done, setDone] = useState(false);
@@ -94,13 +98,13 @@ export function ResetPasswordForm({ token }: { token: string }) {
   if (done) {
     return (
       <>
-        <h1 className="mb-2 text-[30px]">Password changed</h1>
+        <h1 className="mb-2 text-[30px]">{t("Password changed")}</h1>
         <p role="status" className="mb-6 text-[15px] leading-normal text-muted">
-          You’ve been signed out everywhere. Sign in with your new password.
+          {t("You’ve been signed out everywhere. Sign in with your new password.")}
         </p>
-        <a href="/login" className={`${darkButton} min-h-13 w-full text-base`}>
-          Sign in
-        </a>
+        <MLink href="/login" className={`${darkButton} min-h-13 w-full text-base`}>
+          {t("Sign in")}
+        </MLink>
       </>
     );
   }
@@ -116,16 +120,16 @@ export function ResetPasswordForm({ token }: { token: string }) {
           password: String(new FormData(e.currentTarget).get("password")),
         });
         setPending(false);
-        if (problem) return setError(problem);
+        if (problem) return setError(t(problem));
         setDone(true);
       }}
     >
-      <h1 className="mb-2 text-[30px]">Choose a new password</h1>
+      <h1 className="mb-2 text-[30px]">{t("Choose a new password")}</h1>
       <p className="mb-7 text-[15px] leading-normal text-muted">
-        Use at least 10 characters.
+        {t("Use at least 10 characters.")}
       </p>
       <label htmlFor="password" className="text-sm font-semibold">
-        New password
+        {t("New password")}
       </label>
       <PasswordInput
         id="password"
@@ -144,7 +148,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
         disabled={pending}
         className={`${darkButton} mt-5 min-h-13 w-full text-base`}
       >
-        {pending ? "Saving…" : "Change password"}
+        {pending ? t("Saving…") : t("Change password")}
       </button>
     </form>
   );

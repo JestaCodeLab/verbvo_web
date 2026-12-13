@@ -4,7 +4,11 @@ import { Bell, ChevronDown, CircleHelp, PanelLeftClose, PanelLeftOpen, Search } 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { setAppLang } from "@/components/app/AppLang";
+import { LanguageSwitcher } from "@/components/marketing/LanguageSwitcher";
+import { useT } from "@/components/marketing/LangProvider";
 import { postAuth } from "@/lib/api-client";
+import { localePath } from "@/lib/i18n";
 import { useApi } from "@/lib/hooks";
 import type { NotificationItem } from "@/lib/types";
 
@@ -65,27 +69,28 @@ function useDismiss(open: boolean, close: () => void) {
 const iconButton = "relative flex size-11 items-center justify-center rounded-[10px] text-[#3a3f47] transition-colors hover:bg-surface aria-expanded:bg-gold-tint";
 const panel = "menu-pop absolute top-[54px] z-30 rounded-xl border border-line bg-white shadow-[0_16px_40px_rgba(14,17,22,0.14)]";
 
-function jumpLinks(base: string) {
+function jumpLinks(base: string, t: (text: string) => string) {
   return [
-    { label: "Strings needing review", href: `${base}/translations/strings?status=ai` },
-    { label: "New pages found", href: `${base}/translations?tab=new` },
-    { label: "SEO autopilot", href: `${base}/seo` },
-    { label: "Add a language", href: `${base}/languages` },
-    { label: "API keys", href: "/dashboard/settings/developers" },
-    { label: "Team", href: "/dashboard/settings/team" },
-    { label: "Plan & billing", href: "/dashboard/settings/billing" },
+    { label: t("Strings needing review"), href: `${base}/translations/strings?status=ai` },
+    { label: t("New pages found"), href: `${base}/translations?tab=new` },
+    { label: t("SEO autopilot"), href: `${base}/seo` },
+    { label: t("Add a language"), href: `${base}/languages` },
+    { label: t("API keys"), href: "/dashboard/settings/developers" },
+    { label: t("Team"), href: "/dashboard/settings/team" },
+    { label: t("Plan & billing"), href: "/dashboard/settings/billing" },
   ];
 }
 
 function SearchMenu({ base }: { base: string }) {
+  const t = useT();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const ref = useDismiss(open, () => setOpen(false));
-  const links = jumpLinks(base).filter((l) => l.label.toLowerCase().includes(q.trim().toLowerCase()));
+  const links = jumpLinks(base, t).filter((l) => l.label.toLowerCase().includes(q.trim().toLowerCase()));
   return (
     <div ref={ref} className="relative">
-      <button type="button" aria-label="Search" aria-expanded={open} onClick={() => setOpen(!open)} className={iconButton}>
+      <button type="button" aria-label={t("Search")} aria-expanded={open} onClick={() => setOpen(!open)} className={iconButton}>
         <Search size={20} aria-hidden="true" />
       </button>
       {open && (
@@ -94,7 +99,7 @@ function SearchMenu({ base }: { base: string }) {
             <Search size={16} aria-hidden="true" className="text-muted" />
             <input
               autoFocus
-              aria-label="Search"
+              aria-label={t("Search")}
               value={q}
               onChange={(e) => setQ(e.target.value)}
               onKeyDown={(e) => {
@@ -103,18 +108,18 @@ function SearchMenu({ base }: { base: string }) {
                   router.push(links[0].href);
                 }
               }}
-              placeholder="Search pages, text or settings"
+              placeholder={t("Search pages, text or settings")}
               className="min-w-0 flex-1 bg-transparent text-sm outline-none"
             />
             <kbd className="rounded-[5px] border border-line-strong px-1.5 text-xs text-muted">Esc</kbd>
           </label>
-          <p className="px-2.5 pt-3 pb-1.5 text-[11px] font-semibold tracking-[0.06em] text-muted uppercase">Jump to</p>
+          <p className="px-2.5 pt-3 pb-1.5 text-[11px] font-semibold tracking-[0.06em] text-muted uppercase">{t("Jump to")}</p>
           {links.map((l) => (
             <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="block rounded-lg px-2.5 py-[9px] text-sm hover:bg-surface">
               {l.label}
             </Link>
           ))}
-          {!links.length && <p className="px-2.5 py-3 text-sm text-muted">Nothing matches “{q}”.</p>}
+          {!links.length && <p className="px-2.5 py-3 text-sm text-muted">{t("Nothing matches “{q}”.", { q })}</p>}
         </div>
       )}
     </div>
@@ -122,6 +127,7 @@ function SearchMenu({ base }: { base: string }) {
 }
 
 function Notifications({ projectId }: { projectId?: string }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const ref = useDismiss(open, () => setOpen(false));
   const read = useReadIds();
@@ -130,16 +136,16 @@ function Notifications({ projectId }: { projectId?: string }) {
   const unread = items.filter((i) => !read.has(i.id) && i.tone !== "muted").length;
   return (
     <div ref={ref} className="relative">
-      <button type="button" aria-expanded={open} aria-label={`Notifications, ${unread} unread`} onClick={() => setOpen(!open)} className={iconButton}>
+      <button type="button" aria-expanded={open} aria-label={t("Notifications, {n} unread", { n: unread })} onClick={() => setOpen(!open)} className={iconButton}>
         <Bell size={20} aria-hidden="true" />
         {unread > 0 && <span className="absolute top-1.5 right-1.5 h-[18px] min-w-[18px] rounded-full border-2 border-white bg-[#d9480f] px-[5px] text-center text-[10px] leading-[14px] font-bold text-white">{unread}</span>}
       </button>
       {open && (
-        <div role="dialog" aria-label="Notifications" className={`${panel} -right-14 w-[min(420px,calc(100vw-2rem))] overflow-hidden max-sm:right-0`}>
+        <div role="dialog" aria-label={t("Notifications")} className={`${panel} -right-14 w-[min(420px,calc(100vw-2rem))] overflow-hidden max-sm:right-0`}>
           <div className="flex items-center justify-between border-b border-[#eeeee8] px-4 py-3.5">
-            <b className="text-[15px]">Notifications</b>
+            <b className="text-[15px]">{t("Notifications")}</b>
             <button type="button" onClick={() => markRead(items.map((i) => i.id))} className="text-[13px] font-semibold text-gold-deep">
-              Mark all as read
+              {t("Mark all as read")}
             </button>
           </div>
           <div className="max-h-[420px] overflow-y-auto">
@@ -153,10 +159,10 @@ function Notifications({ projectId }: { projectId?: string }) {
                 </span>
               </Link>
             ))}
-            {!items.length && <p className="px-4 py-8 text-center text-sm text-muted">You’re all caught up.</p>}
+            {!items.length && <p className="px-4 py-8 text-center text-sm text-muted">{t("You’re all caught up.")}</p>}
           </div>
           <Link href="/dashboard/settings" onClick={() => setOpen(false)} className="block border-t border-[#eeeee8] bg-paper p-3 text-center text-[13px] font-semibold text-[#3a3f47]">
-            Your profile and sign-in settings
+            {t("Your profile and sign-in settings")}
           </Link>
         </div>
       )}
@@ -172,12 +178,13 @@ const initials = (name: string) =>
     .join("");
 
 function UserMenu({ user, planName }: { user: { name: string; email: string; isAdmin: boolean }; planName: string }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const ref = useDismiss(open, () => setOpen(false));
   const item = "block rounded-lg px-3 py-2.5 text-sm hover:bg-surface";
   return (
     <div ref={ref} className="relative ml-1.5">
-      <button type="button" aria-expanded={open} aria-label="Account menu" onClick={() => setOpen(!open)} className="flex min-h-11 items-center gap-2.5 rounded-full border border-transparent py-1 pr-2.5 pl-1 transition-colors hover:bg-surface">
+      <button type="button" aria-expanded={open} aria-label={t("Account menu")} onClick={() => setOpen(!open)} className="flex min-h-11 items-center gap-2.5 rounded-full border border-transparent py-1 pr-2.5 pl-1 transition-colors hover:bg-surface">
         <span className="flex size-[34px] items-center justify-center rounded-full bg-gold text-[13px] font-bold">{initials(user.name)}</span>
         <span className="text-sm font-semibold max-sm:hidden">{user.name.split(" ")[0]}</span>
         <ChevronDown size={14} aria-hidden="true" className={`text-muted transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
@@ -193,22 +200,22 @@ function UserMenu({ user, planName }: { user: { name: string; email: string; isA
           </div>
           <div className="my-1 border-t border-[#eeeee8]" />
           <Link role="menuitem" href="/dashboard/settings" className={item}>
-            Your profile
+            {t("Your profile")}
           </Link>
           <Link role="menuitem" href="/dashboard/settings/team" className={item}>
-            Team
+            {t("Team")}
           </Link>
           <Link role="menuitem" href="/dashboard/settings/billing" className={`${item} flex items-center justify-between`}>
-            Plan &amp; billing
+            {t("Plan & billing")}
             <span className="rounded-full bg-gold-tint px-2 py-0.5 text-xs font-semibold text-gold-deep">{planName}</span>
           </Link>
           {user.isAdmin && (
             <Link role="menuitem" href="/admin" className={item}>
-              Admin
+              {t("Admin")}
             </Link>
           )}
           <a role="menuitem" href="/developers" target="_blank" rel="noopener" className={item}>
-            Help &amp; docs ↗
+            {t("Help & docs ↗")}
           </a>
           <div className="my-1 border-t border-[#eeeee8]" />
           <button
@@ -216,12 +223,11 @@ function UserMenu({ user, planName }: { user: { name: string; email: string; isA
             role="menuitem"
             onClick={async () => {
               await postAuth("logout");
-              // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-              window.location.assign("/login");
+              window.location.assign(localePath(t.lang, "/login"));
             }}
             className={`${item} w-full text-left font-semibold text-danger`}
           >
-            Sign out
+            {t("Sign out")}
           </button>
         </div>
       )}
@@ -230,21 +236,23 @@ function UserMenu({ user, planName }: { user: { name: string; email: string; isA
 }
 
 export function TopBar({ user, planName, projectId, siteUrl, collapsed, onToggle }: { user: { name: string; email: string; isAdmin: boolean }; planName: string; projectId?: string; siteUrl: string | null; collapsed: boolean; onToggle: () => void }) {
+  const t = useT();
   const live = siteUrl ? (/^https?:\/\//i.test(siteUrl) ? siteUrl : `https://${siteUrl}`) : null;
   const base = projectId ? `/dashboard/projects/${projectId}` : "/dashboard";
   return (
     <header className="relative z-20 flex h-16 items-center gap-4 border-b border-line bg-white px-4 sm:px-7">
-      <button type="button" onClick={onToggle} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title={collapsed ? "Expand sidebar" : "Collapse sidebar"} className="flex size-11 items-center justify-center rounded-[10px] border border-line text-[#3a3f47] transition-colors hover:bg-surface max-lg:hidden">
+      <button type="button" onClick={onToggle} aria-label={collapsed ? t("Expand sidebar") : t("Collapse sidebar")} title={collapsed ? t("Expand sidebar") : t("Collapse sidebar")} className="flex size-11 items-center justify-center rounded-[10px] border border-line text-[#3a3f47] transition-colors hover:bg-surface max-lg:hidden">
         {collapsed ? <PanelLeftOpen size={20} aria-hidden="true" /> : <PanelLeftClose size={20} aria-hidden="true" />}
       </button>
       <div className="ml-auto flex items-center gap-1.5">
         {live && (
           <a href={live} target="_blank" rel="noopener noreferrer" className="rounded-lg px-3 py-2.5 text-sm font-semibold hover:bg-surface max-sm:hidden">
-            View live site ↗
+            {t("View live site ↗")}
           </a>
         )}
+        <LanguageSwitcher onPick={setAppLang} />
         <SearchMenu base={base} />
-        <a href="/developers" target="_blank" rel="noopener" aria-label="Help" className={`${iconButton} max-sm:hidden`}>
+        <a href="/developers" target="_blank" rel="noopener" aria-label={t("Help")} className={`${iconButton} max-sm:hidden`}>
           <CircleHelp size={20} aria-hidden="true" />
         </a>
         <Notifications projectId={projectId} />

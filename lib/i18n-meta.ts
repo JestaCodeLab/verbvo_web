@@ -17,3 +17,8 @@ export function pageMeta(lang: Lang, path: string, title?: string): Metadata {
     openGraph: { title: title ?? `Verbvo · ${t("AI website translation")}`, description, locale: lang, type: "website" },
   };
 }
+
+/** Sign-in and sign-up pages: translated title, but kept out of search results. */
+export function authMeta(lang: Lang, path: string, title: string): Metadata {
+  return { ...pageMeta(lang, path, title), robots: { index: false, follow: true } };
+}

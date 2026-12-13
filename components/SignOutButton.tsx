@@ -1,9 +1,11 @@
 "use client";
 
 import { LogOut } from "lucide-react";
+import { useT } from "@/components/marketing/LangProvider";
 import { postAuth } from "@/lib/api-client";
 
 export function SignOutButton() {
+  const t = useT();
   async function signOut() {
     await postAuth("logout");
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
@@ -13,7 +15,7 @@ export function SignOutButton() {
   return (
     <button type="button" onClick={signOut} className="flex items-center gap-1.5 text-sm text-muted hover:text-ink">
       <LogOut size={16} aria-hidden="true" />
-      Sign out
+      {t("Sign out")}
     </button>
   );
 }

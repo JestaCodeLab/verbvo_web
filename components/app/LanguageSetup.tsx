@@ -3,16 +3,13 @@
 import { Check, Search } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { useLanguageName } from "@/components/app/useLanguageName";
+import { useT } from "@/components/marketing/LangProvider";
 import { api } from "@/lib/api-client";
 import { card, primaryButton } from "@/components/styles";
 import { Select } from "@/components/Select";
 import { LANGUAGES, type LanguageCode } from "@/lib/languages";
 
-const STEPS = [
-  "Language of your site",
-  "Languages to translate into",
-  "Review & start",
-];
 const COMMON_SOURCES: [LanguageCode, string][] = [
   ["en", "English"],
   ["fr", "Français"],
@@ -36,6 +33,9 @@ export function LanguageSetup({
   initialSource,
   overviewHref,
 }: Props) {
+  const t = useT();
+  const name = useLanguageName();
+  const STEPS = [t("Language of your site"), t("Languages to translate into"), t("Review & start")];
   const [step, setStep] = useState(1);
   const [source, setSource] = useState<LanguageCode>(initialSource);
   const [targets, setTargets] = useState<LanguageCode[]>([]);
@@ -46,7 +46,7 @@ export function LanguageSetup({
   const codes = (Object.keys(LANGUAGES) as LanguageCode[]).filter(
     (c) =>
       c !== source &&
-      LANGUAGES[c].toLowerCase().includes(search.trim().toLowerCase()),
+      name(c).toLowerCase().includes(search.trim().toLowerCase()),
   );
   const others = (Object.keys(LANGUAGES) as LanguageCode[]).filter(
     (c) => !COMMON_SOURCES.some(([code]) => code === c),
@@ -60,7 +60,7 @@ export function LanguageSetup({
     );
     if (problem) {
       setPending(false);
-      return setError(problem);
+      return setError(t(problem));
     }
     // A full page load, so everything shows the finished state.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
@@ -70,16 +70,16 @@ export function LanguageSetup({
   return (
     <div className="mx-auto w-full max-w-[880px]">
       <p className="mb-2 text-[13px] font-bold uppercase tracking-[0.08em] text-gold-deep">
-        Language setup
+        {t("Language setup")}
       </p>
-      <ol aria-label="Steps" className="mb-6 grid gap-2.5 sm:grid-cols-3">
+      <ol aria-label={t("Steps")} className="mb-6 grid gap-2.5 sm:grid-cols-3">
         {STEPS.map((title, i) => {
           const n = i + 1;
           return (
             <li
               key={title}
               aria-current={n === step ? "step" : undefined}
-              className={`flex items-center gap-2.5 rounded-[10px] px-3 py-2.5 ${n === step ? "bg-white shadow-[inset_0_-3px_0_var(--color-gold)]" : ""}`}
+              className={`flex items-center gap-2.5 rounded-[10px] px-3 py-2.5 ${n === step ? "bg-card shadow-[inset_0_-3px_0_var(--color-gold)]" : ""}`}
             >
               <span
                 className={`flex size-[26px] shrink-0 items-center justify-center rounded-full text-xs font-bold ${n === step ? "bg-gold" : n < step ? "bg-success text-white" : "bg-line text-muted"}`}
@@ -87,7 +87,7 @@ export function LanguageSetup({
                 {n < step ? <Check size={13} aria-hidden="true" /> : n}
               </span>
               <span
-                className={`text-sm font-semibold ${n <= step ? "" : "text-[#8a8a8a]"}`}
+                className={`text-sm font-semibold ${n <= step ? "" : "text-muted"}`}
               >
                 {title}
               </span>
@@ -100,11 +100,10 @@ export function LanguageSetup({
         {step === 1 && (
           <>
             <h1 className="mb-2 text-[30px]">
-              What language is {siteName ? <>{siteName}</> : "your site"}{" "}
-              written in?
+              {siteName ? t("What language is {site} written in?", { site: siteName }) : t("What language is your site written in?")}
             </h1>
             <p className="mb-5 text-[15px] text-body">
-              This is your original language. Everything is translated from it.
+              {t("This is your original language. Everything is translated from it.")}
             </p>
             <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
               {COMMON_SOURCES.map(([code, native]) => (
@@ -116,27 +115,27 @@ export function LanguageSetup({
                     setSource(code);
                     setTargets(targets.filter((t) => t !== code));
                   }}
-                  className="flex items-center justify-between rounded-xl border-2 border-line bg-white px-4 py-3.5 text-left aria-pressed:border-ink aria-pressed:bg-gold-wash"
+                  className="flex items-center justify-between rounded-xl border-2 border-line bg-card px-4 py-3.5 text-left aria-pressed:border-ink aria-pressed:bg-gold-wash"
                 >
                   <span>
-                    <b className="block text-[15px]">{LANGUAGES[code]}</b>
+                    <b className="block text-[15px]">{name(code)}</b>
                     <span className="text-[13px] text-muted">{native}</span>
                   </span>
                   {source === code && <Check size={16} aria-hidden="true" />}
                 </button>
               ))}
             </div>
-            <label className="mt-4 flex flex-wrap items-center gap-2.5 text-sm text-[#3a3f47]">
-              Another language:
+            <label className="mt-4 flex flex-wrap items-center gap-2.5 text-sm text-strong">
+              {t("Another language:")}
               <Select
-                aria-label="Other source language"
+                aria-label={t("Other source language")}
                 className="!mt-0 w-56"
                 value={COMMON_SOURCES.some(([c]) => c === source) ? "" : source}
                 onChange={(next) => {
                   setSource(next as LanguageCode);
                   setTargets(targets.filter((t) => t !== next));
                 }}
-                options={others.map((c) => ({ value: c, label: LANGUAGES[c] }))}
+                options={others.map((c) => ({ value: c, label: name(c) }))}
               />
             </label>
           </>
@@ -147,11 +146,10 @@ export function LanguageSetup({
             <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
               <div>
                 <h1 className="mb-2 text-[30px]">
-                  Which languages do you want?
+                  {t("Which languages do you want?")}
                 </h1>
                 <p className="text-[15px] text-body">
-                  Every plan includes every language. Pick the ones your
-                  customers speak.
+                  {t("Every plan includes every language. Pick the ones your customers speak.")}
                 </p>
               </div>
             </div>
@@ -160,13 +158,13 @@ export function LanguageSetup({
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                aria-label="Search languages"
-                placeholder="Search languages"
+                aria-label={t("Search languages")}
+                placeholder={t("Search languages")}
                 className="h-11 min-w-0 flex-1 text-sm outline-none"
               />
             </label>
             <p className="mb-2 text-xs font-bold uppercase tracking-wider text-muted">
-              All languages
+              {t("All languages")}
             </p>
             <div className="flex flex-wrap gap-2">
               {codes.map((code) => {
@@ -183,15 +181,15 @@ export function LanguageSetup({
                           : [...targets, code],
                       )
                     }
-                    className="min-h-10 rounded-full border border-line-strong bg-white px-3.5 text-sm font-medium disabled:cursor-not-allowed disabled:border-line disabled:bg-surface disabled:text-[#a0a0a0] aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
+                    className="min-h-10 rounded-full border border-line-strong bg-card px-3.5 text-sm font-medium disabled:cursor-not-allowed disabled:border-line disabled:bg-surface disabled:text-muted aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
                   >
                     {on ? "✓ " : ""}
-                    {LANGUAGES[code]}
+                    {name(code)}
                   </button>
                 );
               })}
               {!codes.length && (
-                <p className="text-sm text-muted">No language matches.</p>
+                <p className="text-sm text-muted">{t("No language matches.")}</p>
               )}
             </div>
           </>
@@ -199,11 +197,11 @@ export function LanguageSetup({
 
         {step === 3 && (
           <>
-            <h1 className="mb-2 text-[30px]">Review and start translating</h1>
+            <h1 className="mb-2 text-[30px]">{t("Review and start translating")}</h1>
             <p className="mb-5 text-[15px] text-body">
-              Translating from <b>{LANGUAGES[source]}</b> into {targets.length}{" "}
-              {targets.length === 1 ? "language" : "languages"}. You can change
-              these later on the Languages page.
+              {t("Translating from {source} into {count}. You can change these later on the Languages page.", { source: "\u0000", count: targets.length === 1 ? t("{n} language", { n: 1 }) : t("{n} languages", { n: targets.length }) })
+                .split("\u0000")
+                .flatMap((part, i) => (i === 0 ? [part] : [<b key="source">{name(source)}</b>, part]))}
             </p>
             <ul className="mb-4 rounded-xl border border-line">
               {targets.map((code) => (
@@ -211,16 +209,15 @@ export function LanguageSetup({
                   key={code}
                   className="flex justify-between gap-3 border-b border-line px-4 py-3 text-sm last:border-0"
                 >
-                  <b>{LANGUAGES[code]}</b>
-                  <code className="font-mono text-[13px] text-[#3a3f47]">
+                  <b>{name(code)}</b>
+                  <code className="font-mono text-[13px] text-strong">
                     {code}
                   </code>
                 </li>
               ))}
             </ul>
-            <p className="rounded-xl bg-[#f7f7f4] px-4 py-3.5 text-sm text-body">
-              Words are counted once for each language, the first time a piece
-              of text is translated.
+            <p className="rounded-xl bg-paper px-4 py-3.5 text-sm text-body">
+              {t("Words are counted once for each language, the first time a piece of text is translated.")}
             </p>
           </>
         )}
@@ -237,7 +234,7 @@ export function LanguageSetup({
               href={overviewHref}
               className="min-h-11 px-1 py-3 text-[15px] font-semibold text-muted"
             >
-              Set up later
+              {t("Set up later")}
             </Link>
           ) : (
             <button
@@ -245,7 +242,7 @@ export function LanguageSetup({
               onClick={() => setStep(step - 1)}
               className="min-h-11 px-1 text-[15px] font-semibold text-muted"
             >
-              ← Back
+              {t("← Back")}
             </button>
           )}
           {step < 3 ? (
@@ -253,13 +250,15 @@ export function LanguageSetup({
               type="button"
               disabled={step === 2 && !targets.length}
               onClick={() => setStep(step + 1)}
-              className="min-h-12 rounded-[10px] bg-ink px-6 text-[15px] font-semibold text-white disabled:bg-line disabled:text-[#8a8a8a]"
+              className="min-h-12 rounded-[10px] bg-ink px-6 text-[15px] font-semibold text-white disabled:bg-line disabled:text-muted"
             >
               {step === 2
                 ? targets.length
-                  ? `Review ${targets.length} ${targets.length === 1 ? "language" : "languages"}`
-                  : "Choose at least 1"
-                : "Continue"}
+                  ? targets.length === 1
+                    ? t("Review 1 language")
+                    : t("Review {n} languages", { n: targets.length })
+                  : t("Choose at least 1")
+                : t("Continue")}
             </button>
           ) : (
             <button
@@ -268,13 +267,13 @@ export function LanguageSetup({
               onClick={start}
               className={`${primaryButton} min-h-12 px-6 text-[15px]`}
             >
-              {pending ? "Saving…" : "Start translating"}
+              {pending ? t("Saving…") : t("Start translating")}
             </button>
           )}
         </div>
       </section>
       <p className="mt-3.5 text-center text-[13px] text-muted">
-        Translations unlock once your languages are set up.
+        {t("Translations unlock once your languages are set up.")}
       </p>
     </div>
   );

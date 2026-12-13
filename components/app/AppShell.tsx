@@ -14,6 +14,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/Logo";
+import { useT } from "@/components/marketing/LangProvider";
 import { Meter } from "./ui";
 import { TopBar } from "./TopBar";
 
@@ -48,6 +49,7 @@ function ProjectSwitcher({
   current: Props["projects"][number];
   collapsed: boolean;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -67,7 +69,7 @@ function ProjectSwitcher({
       <button
         type="button"
         aria-expanded={open}
-        aria-label={`Project: ${current.name}`}
+        aria-label={t("Project: {name}", { name: current.name })}
         onClick={() => setOpen(!open)}
         className="flex min-h-11 w-full items-center gap-2.5 rounded-[10px] border border-[#2b2b2b] bg-[#1a1a1a] px-2.5 py-[7px] text-left text-white transition-colors hover:bg-[#222]"
       >
@@ -77,7 +79,7 @@ function ProjectSwitcher({
         {!collapsed && (
           <>
             <span className="min-w-0 flex-1">
-              <span className="block text-[11px] text-[#a9afb9]">Project</span>
+              <span className="block text-[11px] text-[#a9afb9]">{t("Project")}</span>
               <span className="block truncate text-sm font-semibold">
                 {current.name}
               </span>
@@ -119,7 +121,7 @@ function ProjectSwitcher({
             className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold text-gold-deep hover:bg-surface"
           >
             <Plus size={15} aria-hidden="true" />
-            New website
+            {t("New website")}
           </Link>
         </div>
       )}
@@ -128,6 +130,7 @@ function ProjectSwitcher({
 }
 
 export function AppShell({ user, projects, children }: Props) {
+  const t = useT();
   const pathname = usePathname();
   const openId = pathname.match(/^\/dashboard\/projects\/([^/]+)/)?.[1];
   const current = projects.find((p) => p.id === openId) ?? projects[0];
@@ -153,7 +156,7 @@ export function AppShell({ user, projects, children }: Props) {
   const nav = [
     {
       href: base,
-      label: "Overview",
+      label: t("Overview"),
       icon: LayoutDashboard,
       active: pathname === base,
     },
@@ -161,20 +164,20 @@ export function AppShell({ user, projects, children }: Props) {
       ? [
           {
             href: `${base}/languages`,
-            label: "Languages",
+            label: t("Languages"),
             icon: Globe,
             active: pathname === `${base}/languages`,
-            badge: current.setup ? "" : "Set up",
+            badge: current.setup ? "" : t("Set up"),
           },
           {
             href: `${base}/translations`,
-            label: "Translations",
+            label: t("Translations"),
             icon: List,
             active: pathname.startsWith(`${base}/translations`),
           },
           {
             href: `${base}/seo`,
-            label: "SEO",
+            label: t("SEO"),
             icon: Search,
             active: pathname.startsWith(`${base}/seo`),
           },
@@ -183,7 +186,7 @@ export function AppShell({ user, projects, children }: Props) {
   ];
   const settings = {
     href: "/dashboard/settings",
-    label: "Settings",
+    label: t("Settings"),
     icon: Settings,
     active: pathname.startsWith("/dashboard/settings"),
   };
@@ -206,7 +209,7 @@ export function AppShell({ user, projects, children }: Props) {
         </div>
         {!collapsed && (
           <p className="hidden px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8a919c] lg:block">
-            General
+            {t("General")}
           </p>
         )}
         {current && (
@@ -217,7 +220,7 @@ export function AppShell({ user, projects, children }: Props) {
           />
         )}
         <nav
-          aria-label="Main"
+          aria-label={t("Main")}
           className="flex gap-1 overflow-x-auto lg:flex-col"
         >
           {nav.map((item) => (
@@ -257,18 +260,18 @@ export function AppShell({ user, projects, children }: Props) {
             >
               {current.plan.id === "none" ? (
                 <>
-                  <span className="block text-[13px] font-semibold">No plan yet</span>
-                  <span className="mt-1.5 block text-xs text-[#a9afb9]">Choose a plan for {current.name} to start translating.</span>
+                  <span className="block text-[13px] font-semibold">{t("No plan yet")}</span>
+                  <span className="mt-1.5 block text-xs text-[#a9afb9]">{t("Choose a plan for {name} to start translating.", { name: current.name })}</span>
                 </>
               ) : (
                 <>
                   <span className="mb-2.5 flex justify-between text-[13px] font-semibold">
-                    {current.plan.name} plan{" "}
+                    {t("{plan} plan", { plan: current.plan.name })}{" "}
                     <span className="text-[#a9afb9]">{Math.min(100, Math.round((current.used / current.plan.words) * 100))}%</span>
                   </span>
-                  <Meter label="Words in use" value={current.used} max={current.plan.words} dark />
+                  <Meter label={t("Words in use")} value={current.used} max={current.plan.words} dark />
                   <span className="mt-2 block text-xs text-[#a9afb9]">
-                    {current.used.toLocaleString("en-US")} of {current.plan.words.toLocaleString("en-US")} words in use
+                    {t("{used} of {words} words in use", { used: t.n(current.used), words: t.n(current.plan.words) })}
                   </span>
                 </>
               )}
@@ -301,7 +304,7 @@ export function AppShell({ user, projects, children }: Props) {
           {children}
         </main>
         <footer className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 border-t border-line bg-white px-4 py-4 text-[13px] text-muted sm:px-7">
-          <span>© {new Date().getFullYear()} Verbvo. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} Verbvo. {t("All rights reserved.")}</span>
           <a href="mailto:support@verbvo.com" className="font-semibold text-gold-deep hover:underline">
             support@verbvo.com
           </a>

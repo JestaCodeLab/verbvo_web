@@ -1,15 +1,18 @@
 "use client";
 
 import { Suspense } from "react";
+import { AppLangProvider } from "@/components/app/AppLang";
 import { AppShell } from "@/components/app/AppShell";
 import { Loading } from "@/components/Loading";
 import { useMe } from "@/lib/hooks";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={<Loading />}>
-      <Shell>{children}</Shell>
-    </Suspense>
+    <AppLangProvider>
+      <Suspense fallback={<Loading />}>
+        <Shell>{children}</Shell>
+      </Suspense>
+    </AppLangProvider>
   );
 }
 

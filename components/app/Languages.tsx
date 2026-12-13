@@ -2,12 +2,14 @@
 
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
+import { useLanguageName } from "@/components/app/useLanguageName";
 import { LanguagePicker } from "@/components/LanguagePicker";
+import { useT } from "@/components/marketing/LangProvider";
 import { card, primaryButton } from "@/components/styles";
 import { mutate } from "swr";
 import { api, request } from "@/lib/api-client";
 import { confirmAction, toast } from "@/lib/toast";
-import { LANGUAGES, type LanguageCode } from "@/lib/languages";
+import type { LanguageCode } from "@/lib/languages";
 
 export function RemoveLanguage({
   projectId,
@@ -18,18 +20,20 @@ export function RemoveLanguage({
   lang: LanguageCode;
   onDone: () => void;
 }) {
+  const t = useT();
+  const name = useLanguageName();
   const [pending, setPending] = useState(false);
   return (
     <button
       type="button"
       disabled={pending}
-      aria-label={`Remove ${LANGUAGES[lang]}`}
+      aria-label={t("Remove {language}", { language: name(lang) })}
       onClick={async () => {
         if (
           !(await confirmAction({
-            title: `Stop translating into ${LANGUAGES[lang]}?`,
-            text: "Your saved translations are kept, so adding it back costs no words.",
-            confirmLabel: "Remove language",
+            title: t("Stop translating into {language}?", { language: name(lang) }),
+            text: t("Your saved translations are kept, so adding it back costs no words."),
+            confirmLabel: t("Remove language"),
             danger: true,
           }))
         )
@@ -41,8 +45,8 @@ export function RemoveLanguage({
         );
         setPending(false);
         if (error)
-          return void toast.error("Couldn’t remove the language", error);
-        toast.success(`${LANGUAGES[lang]} removed`);
+          return void toast.error(t("Couldn’t remove the language"), t(error));
+        toast.success(t("{language} removed", { language: name(lang) }));
         onDone();
       }}
       className="rounded-lg p-2 text-muted hover:bg-surface hover:text-danger disabled:opacity-50"
@@ -61,6 +65,7 @@ export function AddLanguages({
   exclude: LanguageCode[];
   onDone: () => void;
 }) {
+  const t = useT();
   const [selected, setSelected] = useState<LanguageCode[]>([]);
   const [pending, setPending] = useState(false);
 
@@ -76,20 +81,18 @@ export function AddLanguages({
         );
         setPending(false);
         if (problem)
-          return void toast.error("Couldn’t add the language", problem);
+          return void toast.error(t("Couldn’t add the language"), t(problem));
         toast.success(
-          selected.length > 1
-            ? `${selected.length} languages added`
-            : "Language added",
+          selected.length > 1 ? t("{n} languages added", { n: selected.length }) : t("Language added"),
         );
         setSelected([]);
         onDone();
         mutate("me");
       }}
     >
-      <h2 className="mb-1 text-lg">Add a language</h2>
+      <h2 className="mb-1 text-lg">{t("Add a language")}</h2>
       <p className="mb-4 text-sm text-muted">
-        Words count once for each language.
+        {t("Words count once for each language.")}
       </p>
       <LanguagePicker
         selected={selected}
@@ -102,11 +105,7 @@ export function AddLanguages({
         disabled={!selected.length || pending}
         className={`${primaryButton} mt-5`}
       >
-        {pending
-          ? "Adding…"
-          : selected.length > 1
-            ? `Add ${selected.length} languages`
-            : "Add language"}
+        {pending ? t("Adding…") : selected.length > 1 ? t("Add {n} languages", { n: selected.length }) : t("Add language")}
       </button>
     </form>
   );

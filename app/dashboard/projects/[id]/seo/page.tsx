@@ -1,64 +1,66 @@
 "use client";
 
-import { Download } from "lucide-react";
+import { Download, FileText, Search } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { mutate } from "swr";
 import { Loadable } from "@/components/app/Loadable";
-import { PageHeader } from "@/components/app/ui";
+import { useLanguageName } from "@/components/app/useLanguageName";
+import { EmptyState, PageHeader } from "@/components/app/ui";
+import { useT } from "@/components/marketing/LangProvider";
+import type { T } from "@/lib/i18n";
 import { card, primaryButton, secondaryButton, textLink } from "@/components/styles";
 import { Switch } from "@/components/Switch";
 import { API_URL, request } from "@/lib/api-client";
 import { useApi } from "@/lib/hooks";
-import { LANGUAGES } from "@/lib/languages";
 import { toast } from "@/lib/toast";
 import type { SeoOverview, SeoRuleId, SeoStatus } from "@/lib/types";
 
-const RULES: [SeoRuleId, string][] = [
-  ["titles", "Write localized titles & descriptions"],
-  ["slugs", "Translate URL slugs"],
-  ["hreflang", "Add hreflang links"],
-  ["canonical", "Check canonical URLs"],
-  ["sitemaps", "Update the sitemap"],
-  ["checks", "Run translation checks"],
+const rules = (t: T): [SeoRuleId, string][] => [
+  ["titles", t("Write localized titles & descriptions")],
+  ["slugs", t("Translate URL slugs")],
+  ["hreflang", t("Add hreflang links")],
+  ["canonical", t("Check canonical URLs")],
+  ["sitemaps", t("Update the sitemap")],
+  ["checks", t("Run translation checks")],
 ];
-const MODES = [
-  ["review", "Send me the report", "You approve, then every language goes live together."],
-  ["auto", "Publish automatically", "Pages go live as soon as every check passes."],
-] as const;
-const PIPE = ["Translated", "SEO titles written", "URLs & links checked", "Sitemap updated", "Ready report"];
-const STATUS: Record<SeoStatus, { label: string; chip: string }> = {
-  ok: { label: "Ready", chip: "bg-success-tint text-success" },
-  warn: { label: "Needs a look", chip: "bg-gold-tint text-gold-deep" },
-  bad: { label: "Blocked", chip: "bg-[#fdecea] text-danger" },
-  live: { label: "Published", chip: "bg-[#f1f1ec] text-[#3a3f47]" },
-};
-const LANG_CHIP = { ok: "bg-success-tint text-success", warn: "bg-gold-tint text-gold-deep", bad: "bg-[#fdecea] text-danger" };
-const FILTERS = [
-  ["all", "All"],
-  ["ok", "Ready"],
-  ["warn", "Needs a look"],
-  ["bad", "Blocked"],
-] as const;
+const modes = (t: T) =>
+  [
+    ["review", t("Send me the report"), t("You approve, then every language goes live together.")],
+    ["auto", t("Publish automatically"), t("Pages go live as soon as every check passes.")],
+  ] as const;
+const status = (t: T): Record<SeoStatus, { label: string; chip: string }> => ({
+  ok: { label: t("Ready"), chip: "bg-success-tint text-success" },
+  warn: { label: t("Needs a look"), chip: "bg-gold-tint text-gold-deep" },
+  bad: { label: t("Blocked"), chip: "bg-danger/10 text-danger" },
+  live: { label: t("Published"), chip: "bg-surface text-strong" },
+});
+const LANG_CHIP = { ok: "bg-success-tint text-success", warn: "bg-gold-tint text-gold-deep", bad: "bg-danger/10 text-danger" };
+const FILTERS = ["all", "ok", "warn", "bad"] as const;
 
-function ago(iso: string) {
+function ago(t: T, iso: string) {
   const minutes = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60_000));
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes} min ago`;
+  if (minutes < 1) return t("just now");
+  if (minutes < 60) return t("{n} min ago", { n: minutes });
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours} h ago`;
-  return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  if (hours < 24) return t("{n} h ago", { n: hours });
+  return new Date(iso).toLocaleDateString(t.lang === "en" ? "en-GB" : t.lang, { day: "numeric", month: "short" });
 }
 
 export default function SeoPage() {
+  const t = useT();
+  const name = useLanguageName();
+  const STATUS = status(t);
+  const filterLabel = { all: t("All"), ok: t("Ready"), warn: t("Needs a look"), bad: t("Blocked") };
+  const pipe = [t("Translated"), t("SEO titles written"), t("URLs & links checked"), t("Sitemap updated"), t("Ready report")];
   const { id } = useParams<{ id: string }>();
   const seo = useApi<SeoOverview>(`projects/${id}/seo`, { revalidateOnFocus: true });
-  const [filter, setFilter] = useState<(typeof FILTERS)[number][0]>("all");
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]>("all");
 
   async function save(body: object) {
     const { error } = await request("PATCH", `projects/${id}/seo/settings`, body);
-    if (error) return void toast.error("Couldn’t save that", error);
+    if (error) return void toast.error(t("Couldn’t save that"), t(error));
     mutate(`projects/${id}/seo`);
   }
 
@@ -70,9 +72,9 @@ export default function SeoPage() {
       const link = Object.assign(document.createElement("a"), { href: url, download: "sitemap.xml" });
       link.click();
       URL.revokeObjectURL(url);
-      toast.success("Sitemap downloaded", "It lists every page you’ve published, with all its languages.");
+      toast.success(t("Sitemap downloaded"), t("It lists every page you’ve published, with all its languages."));
     } catch {
-      toast.error("Couldn’t download the sitemap");
+      toast.error(t("Couldn’t download the sitemap"));
     }
   }
 
@@ -82,58 +84,58 @@ export default function SeoPage() {
         const canEdit = role === "owner" || role === "admin";
         const shown = pages.filter((p) => filter === "all" || (filter === "ok" ? p.status === "ok" || p.status === "live" : p.status === filter));
         const tiles = [
-          { label: "Ready to publish", value: kpis.ready, sub: "pages in all languages", dot: "bg-success" },
-          { label: "Needs a look", value: kpis.warn, sub: "fixable in one click", dot: "bg-gold" },
-          { label: "Blocked", value: kpis.bad, sub: "needs your decision", dot: "bg-danger" },
-          { label: "hreflang links", value: kpis.hreflangLinks.toLocaleString("en-US"), sub: kpis.hreflangValid ? "all valid" : "some versions are missing", dot: "bg-ink" },
+          { label: t("Ready to publish"), value: kpis.ready, sub: t("pages in all languages"), dot: "bg-success" },
+          { label: t("Needs a look"), value: kpis.warn, sub: t("fixable in one click"), dot: "bg-gold" },
+          { label: t("Blocked"), value: kpis.bad, sub: t("needs your decision"), dot: "bg-danger" },
+          { label: t("hreflang links"), value: t.n(kpis.hreflangLinks), sub: kpis.hreflangValid ? t("all valid") : t("some versions are missing"), dot: "bg-ink" },
         ];
         const anyOn = Object.values(settings.rules).some(Boolean);
 
         return (
           <>
             <PageHeader
-              title="SEO autopilot"
-              text="Every translated page is checked before it goes live. You don’t need to be an SEO expert."
+              title={t("SEO autopilot")}
+              text={t("Every translated page is checked before it goes live. You don’t need to be an SEO expert.")}
             >
               <div className="flex flex-wrap gap-2.5">
                 <button type="button" onClick={download} className={secondaryButton}>
                   <Download size={16} aria-hidden="true" />
-                  Download sitemap
+                  {t("Download sitemap")}
                 </button>
                 {pages[0] && (
                   <Link href={`/dashboard/projects/${id}/seo/${pages[0].id}`} className={primaryButton}>
-                    Open latest report
+                    {t("Open latest report")}
                   </Link>
                 )}
               </div>
             </PageHeader>
             <p className="-mt-3 mb-5">
-              <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${anyOn ? "bg-success-tint text-success" : "bg-[#efefea] text-[#3a3f47]"}`}>
+              <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${anyOn ? "bg-success-tint text-success" : "bg-surface text-strong"}`}>
                 <span className={`size-[7px] rounded-full ${anyOn ? "bg-success" : "bg-muted"}`} />
-                {anyOn ? "On" : "Off"}
+                {anyOn ? t("On") : t("Off")}
               </span>
             </p>
 
             <dl className="mb-5 grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
-              {tiles.map((t) => (
-                <div key={t.label} className={`${card} px-5 py-[18px]`}>
+              {tiles.map((tile) => (
+                <div key={tile.label} className={`${card} px-5 py-[18px]`}>
                   <dt className="flex items-center gap-2 text-[13px] font-semibold text-muted">
-                    <span className={`size-[9px] rounded-full ${t.dot}`} />
-                    {t.label}
+                    <span className={`size-[9px] rounded-full ${tile.dot}`} />
+                    {tile.label}
                   </dt>
-                  <dd className="mt-2 mb-0.5 font-display text-3xl font-bold tracking-tight">{t.value}</dd>
-                  <dd className="text-[13px] text-muted">{t.sub}</dd>
+                  <dd className="mt-2 mb-0.5 font-display text-3xl font-bold tracking-tight">{tile.value}</dd>
+                  <dd className="text-[13px] text-muted">{tile.sub}</dd>
                 </div>
               ))}
             </dl>
 
             <section className="mb-5 rounded-[14px] bg-ink px-[22px] py-5 text-white">
               <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3">
-                <h2 className="text-[17px]">What happens when you publish a page</h2>
-                <span className="text-[13px] text-[#a9afb9]">Runs on every new or changed page, in every language</span>
+                <h2 className="text-[17px]">{t("What happens when you publish a page")}</h2>
+                <span className="text-[13px] text-[#a9afb9]">{t("Runs on every new or changed page, in every language")}</span>
               </div>
               <ol className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
-                {PIPE.map((step, i) => (
+                {pipe.map((step, i) => (
                   <li key={step} className="flex items-center gap-2.5">
                     <span className="flex size-[30px] flex-none items-center justify-center rounded-full bg-gold font-display text-xs font-bold text-ink">{i + 1}</span>
                     <span className="text-[13px] leading-snug text-[#e4e6ea]">{step}</span>
@@ -145,35 +147,38 @@ export default function SeoPage() {
             <div className="flex flex-wrap items-start gap-5">
               <section className={`${card} min-w-0 flex-[3_1_560px] overflow-hidden`}>
                 <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-                  <h2 className="text-lg">Publish queue</h2>
-                  <div role="tablist" aria-label="Filter pages" className="flex gap-1 rounded-lg bg-surface p-[3px]">
-                    {FILTERS.map(([key, label]) => (
-                      <button key={key} type="button" role="tab" aria-selected={filter === key} onClick={() => setFilter(key)} className="rounded-md px-2.5 py-1.5 text-[13px] font-semibold text-muted transition-colors aria-selected:bg-white aria-selected:text-ink aria-selected:shadow-[0_1px_2px_rgba(0,0,0,0.1)]">
-                        {label}
+                  <h2 className="text-lg">{t("Publish queue")}</h2>
+                  <div role="tablist" aria-label={t("Filter pages")} className="flex gap-1 rounded-lg bg-surface p-[3px]">
+                    {FILTERS.map((key) => (
+                      <button key={key} type="button" role="tab" aria-selected={filter === key} onClick={() => setFilter(key)} className="rounded-md px-2.5 py-1.5 text-[13px] font-semibold text-muted transition-colors aria-selected:bg-card aria-selected:text-ink aria-selected:shadow-[0_1px_2px_rgba(0,0,0,0.1)]">
+                        {filterLabel[key]}
                       </button>
                     ))}
                   </div>
                 </div>
                 {pages.length === 0 ? (
-                  <div className="border-t border-line px-5 py-10 text-center">
-                    <p className="font-semibold">No pages yet</p>
-                    <p className="mx-auto mt-1.5 max-w-md text-sm leading-normal text-body">
-                      Pages show up here once your site reports them. From your server, call <code className="rounded bg-surface px-1.5 py-0.5 text-[13px]">verbvo.registerPage()</code> or the REST API with your project’s key.
-                    </p>
-                    <Link href="/dashboard/settings/developers" className={`${textLink} mt-3 inline-block text-sm`}>
-                      Get your API key →
-                    </Link>
+                  <div className="border-t border-line">
+                    <EmptyState
+                      icon={FileText}
+                      title={t("No pages yet")}
+                      text={t("Pages show up here once your site reports them. From your server, call {call} or the REST API with your project’s key.", { call: "verbvo.registerPage()" })}
+                      action={
+                        <Link href="/dashboard/settings/developers" className={primaryButton}>
+                          {t("Get your API key")}
+                        </Link>
+                      }
+                    />
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[560px] text-left text-sm [&_td]:px-5 [&_td]:py-3.5 [&_th]:px-5 [&_th]:py-3.5">
                       <thead className="bg-paper text-xs uppercase tracking-wider text-muted">
                         <tr>
-                          <th scope="col">Page</th>
-                          <th scope="col">Languages</th>
-                          <th scope="col">Status</th>
+                          <th scope="col">{t("Page")}</th>
+                          <th scope="col">{t("Languages")}</th>
+                          <th scope="col">{t("Status")}</th>
                           <th scope="col">
-                            <span className="sr-only">Action</span>
+                            <span className="sr-only">{t("Action")}</span>
                           </th>
                         </tr>
                       </thead>
@@ -183,13 +188,13 @@ export default function SeoPage() {
                             <td>
                               <div className="font-mono text-[13px] font-medium break-all">{p.path}</div>
                               <div className="mt-0.5 text-xs text-muted">
-                                {p.status === "live" ? "Published" : p.isNew ? "New page" : "Edited"} · {ago(p.at)}
+                                {p.status === "live" ? t("Published") : p.isNew ? t("New page") : t("Edited")} · {ago(t, p.at)}
                               </div>
                             </td>
                             <td>
                               <div className="flex gap-1.5">
                                 {p.langs.map((l) => (
-                                  <span key={l.lang} title={LANGUAGES[l.lang]} className={`rounded-md px-1.5 py-1 text-[11px] font-bold uppercase ${LANG_CHIP[l.status]}`}>
+                                  <span key={l.lang} title={name(l.lang)} className={`rounded-md px-1.5 py-1 text-[11px] font-bold uppercase ${LANG_CHIP[l.status]}`}>
                                     {l.lang}
                                   </span>
                                 ))}
@@ -201,15 +206,15 @@ export default function SeoPage() {
                             </td>
                             <td className="text-right">
                               <Link href={`/dashboard/projects/${id}/seo/${p.id}`} className={`${textLink} whitespace-nowrap`}>
-                                {p.status === "bad" ? "Review" : "View report"}
+                                {p.status === "bad" ? t("Review") : t("View report")}
                               </Link>
                             </td>
                           </tr>
                         ))}
                         {!shown.length && (
                           <tr className="border-t border-line">
-                            <td colSpan={4} className="text-muted">
-                              Nothing here.
+                            <td colSpan={4}>
+                              <EmptyState icon={Search} title={t("Nothing here")} text={t("No pages have this status.")} action={<button type="button" onClick={() => setFilter("all")} className={secondaryButton}>{t("Show all pages")}</button>} />
                             </td>
                           </tr>
                         )}
@@ -220,19 +225,19 @@ export default function SeoPage() {
               </section>
 
               <section className={`${card} min-w-0 flex-[2_1_320px] p-5`}>
-                <h2 className="mb-1 text-lg">Autopilot rules</h2>
-                <p className="mb-3.5 text-[13px] text-muted">What autopilot does for you on each page.</p>
+                <h2 className="mb-1 text-lg">{t("Autopilot rules")}</h2>
+                <p className="mb-3.5 text-[13px] text-muted">{t("What autopilot does for you on each page.")}</p>
                 <div>
-                  {RULES.map(([rule, label]) => (
-                    <div key={rule} className="flex items-center justify-between gap-3 border-b border-[#f0f0ea] py-2.5">
+                  {rules(t).map(([rule, label]) => (
+                    <div key={rule} className="flex items-center justify-between gap-3 border-b border-hair py-2.5">
                       <span className="text-sm">{label}</span>
                       <Switch label={label} checked={settings.rules[rule]} disabled={!canEdit} onChange={(on) => save({ rules: { [rule]: on } })} />
                     </div>
                   ))}
                 </div>
-                <p className="mt-4 mb-2 text-sm font-semibold">When all checks pass</p>
-                <div role="radiogroup" aria-label="When all checks pass" className="flex flex-col gap-2">
-                  {MODES.map(([mode, title, sub]) => (
+                <p className="mt-4 mb-2 text-sm font-semibold">{t("When all checks pass")}</p>
+                <div role="radiogroup" aria-label={t("When all checks pass")} className="flex flex-col gap-2">
+                  {modes(t).map(([mode, title, sub]) => (
                     <button
                       key={mode}
                       type="button"
@@ -240,14 +245,14 @@ export default function SeoPage() {
                       aria-checked={settings.mode === mode}
                       disabled={!canEdit}
                       onClick={() => save({ mode })}
-                      className="rounded-xl border border-line-strong bg-white px-3.5 py-3 text-left transition-colors hover:border-ink disabled:opacity-60 aria-checked:border-2 aria-checked:border-ink aria-checked:px-[13px] aria-checked:py-[11px]"
+                      className="rounded-xl border border-line-strong bg-card px-3.5 py-3 text-left transition-colors hover:border-ink disabled:opacity-60 aria-checked:border-2 aria-checked:border-ink aria-checked:px-[13px] aria-checked:py-[11px]"
                     >
                       <b className="block text-sm">{title}</b>
                       <span className="text-[12.5px] text-muted">{sub}</span>
                     </button>
                   ))}
                 </div>
-                {!canEdit && <p className="mt-3 text-[13px] text-muted">Only owners and admins can change these.</p>}
+                {!canEdit && <p className="mt-3 text-[13px] text-muted">{t("Only owners and admins can change these.")}</p>}
               </section>
             </div>
           </>

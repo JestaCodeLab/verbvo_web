@@ -1,5 +1,6 @@
 import { MLink } from "@/components/marketing/MLink";
 import { Bubble } from "@/components/Bubble";
+import { LanguageSwitcher } from "@/components/marketing/LanguageSwitcher";
 import { Logo } from "@/components/Logo";
 import { type Lang, localePath } from "@/lib/i18n";
 import { getT } from "@/lib/i18n-server";
@@ -34,7 +35,10 @@ export function MarketingFooter({ lang = "en" }: { lang?: Lang }) {
             </div>
           ))}
         </div>
-        <p className="mt-11 border-t border-night-line pt-6 text-[13px] text-[#a9afb9]">© 2026 Verbvo. {t("All rights reserved.")}</p>
+        <div className="mt-11 flex flex-wrap items-center justify-between gap-4 border-t border-night-line pt-6">
+          <p className="text-[13px] text-[#a9afb9]">© 2026 Verbvo. {t("All rights reserved.")}</p>
+          <LanguageSwitcher footer />
+        </div>
       </div>
     </footer>
   );

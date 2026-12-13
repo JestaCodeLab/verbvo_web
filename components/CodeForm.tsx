@@ -2,7 +2,9 @@
 
 import { KeyRound, Mail, Smartphone } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/components/marketing/LangProvider";
 import { api } from "@/lib/api-client";
+import { localePath } from "@/lib/i18n";
 import { bubbleShape } from "./Bubble";
 import { field, primaryButton, textLink } from "./styles";
 
@@ -15,6 +17,9 @@ type Props = {
 };
 
 const RESEND_SECONDS = 60;
+/** Puts `node` where the translated text has the \u0000 marker (used to make one part bold). */
+const around = (text: string, node: React.ReactNode) =>
+  text.split("\u0000").flatMap((part, i) => (i === 0 ? [part] : [<span key={i}>{node}</span>, part]));
 const mask = (email: string) =>
   email.replace(/^(.).*(@.*)$/, (_, first, domain) => `${first}•••••${domain}`);
 
@@ -25,6 +30,7 @@ export function CodeForm({
   remember,
   method: start = "email",
 }: Props) {
+  const t = useT();
   const signup = mode === "signup";
   // Someone whose first method is the app has one set up, so can use it, email, or a backup code.
   const hasApp = start === "app";
@@ -54,7 +60,7 @@ export function CodeForm({
       window.location.assign(signup ? "/welcome" : "/dashboard");
       return;
     }
-    setError(problem);
+    setError(t(problem));
     setPending(false);
     setDigits(Array(6).fill(""));
     setBackup("");
@@ -69,7 +75,7 @@ export function CodeForm({
   async function resend() {
     setResent(false);
     const { error: problem } = await api("auth/code/resend", { purpose: mode });
-    if (problem) return setError(problem);
+    if (problem) return setError(t(problem));
     setError("");
     setResent(true);
     setWait(RESEND_SECONDS);
@@ -83,42 +89,29 @@ export function CodeForm({
     await resend();
   }
 
+  const strong = (value: string) => <b className="text-ink">{value}</b>;
   const [Icon, title, text] = signup
     ? [
         Mail,
-        "Almost there",
-        <>
-          We sent a 6-digit code to <b className="text-ink">{email}</b>. Enter
-          it to finish creating your account.
-        </>,
+        t("Almost there"),
+        // The address is optional: someone who comes back to this screen later may not have it in the link.
+        email ? around(t("We sent a 6-digit code to {email}. Enter it to finish creating your account.", { email: "\u0000" }), strong(email)) : t("We sent a 6-digit code to your email. Enter it to finish creating your account."),
       ]
     : method === "email"
-      ? [
-          Mail,
-          "Check your email",
-          <>
-            For your security, we sent a 6-digit sign-in code to{" "}
-            <b className="text-ink">{mask(email)}</b>.
-          </>,
-        ]
+      ? [Mail, t("Check your email"), around(t("For your security, we sent a 6-digit sign-in code to {email}.", { email: "\u0000" }), strong(mask(email)))]
       : method === "app"
         ? [
             Smartphone,
-            "Enter your app code",
-            <>
-              Open your authenticator app (Google Authenticator, Microsoft
-              Authenticator, 1Password…) and enter the 6-digit code for{" "}
-              <b className="text-ink">verbvo</b>.
-            </>,
+            t("Enter your app code"),
+            around(t("Open your authenticator app (Google Authenticator, Microsoft Authenticator, 1Password…) and enter the 6-digit code for {app}.", { app: "\u0000" }), strong("verbvo")),
           ]
-        : [
-            KeyRound,
-            "Use a backup code",
-            <>
-              Enter one of the backup codes you saved when you set up two-step
-              verification. Each works once.
-            </>,
-          ];
+        : [KeyRound, t("Use a backup code"), t("Enter one of the backup codes you saved when you set up two-step verification. Each works once.")];
+
+  /** "Wrong email?" and "Back to sign in": drop the half-finished attempt first, or the gate would send them straight back. */
+  async function startOver() {
+    await api("auth/cancel");
+    window.location.replace(localePath(t.lang, signup ? "/signup" : "/login"));
+  }
 
   return (
     <div>
@@ -139,7 +132,7 @@ export function CodeForm({
       >
         {method === "backup" ? (
           <input
-            aria-label="Backup code"
+            aria-label={t("Backup code")}
             value={backup}
             onChange={(e) => setBackup(e.target.value)}
             autoFocus
@@ -151,7 +144,7 @@ export function CodeForm({
           <>
             <div
               role="group"
-              aria-label="6-digit code"
+              aria-label={t("6-digit code")}
               className="mb-2 flex gap-2.5"
             >
               {digits.map((digit, i) => (
@@ -160,7 +153,7 @@ export function CodeForm({
                   ref={(el) => {
                     boxes.current[i] = el;
                   }}
-                  aria-label={`Digit ${i + 1}`}
+                  aria-label={t("Digit {n}", { n: i + 1 })}
                   inputMode="numeric"
                   autoComplete={i === 0 ? "one-time-code" : "off"}
                   autoFocus={i === 0}
@@ -195,10 +188,10 @@ export function CodeForm({
             </div>
             <p className="mb-5 text-[13px] text-muted">
               {signup
-                ? "The code expires in 10 minutes."
+                ? t("The code expires in 10 minutes.")
                 : method === "app"
-                  ? "Codes refresh every 30 seconds."
-                  : "Didn’t arrive? Check spam, or wait a minute before resending."}
+                  ? t("Codes refresh every 30 seconds.")
+                  : t("Didn’t arrive? Check spam, or wait a minute before resending.")}
             </p>
           </>
         )}
@@ -209,7 +202,7 @@ export function CodeForm({
         )}
         {resent && !error && (
           <p role="status" className="mb-4 text-sm text-success">
-            We sent a new code.
+            {t("We sent a new code.")}
           </p>
         )}
         <button
@@ -220,11 +213,7 @@ export function CodeForm({
           }
           className={`${primaryButton} min-h-13 w-full text-base`}
         >
-          {pending
-            ? "Checking…"
-            : signup
-              ? "Verify and continue"
-              : "Verify and sign in"}
+          {pending ? t("Checking…") : signup ? t("Verify and continue") : t("Verify and sign in")}
         </button>
       </form>
 
@@ -236,7 +225,7 @@ export function CodeForm({
             onClick={resend}
             className={`${textLink} disabled:text-muted disabled:no-underline`}
           >
-            {wait > 0 ? `Send a new code in ${wait}s` : "Send a new code"}
+            {wait > 0 ? t("Send a new code in {n}s", { n: wait }) : t("Send a new code")}
           </button>
         ) : (
           <span />
@@ -250,19 +239,19 @@ export function CodeForm({
             }}
             className={textLink}
           >
-            Use authenticator app instead
+            {t("Use authenticator app instead")}
           </button>
         )}
         {!signup && method === "app" && (
           <button type="button" onClick={useEmail} className={textLink}>
-            Send a code to my email instead
+            {t("Send a code to my email instead")}
           </button>
         )}
       </div>
-      <p className="mt-6 border-t border-[#e2e2db] pt-4 text-[13px] leading-normal text-muted">
+      <p className="mt-6 border-t border-edge pt-4 text-[13px] leading-normal text-muted">
         {!signup && hasApp && method !== "backup" ? (
           <>
-            Can’t get a code?{" "}
+            {t("Can’t get a code?")}{" "}
             <button
               type="button"
               onClick={() => {
@@ -271,17 +260,14 @@ export function CodeForm({
               }}
               className="font-semibold text-gold-deep"
             >
-              Use a backup code
+              {t("Use a backup code")}
             </button>
             {" · "}
           </>
         ) : null}
-        <a
-          href={signup ? "/signup" : "/login"}
-          className="font-semibold text-gold-deep"
-        >
-          {signup ? "Wrong email? Change it" : "Back to sign in"}
-        </a>
+        <button type="button" onClick={startOver} className="font-semibold text-gold-deep">
+          {signup ? t("Wrong email? Change it") : t("Back to sign in")}
+        </button>
       </p>
     </div>
   );

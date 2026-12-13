@@ -1,8 +1,10 @@
 "use client";
 
 import { Check } from "lucide-react";
-import Link from "next/link";
+import { MLink } from "@/components/marketing/MLink";
 import { useState } from "react";
+import { useT } from "@/components/marketing/LangProvider";
+import type { T } from "@/lib/i18n";
 import { api } from "@/lib/api-client";
 import { formatAmount } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
@@ -21,17 +23,17 @@ import {
 } from "./styles";
 import { TwoStep } from "./TwoStep";
 
-const STEPS = [
-  ["Secure account", "Two-step verification"],
-  ["Your site", "WordPress, website or app"],
-  ["Plan", "Pick what fits"],
-  ["All set", "Into your account"],
+const steps = (t: T) => [
+  [t("Secure account"), t("Two-step verification")],
+  [t("Your site"), t("WordPress, website or app")],
+  [t("Plan"), t("Pick what fits")],
+  [t("All set"), t("Into your account")],
 ];
 
-const KINDS: [ProjectKind, string, string, string][] = [
-  ["wordpress", "WP", "WordPress", "Plugin for WordPress and WooCommerce"],
-  ["website", "</>", "Any website", "One script tag, any CMS or static site"],
-  ["app", "{ }", "App or backend", "JavaScript SDK and REST API"],
+const kinds = (t: T): [ProjectKind, string, string, string][] => [
+  ["wordpress", "WP", "WordPress", t("Plugin for WordPress and WooCommerce")],
+  ["website", "</>", t("Any website"), t("One script tag, any CMS or static site")],
+  ["app", "{ }", t("App or backend"), t("JavaScript SDK and REST API")],
 ];
 
 type Props = {
@@ -50,15 +52,18 @@ const price = (amount: number) => {
   const rounded = Math.round(amount * 100) / 100;
   return rounded % 1 ? `$${rounded.toFixed(2)}` : money(rounded);
 };
-const planLine = (id: PlanId, yearly: boolean) => {
+const planLine = (t: T, id: PlanId, yearly: boolean) => {
   const p = PLANS[id];
-  if (id === "enterprise")
-    return "Enterprise · every language · custom pricing";
-  if (id === "free") return "Free · $0 · every language · 2,000 words";
-  return `${p.name} · ${p.words.toLocaleString("en-US")} words · ${price(p.monthly * (yearly ? 0.85 : 1))}/month${yearly ? `, billed yearly (${price(p.monthly * 12 * 0.85)} a year)` : ""}`;
+  if (id === "enterprise") return t("Enterprise · every language · custom pricing");
+  if (id === "free") return t("Free · $0 · every language · {words} words", { words: t.n(PLANS.free.words) });
+  const monthly = t("{plan} · {words} words · {price}/month", { plan: p.name, words: t.n(p.words), price: price(p.monthly * (yearly ? 0.85 : 1)) });
+  return yearly ? `${monthly}${t(", billed yearly ({price} a year)", { price: price(p.monthly * 12 * 0.85) })}` : monthly;
 };
 
 export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsReady }: Props) {
+  const t = useT();
+  const STEPS = steps(t);
+  const KINDS = kinds(t);
   // A new website skips the account security step. Coming back from a payment goes straight to the end, or back to the plan if it failed.
   const [step, setStep] = useState(returned ? (returned.paid ? 4 : 3) : hasWebsites ? 2 : 1);
   const [twoStep, setTwoStep] = useState(user.twoStepApp);
@@ -70,7 +75,7 @@ export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsRe
   const [yearly, setYearly] = useState(false);
   const [pick, setPick] = useState<PlanId>();
   const [projectId, setProjectId] = useState(returned?.projectId ?? "");
-  const [error, setError] = useState(returned && !returned.paid ? "We couldn’t confirm that payment. If you were charged it will show up in Billing shortly. Otherwise, try again." : "");
+  const [error, setError] = useState(returned && !returned.paid ? t("We couldn’t confirm that payment. If you were charged it will show up in Billing shortly. Otherwise, try again.") : "");
   const [paying, setPaying] = useState(false);
   const [pending, setPending] = useState(false);
 
@@ -93,7 +98,7 @@ export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsRe
     if (projectId) return projectId;
     const { error: problem, data } = await api<{ projectId: string; plan: string }>("projects", { kind, siteUrl });
     if (problem || !data) {
-      setError(problem);
+      setError(t(problem));
       return "";
     }
     setProjectId(data.projectId);
@@ -103,10 +108,10 @@ export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsRe
   async function next() {
     setError("");
     if (step === 2 && !siteUrl.trim())
-      return setError("Enter your website or app address.");
+      return setError(t("Enter your website or app address."));
     if (step !== 3) return setStep(step + 1);
     if (selected === "free" && freeTaken)
-      return setError("Free is already used by another of your websites. Each website has its own plan, so choose a paid plan for this one.");
+      return setError(t("Free is already used by another of your websites. Each website has its own plan, so choose a paid plan for this one."));
 
     setPending(true);
     const id = await createWebsite();
@@ -118,7 +123,7 @@ export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsRe
         email: user.email,
         website: siteUrl,
         languages: String(languages),
-        message: `Enterprise interest from the setup wizard: about ${siteWords.toLocaleString("en-US")} words in ${languages} languages, ${siteUrl}.`,
+        message: `Enterprise interest from the setup wizard: about ${siteWords.toLocaleString("en-US")} words in ${languages} languages, ${siteUrl}.`, // goes to our team, so it stays in English
       });
     }
     if (free) {
@@ -136,13 +141,13 @@ export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsRe
       returnTo: "welcome",
     });
     if (problem || !data?.url) {
-      setError(problem);
+      setError(t(problem));
       return setPaying(false);
     }
     window.location.assign(data.url);
   }
 
-  const name = siteUrl
+  const site = siteUrl
     .trim()
     .replace(/^https?:\/\//i, "")
     .replace(/\/.*$/, "");
@@ -184,16 +189,16 @@ export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsRe
         </ol>
         <div className="mt-auto hidden rounded-[14px] border border-night-line bg-night p-5 text-sm leading-normal text-night-text lg:block">
           <p className="mb-2 text-[13px] font-semibold text-gold">
-            One plan per website
+            {t("One plan per website")}
           </p>
-          Every plan includes every language. Each website has its own plan and its own words, so you can add another website whenever you need one.
+          {t("Every plan includes every language. Each website has its own plan and its own words, so you can add another website whenever you need one.")}
         </div>
       </aside>
 
       <main className="flex-1 px-5 py-10 lg:px-16 lg:py-14">
         <div className="max-w-[760px]">
           <p className="mb-2 text-sm font-medium text-muted">
-            Step {step} of 4
+            {t("Step {step} of 4", { step })}
           </p>
 
           {returned?.paid && step < 4 && !error && (
@@ -201,19 +206,17 @@ export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsRe
               role="status"
               className="mb-6 rounded-xl bg-success-tint px-4 py-3 text-sm font-semibold text-success"
             >
-              Payment received. Finishing your setup…
+              {t("Payment received. Finishing your setup…")}
             </p>
           )}
 
           {step === 1 && (
             <>
               <h1 className="mb-2.5 text-3xl sm:text-[38px]">
-                Secure your account
+                {t("Secure your account")}
               </h1>
               <p className="mb-7 leading-normal text-body">
-                Two-step verification protects your translations, team and
-                billing. We’ll ask for a code whenever you sign in on a new
-                device.
+                {t("Two-step verification protects your translations, team and billing. We’ll ask for a code whenever you sign in on a new device.")}
               </p>
               <TwoStep
                 email={user.email}
@@ -226,11 +229,10 @@ export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsRe
           {step === 2 && (
             <>
               <h1 className="mb-2.5 text-3xl sm:text-[38px]">
-                What are you translating?
+                {t("What are you translating?")}
               </h1>
               <p className="mb-8 text-body">
-                We’ll tailor setup to your stack. You can add more sites or apps
-                later.
+                {t("We’ll tailor setup to your stack. You can add more sites or apps later.")}
               </p>
               <div className="grid gap-4 sm:grid-cols-3">
                 {KINDS.map(([id, icon, title, sub]) => (
@@ -239,7 +241,7 @@ export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsRe
                     type="button"
                     aria-pressed={kind === id}
                     onClick={() => setKind(id)}
-                    className="flex flex-col items-start gap-3 rounded-[14px] border-2 border-line bg-white p-5 text-left aria-pressed:border-ink aria-pressed:shadow-[0_0_0_4px_var(--color-gold-tint)]"
+                    className="flex flex-col items-start gap-3 rounded-[14px] border-2 border-line bg-card p-5 text-left aria-pressed:border-ink aria-pressed:shadow-[0_0_0_4px_var(--color-gold-tint)]"
                   >
                     <span className="flex size-11 items-center justify-center rounded-xl bg-gold-tint font-display text-[15px] font-bold text-gold-deep">
                       {icon}
@@ -252,7 +254,7 @@ export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsRe
                 ))}
               </div>
               <label className="mt-8 block text-sm font-semibold">
-                Website or app URL
+                {t("Website or app URL")}
                 <input
                   value={siteUrl}
                   onChange={(e) => setSiteUrl(e.target.value)}
@@ -268,28 +270,24 @@ export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsRe
           {step === 3 && (
             <>
               <h1 className="mb-2.5 text-3xl sm:text-[38px]">
-                Choose your plan
+                {t("Choose your plan")}
               </h1>
               <p className="mb-4 leading-relaxed text-body">
-                Every plan includes every language. Plans differ by how much
-                translated text your website can have. Words count once per
-                language. You’ll pick the actual languages next, in your
-                account.
+                {t("Every plan includes every language. Plans differ by how much translated text your website can have. Words count once per language. You’ll pick the actual languages next, in your account.")}
               </p>
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-white px-[18px] py-3.5">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-card px-[18px] py-3.5">
                 <div>
                   <b className="text-[15px]">
-                    How many languages do you want to translate into?
+                    {t("How many languages do you want to translate into?")}
                   </b>
                   <p className="mt-0.5 text-[13px] text-muted">
-                    Each language uses its own words, so more languages need
-                    more room.
+                    {t("Each language uses its own words, so more languages need more room.")}
                   </p>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    aria-label="Fewer languages"
+                    aria-label={t("Fewer languages")}
                     onClick={() => {
                       setLanguages(Math.max(1, languages - 1));
                       setPick(undefined);
@@ -306,7 +304,7 @@ export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsRe
                   </span>
                   <button
                     type="button"
-                    aria-label="More languages"
+                    aria-label={t("More languages")}
                     onClick={() => {
                       setLanguages(Math.min(25, languages + 1));
                       setPick(undefined);
@@ -317,17 +315,17 @@ export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsRe
                   </button>
                 </div>
               </div>
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-white px-[18px] py-3.5">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-card px-[18px] py-3.5">
                 <div>
                   <b className="text-[15px]">
-                    Roughly how much text is on your site?
+                    {t("Roughly how much text is on your site?")}
                   </b>
                   <p className="mt-0.5 text-[13px] text-muted">
-                    A guess is fine. It only helps us suggest a plan.
+                    {t("A guess is fine. It only helps us suggest a plan.")}
                   </p>
                 </div>
                 <Select
-                  aria-label="Roughly how much text is on your site"
+                  aria-label={t("Roughly how much text is on your site")}
                   className="!mt-0 w-64"
                   value={String(siteWords)}
                   onChange={(v) => {
@@ -335,44 +333,24 @@ export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsRe
                     setPick(undefined);
                   }}
                   options={[
-                    {
-                      value: "1500",
-                      label: "A few pages",
-                      hint: "about 1,500 words",
-                    },
-                    {
-                      value: "10000",
-                      label: "A small site",
-                      hint: "about 10,000 words",
-                    },
-                    {
-                      value: "30000",
-                      label: "A business site",
-                      hint: "about 30,000 words",
-                    },
-                    {
-                      value: "80000",
-                      label: "A large site",
-                      hint: "about 80,000 words",
-                    },
-                    {
-                      value: "200000",
-                      label: "A very large site",
-                      hint: "about 200,000 words",
-                    },
+                    { value: "1500", label: t("A few pages"), hint: t("about {n} words", { n: t.n(1500) }) },
+                    { value: "10000", label: t("A small site"), hint: t("about {n} words", { n: t.n(10000) }) },
+                    { value: "30000", label: t("A business site"), hint: t("about {n} words", { n: t.n(30000) }) },
+                    { value: "80000", label: t("A large site"), hint: t("about {n} words", { n: t.n(80000) }) },
+                    { value: "200000", label: t("A very large site"), hint: t("about {n} words", { n: t.n(200000) }) },
                   ]}
                 />
               </div>
-              <div className="mb-4 inline-flex gap-1 rounded-[10px] bg-[#efefea] p-1">
+              <div className="mb-4 inline-flex gap-1 rounded-[10px] bg-surface p-1">
                 {[false, true].map((value) => (
                   <button
                     key={String(value)}
                     type="button"
                     aria-pressed={yearly === value}
                     onClick={() => setYearly(value)}
-                    className="rounded-lg px-4 py-2 text-sm font-semibold text-muted aria-pressed:bg-white aria-pressed:text-ink aria-pressed:shadow-sm"
+                    className="rounded-lg px-4 py-2 text-sm font-semibold text-muted aria-pressed:bg-card aria-pressed:text-ink aria-pressed:shadow-sm"
                   >
-                    {value ? "Yearly · 15% off" : "Monthly"}
+                    {value ? t("Yearly · 15% off") : t("Monthly")}
                   </button>
                 ))}
               </div>
@@ -388,13 +366,13 @@ export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsRe
                         aria-pressed={selected === id}
                         disabled={used}
                         onClick={() => setPick(id)}
-                        className="flex h-full w-full flex-col gap-2 rounded-[14px] border-2 border-line bg-white px-3.5 py-4 text-left aria-pressed:border-ink aria-pressed:bg-gold-wash disabled:cursor-not-allowed disabled:opacity-55"
+                        className="flex h-full w-full flex-col gap-2 rounded-[14px] border-2 border-line bg-card px-3.5 py-4 text-left aria-pressed:border-ink aria-pressed:bg-gold-wash disabled:cursor-not-allowed disabled:opacity-55"
                       >
                         <span className="flex min-h-[22px] flex-wrap items-center justify-between gap-1 font-display text-base font-bold">
                           {p.name}
                           {id === suggested && (
                             <span className="rounded-full bg-gold px-[7px] py-[3px] font-sans text-[10px] font-bold">
-                              Best fit
+                              {t("Best fit")}
                             </span>
                           )}
                         </span>
@@ -404,24 +382,15 @@ export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsRe
                             : price(p.monthly * (yearly ? 0.85 : 1))}
                         </span>
                         <span className="-mt-1.5 text-xs text-muted">
-                          {id === "free"
-                            ? "forever"
-                            : yearly
-                              ? "per month, yearly"
-                              : "per month"}
+                          {id === "free" ? t("forever") : yearly ? t("per month, yearly") : t("per month")}
                         </span>
                         <span className="text-[13px] font-semibold">
-                          {p.words.toLocaleString("en-US")} words · every
-                          language
+                          {t("{n} words · every language", { n: t.n(p.words) })}
                         </span>
                         <span
                           className={`text-xs leading-snug ${fits ? "text-success" : "text-danger"}`}
                         >
-                          {used
-                            ? "Already used by another of your websites"
-                            : fits
-                              ? `✓ Room for about ${need.toLocaleString("en-US")} words`
-                              : `You may need about ${need.toLocaleString("en-US")} words`}
+                          {used ? t("Already used by another of your websites") : fits ? t("✓ Room for about {n} words", { n: t.n(need) }) : t("You may need about {n} words", { n: t.n(need) })}
                         </span>
                       </button>
                     </li>
@@ -432,65 +401,57 @@ export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsRe
                     type="button"
                     aria-pressed={enterprise}
                     onClick={() => setPick("enterprise")}
-                    className="flex h-full w-full flex-col gap-2 rounded-[14px] border-2 border-line bg-white px-3.5 py-4 text-left aria-pressed:border-ink aria-pressed:bg-gold-wash"
+                    className="flex h-full w-full flex-col gap-2 rounded-[14px] border-2 border-line bg-card px-3.5 py-4 text-left aria-pressed:border-ink aria-pressed:bg-gold-wash"
                   >
                     <span className="flex min-h-[22px] flex-wrap items-center justify-between gap-1 font-display text-base font-bold">
                       Enterprise
                       {suggested === "enterprise" && (
                         <span className="rounded-full bg-gold px-[7px] py-[3px] font-sans text-[10px] font-bold">
-                          Best fit
+                          {t("Best fit")}
                         </span>
                       )}
                     </span>
                     <span className="font-display text-2xl font-bold">
-                      Custom
+                      {t("Custom")}
                     </span>
                     <span className="-mt-1.5 text-xs text-muted">
-                      talk to sales
+                      {t("talk to sales")}
                     </span>
                     <span className="text-[13px] font-semibold">
-                      Every language · custom words
+                      {t("Every language · custom words")}
                     </span>
                     <span className="text-xs leading-snug text-success">
-                      ✓ As much room as you need
+                      {t("✓ As much room as you need")}
                     </span>
                   </button>
                 </li>
               </ul>
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-white px-5 py-4">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-card px-5 py-4">
                 <div>
                   <p className="text-[15px] font-bold">
-                    {planLine(selected, yearly)}
+                    {planLine(t, selected, yearly)}
                   </p>
                   <p className="mt-0.5 text-[13px] text-muted">
-                    {!enterprise && chosen.words < need
-                      ? `Your estimate is more than this plan includes, so some text will wait until there is room. `
-                      : ""}
+                    {!enterprise && chosen.words < need ? `${t("Your estimate is more than this plan includes, so some text will wait until there is room.")} ` : ""}
                     {enterprise
-                      ? "Our team will contact you within one business day. You can start on Free in the meantime."
+                      ? t("Our team will contact you within one business day. You can start on Free in the meantime.")
                       : free
-                        ? "No card needed. Upgrade whenever you’re ready."
+                        ? t("No card needed. Upgrade whenever you’re ready.")
                         : paymentsReady
-                          ? "Pay by card through Paystack. Cancel any time."
-                          : "Payments aren’t set up yet."}
+                          ? t("Pay by card through Paystack. Cancel any time.")
+                          : t("Payments aren’t set up yet.")}
                     {!free && quote && prices.data && quote.fee > 0 && (
                       <>
                         {" "}
-                        Today you’ll pay{" "}
-                        <b className="text-ink">
-                          {formatAmount(quote.total, prices.data.currency)}
-                        </b>
-                        : {formatAmount(quote.price, prices.data.currency)} plus
-                        a {formatAmount(quote.fee, prices.data.currency)} card
-                        processing fee.
+                        {t("Today you’ll pay {total}: {price} plus a {fee} card processing fee.", { total: formatAmount(quote.total, prices.data.currency), price: formatAmount(quote.price, prices.data.currency), fee: formatAmount(quote.fee, prices.data.currency) })}
                       </>
                     )}
                   </p>
                 </div>
                 {enterprise && (
-                  <Link href="/contact" className={`${textLink} text-sm`}>
-                    Talk to sales →
-                  </Link>
+                  <MLink href="/contact" className={`${textLink} text-sm`}>
+                    {t("Talk to sales →")}
+                  </MLink>
                 )}
               </div>
             </>
@@ -501,21 +462,15 @@ export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsRe
               <span className="mb-5 flex size-14 items-center justify-center rounded-2xl bg-success-tint text-success">
                 <Check size={28} aria-hidden="true" />
               </span>
-              <h1 className="mb-2.5 text-3xl sm:text-[38px]">You’re all set</h1>
+              <h1 className="mb-2.5 text-3xl sm:text-[38px]">{t("You’re all set")}</h1>
               <p className="mb-6 leading-relaxed text-body">
-                Your account is ready. Here’s what you set up, and what to do
-                next.
+                {t("Your account is ready. Here’s what you set up, and what to do next.")}
               </p>
-              <dl className="mb-6 divide-y divide-line rounded-[14px] border border-line bg-white text-sm">
+              <dl className="mb-6 divide-y divide-line rounded-[14px] border border-line bg-card text-sm">
                 {[
-                  [
-                    "Security",
-                    twoStep
-                      ? "Authenticator app + email codes"
-                      : "Email codes (two-step on)",
-                  ],
-                  ["Website", `${name} · ${PROJECT_KINDS[kind]}`],
-                  ["Plan", planLine(selected, yearly)],
+                  [t("Security"), twoStep ? t("Authenticator app + email codes") : t("Email codes (two-step on)")],
+                  [t("Website"), `${site} · ${t(PROJECT_KINDS[kind])}`],
+                  [t("Plan"), planLine(t, selected, yearly)],
                 ].map(([label, value]) => (
                   <div
                     key={label}
@@ -527,7 +482,7 @@ export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsRe
                 ))}
               </dl>
               <p className="mb-2.5 text-[13px] font-bold uppercase tracking-wider text-muted">
-                Next steps
+                {t("Next steps")}
               </p>
               <div className="mb-6 grid gap-3 sm:grid-cols-3">
                 {/* Full page loads, so the new project shows everywhere. */}
@@ -536,37 +491,37 @@ export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsRe
                   className="block rounded-[14px] border-2 border-ink bg-gold-wash p-4"
                 >
                   <span className="mb-1.5 block text-xs font-bold text-gold-deep">
-                    1 · START HERE
+                    {t("1 · START HERE")}
                   </span>
                   <b className="mb-1 block text-[15px]">
-                    Set up your languages
+                    {t("Set up your languages")}
                   </b>
                   <span className="text-[13px] leading-snug text-body">
                     {enterprise
-                      ? "Choose your site language and your first language to translate into. Our team will set up your Enterprise limits."
-                      : "Choose your site language and the languages to translate into."}
+                      ? t("Choose your site language and your first language to translate into. Our team will set up your Enterprise limits.")
+                      : t("Choose your site language and the languages to translate into.")}
                   </span>
                 </a>
+                {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
                 <a
                   href="/dashboard/settings/developers"
-                  className="block rounded-[14px] border border-line bg-white p-4"
+                  className="block rounded-[14px] border border-line bg-card p-4"
                 >
                   <span className="mb-1.5 block text-xs font-bold text-muted">
                     2
                   </span>
-                  <b className="mb-1 block text-[15px]">Connect your site</b>
+                  <b className="mb-1 block text-[15px]">{t("Connect your site")}</b>
                   <span className="text-[13px] leading-snug text-body">
-                    Create an API key and make your first request in Settings →
-                    Developers.
+                    {t("Create an API key and make your first request in Settings → Developers.")}
                   </span>
                 </a>
-                <div className="block rounded-[14px] border border-line bg-white p-4 opacity-70">
+                <div className="block rounded-[14px] border border-line bg-card p-4 opacity-70">
                   <span className="mb-1.5 block text-xs font-bold text-muted">
-                    3 · SOON
+                    {t("3 · SOON")}
                   </span>
-                  <b className="mb-1 block text-[15px]">Invite your team</b>
+                  <b className="mb-1 block text-[15px]">{t("Invite your team")}</b>
                   <span className="text-[13px] leading-snug text-body">
-                    Add colleagues or translators to review languages.
+                    {t("Add colleagues or translators to review languages.")}
                   </span>
                 </div>
               </div>
@@ -575,13 +530,13 @@ export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsRe
                   href={`/dashboard/projects/${projectId}/languages`}
                   className={primaryButton}
                 >
-                  Set up languages
+                  {t("Set up languages")}
                 </a>
                 <a
                   href={`/dashboard/projects/${projectId}`}
                   className={secondaryButton}
                 >
-                  Go to my account
+                  {t("Go to my account")}
                 </a>
               </div>
             </>
@@ -601,7 +556,7 @@ export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsRe
                 onClick={() => setStep(step - 1)}
                 className="min-h-11 px-1 text-[15px] font-semibold text-muted disabled:invisible"
               >
-                ← Back
+                {t("← Back")}
               </button>
               <button
                 type="button"
@@ -610,18 +565,18 @@ export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsRe
                 className={darkButton}
               >
                 {pending
-                  ? "Setting up…"
+                  ? t("Setting up…")
                   : paying
-                    ? "Opening Paystack…"
+                    ? t("Opening Paystack…")
                     : step === 3
                       ? free
                         ? enterprise
-                          ? "Continue for now"
+                          ? t("Continue for now")
                           : selected === "free"
-                            ? "Continue on Free"
-                            : "Finish"
-                        : `Start ${chosen.name} and finish`
-                      : "Continue"}
+                            ? t("Continue on Free")
+                            : t("Finish")
+                        : t("Start {plan} and finish", { plan: chosen.name })
+                      : t("Continue")}
               </button>
             </div>
           )}

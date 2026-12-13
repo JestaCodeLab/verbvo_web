@@ -1,13 +1,16 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
+import { useT } from "@/components/marketing/LangProvider";
+import { MLink } from "@/components/marketing/MLink";
 import { api } from "@/lib/api-client";
+import { localePath } from "@/lib/i18n";
 import { PasswordInput } from "./PasswordInput";
 import { Checkbox } from "./Checkbox";
 import { field, primaryButton } from "./styles";
 
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
+  const t = useT();
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const signup = mode === "signup";
@@ -20,16 +23,20 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     setError("");
     setPending(true);
 
-    const { error: problem, data } = await api<{ next: string; method?: string }>(`auth/${signup ? "signup" : "login"}`, signup ? { name: String(form.get("name")), email, password } : { email, password, remember: form.get("remember") === "on" });
+    const { error: problem, data } = await api<{ next: string; method?: string }>(`auth/${signup ? "signup" : "login"}`, signup ? { name: String(form.get("name")), email, password, lang: t.lang } : { email, password, remember: form.get("remember") === "on", lang: t.lang });
     if (!problem) {
       // Full page loads, so nothing cached from the signed-out state is reused.
       const to = encodeURIComponent(email);
-      window.location.assign(
-        data?.next === "verify-signup" ? `/signup/verify?email=${to}` : data?.next === "verify-login" && data ? `/login/verify?email=${to}&remember=${form.get("remember") === "on" ? 1 : 0}&method=${data.method === "app" ? "app" : "email"}` : "/dashboard",
+      // replace(), not assign(), so Back from the code screen doesn't land on this form again.
+      window.location.replace(
+        localePath(
+          t.lang,
+          data?.next === "verify-signup" ? `/signup/verify?email=${to}` : data?.next === "verify-login" && data ? `/login/verify?email=${to}&remember=${form.get("remember") === "on" ? 1 : 0}&method=${data.method === "app" ? "app" : "email"}` : "/dashboard",
+        ),
       );
       return;
     }
-    setError(problem);
+    setError(t(problem));
     setPending(false);
   }
 
@@ -38,31 +45,31 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     <form method="post" onSubmit={onSubmit} className="flex flex-col gap-4">
       {signup && (
         <label className="text-sm font-semibold">
-          Full name
+          {t("Full name")}
           <input name="name" required autoComplete="name" className={field} />
         </label>
       )}
       <label className="text-sm font-semibold">
-        {signup ? "Work email" : "Email"}
-        <input name="email" type="email" required autoComplete="email" placeholder="you@company.com" className={field} />
+        {signup ? t("Work email") : t("Email")}
+        <input name="email" type="email" required autoComplete="email" placeholder={t("you@company.com")} className={field} />
       </label>
       <div>
         <div className="flex items-baseline justify-between">
           <label htmlFor="password" className="text-sm font-semibold">
-            Password
+            {t("Password")}
           </label>
           {!signup && (
-            <Link href="/forgot-password" className="text-[13px] font-semibold text-gold-deep">
-              Forgot password?
-            </Link>
+            <MLink href="/forgot-password" className="text-[13px] font-semibold text-gold-deep">
+              {t("Forgot password?")}
+            </MLink>
           )}
         </div>
         <PasswordInput id="password" name="password" required minLength={signup ? 10 : undefined} autoComplete={signup ? "new-password" : "current-password"} />
-        {signup && <p className="mt-1.5 text-[13px] text-muted">At least 10 characters.</p>}
+        {signup && <p className="mt-1.5 text-[13px] text-muted">{t("At least 10 characters.")}</p>}
       </div>
       {!signup && (
-        <Checkbox name="remember" defaultChecked className="text-[#3a3f47]">
-          Keep me signed in for 30 days
+        <Checkbox name="remember" defaultChecked className="text-strong">
+          {t("Keep me signed in for 30 days")}
         </Checkbox>
       )}
       {error && (
@@ -71,7 +78,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         </p>
       )}
       <button type="submit" disabled={pending} className={`${primaryButton} mt-2 min-h-13 text-base`}>
-        {pending ? "Please wait…" : signup ? "Create account" : "Sign in"}
+        {pending ? t("Please wait…") : signup ? t("Create account") : t("Sign in")}
       </button>
     </form>
   );

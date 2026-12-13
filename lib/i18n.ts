@@ -9,6 +9,9 @@ export const LOCALES = ["en", "fr", "es"] as const;
 export type Lang = (typeof LOCALES)[number];
 export const DEFAULT_LANG: Lang = "en";
 
+/** The cookie that remembers the language a visitor chose (see lib/lang-cookie.ts). */
+export const LANG_COOKIE = "verbvo-lang";
+
 export const LANG_NAMES: Record<Lang, string> = { en: "English", fr: "Français", es: "Español" };
 
 export const isLang = (value: string): value is Lang => (LOCALES as readonly string[]).includes(value);
@@ -16,8 +19,22 @@ export const isLang = (value: string): value is Lang => (LOCALES as readonly str
 /** Reads a route's language, falling back to English for anything unexpected. */
 export const asLang = (value: string): Lang => (isLang(value) ? value : DEFAULT_LANG);
 
-/** The pages that exist in every language. Anything else (sign-in, dashboard…) is not prefixed. */
-export const MARKETING_PATHS = ["/", "/features", "/pricing", "/wordpress", "/developers", "/contact"];
+/** The pages that exist in every language. Anything else (the dashboard…) is not prefixed. */
+export const MARKETING_PATHS = [
+  "/",
+  "/features",
+  "/pricing",
+  "/wordpress",
+  "/developers",
+  "/contact",
+  // Sign-in and sign-up are translated too, so these keep the visitor's language. The app itself (dashboard) is English.
+  "/login",
+  "/login/verify",
+  "/signup",
+  "/signup/verify",
+  "/forgot-password",
+  "/reset-password",
+];
 
 const isMarketingPath = (path: string) => MARKETING_PATHS.includes(path);
 

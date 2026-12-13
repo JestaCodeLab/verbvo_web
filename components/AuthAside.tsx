@@ -1,3 +1,6 @@
+"use client";
+
+import { useLocalePath } from "@/components/marketing/LangProvider";
 import { Bubble, BubbleCheck } from "./Bubble";
 import { Logo } from "./Logo";
 
@@ -12,11 +15,12 @@ export function AuthAside({
   points: string[];
   footnote?: string;
 }) {
+  const to = useLocalePath();
   return (
     <aside className="relative hidden w-[40%] max-w-[560px] flex-col gap-10 overflow-hidden bg-ink p-12 text-white lg:flex">
       <Bubble size={420} opacity={0.16} className="absolute -right-[150px] -bottom-[150px]" />
       <Bubble solid size={56} opacity={0.21} className="absolute right-[200px] bottom-[210px]" />
-      <Logo className="text-white" height={28} />
+      <Logo href={to("/")} className="text-white" height={28} />
       <div>
         <p className="font-display text-[40px] font-bold leading-[1.1] tracking-tight">
           {title}
