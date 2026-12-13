@@ -77,7 +77,7 @@ function Invitation() {
         ].map(([label, value]) => (
           <div key={label} className="flex justify-between gap-4 py-3">
             <dt className="text-muted">{label}</dt>
-            <dd className="text-right font-semibold">{value}</dd>
+            <dd className="text-end font-semibold">{value}</dd>
           </div>
         ))}
       </dl>

@@ -33,11 +33,11 @@ export function WorksWith({ lang }: { lang: Lang }) {
         <p className="flex-none text-sm font-medium tracking-[0.08em] text-muted uppercase max-sm:hidden">{label}</p>
         <div className="marquee relative min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_8%,#000_92%,transparent)]">
           <div className="marquee-track flex w-max">
-            <ul className="flex flex-none items-center gap-14 pr-14">
+            <ul className="flex flex-none items-center gap-14 pe-14">
               <Items />
             </ul>
             {/* The same list again, so the loop has no gap. Hidden from screen readers. */}
-            <ul aria-hidden="true" className="flex flex-none items-center gap-14 pr-14">
+            <ul aria-hidden="true" className="flex flex-none items-center gap-14 pe-14">
               <Items />
             </ul>
           </div>

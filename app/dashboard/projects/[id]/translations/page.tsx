@@ -1,5 +1,6 @@
 "use client";
 
+import { localeOf } from "@/lib/i18n";
 import { CircleCheck, CirclePlay, CircleStop, FileText, Search, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
@@ -37,7 +38,7 @@ function ago(t: T, iso: string | null) {
   if (minutes < 60) return t("{n} min ago", { n: minutes });
   const hours = Math.round(minutes / 60);
   if (hours < 24) return t("{n} h ago", { n: hours });
-  return new Date(iso).toLocaleDateString(t.lang === "en" ? "en-GB" : t.lang, { day: "numeric", month: "short" });
+  return new Date(iso).toLocaleDateString(localeOf(t.lang), { day: "numeric", month: "short" });
 }
 
 export default function TranslationsPage() {
@@ -116,7 +117,7 @@ function Screen({ id }: { id: string }) {
               {tabs.map(([key, label, count]) => (
                 <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => go(key)} className="-mb-px border-b-2 border-transparent px-3.5 py-2.5 text-sm font-semibold text-muted transition-colors aria-selected:border-ink aria-selected:text-ink">
                   {label}{" "}
-                  <span className={key === "new" && waiting ? "ml-1 rounded-full bg-[#d9480f] px-[7px] py-px text-[11px] font-bold text-white" : "ml-1 font-medium text-muted"}>{count}</span>
+                  <span className={key === "new" && waiting ? "ms-1 rounded-full bg-[#d9480f] px-[7px] py-px text-[11px] font-bold text-white" : "ms-1 font-medium text-muted"}>{count}</span>
                 </button>
               ))}
             </div>
@@ -232,7 +233,7 @@ function Inbox({ id, d, onChange }: { id: string; d: PagesOverview; onChange: ()
               </button>
             ))}
           </div>
-          <p className="w-[130px] text-right text-[12.5px] text-muted max-lg:w-auto">{cost(p.words, p.id)}</p>
+          <p className="w-[130px] text-end text-[12.5px] text-muted max-lg:w-auto">{cost(p.words, p.id)}</p>
           {canEdit && (
             <div className="flex min-w-[236px] items-center justify-end gap-2">
               <button type="button" disabled={busy === p.id} onClick={() => decide(p.id, "later", p.title)} className="px-1.5 py-2 text-[13px] font-semibold text-muted hover:text-ink">
@@ -304,7 +305,7 @@ function PagesTable({ id, d, onChange }: { id: string; d: PagesOverview; onChang
         />
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] text-left text-sm [&_td]:px-4 [&_td]:py-3 [&_th]:px-4 [&_th]:py-3">
+          <table className="w-full min-w-[720px] text-start text-sm [&_td]:px-4 [&_td]:py-3 [&_th]:px-4 [&_th]:py-3">
             <thead className="bg-paper text-xs uppercase tracking-wider text-muted">
               <tr>
                 <th scope="col">{t("Page")}</th>
@@ -315,7 +316,7 @@ function PagesTable({ id, d, onChange }: { id: string; d: PagesOverview; onChang
                   </th>
                 ))}
                 <th scope="col">{t("SEO")}</th>
-                <th scope="col" className="text-right">
+                <th scope="col" className="text-end">
                   <span className="sr-only">{t("Actions")}</span>
                 </th>
               </tr>
@@ -348,7 +349,7 @@ function PagesTable({ id, d, onChange }: { id: string; d: PagesOverview; onChang
                     );
                   })}
                   <td>{p.seo ? <span className={`inline-block rounded-full px-[9px] py-1 text-xs font-bold whitespace-nowrap ${chips[p.seo].style}`}>{chips[p.seo].label}</span> : <span className="text-muted">—</span>}</td>
-                  <td className="text-right whitespace-nowrap">
+                  <td className="text-end whitespace-nowrap">
                     {canEdit && p.id !== "other" && (
                       <button
                         type="button"
@@ -391,7 +392,7 @@ function Excluded({ id, d, onChange }: { id: string; d: PagesOverview; onChange:
       {d.excluded.length === 0 ? (
         <EmptyState icon={ShieldCheck} title={t("Every page is being translated")} text={t("Pages you choose not to translate will be listed here.")} />
       ) : (
-        <table className="w-full text-left text-sm [&_td]:px-4 [&_td]:py-3 [&_th]:px-4 [&_th]:py-3">
+        <table className="w-full text-start text-sm [&_td]:px-4 [&_td]:py-3 [&_th]:px-4 [&_th]:py-3">
           <thead className="bg-paper text-xs uppercase tracking-wider text-muted">
             <tr>
               <th scope="col">{t("Page")}</th>
@@ -409,7 +410,7 @@ function Excluded({ id, d, onChange }: { id: string; d: PagesOverview; onChange:
                   <p className="mt-0.5 font-mono text-xs text-muted">{x.path}</p>
                 </td>
                 <td className="text-[13px] text-strong">{x.why}</td>
-                <td className="text-right">
+                <td className="text-end">
                   {canEdit && (
                     <button
                       type="button"

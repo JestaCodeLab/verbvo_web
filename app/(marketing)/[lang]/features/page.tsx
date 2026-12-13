@@ -26,7 +26,7 @@ function Row({ label, title, text, points, flip, children }: { label: string; ti
         <h2 className="mt-2.5 mb-4 text-3xl leading-tight sm:text-[38px]">{title}</h2>
         <p className="text-[17px] leading-relaxed text-body">{text}</p>
         {points && (
-          <ul className="mt-5 list-disc pl-5 leading-8 text-strong">
+          <ul className="mt-5 list-disc ps-5 leading-8 text-strong">
             {points.map((p) => (
               <li key={p}>{p}</li>
             ))}
@@ -98,7 +98,7 @@ export default async function FeaturesPage({ params }: Props) {
             <p className="inline-block rounded font-display text-2xl font-bold outline-2 outline-offset-4 outline-ink outline-dashed" lang="fr">
               Plaids en laine, tissés lentement.
             </p>
-            <div className="mt-4 ml-6 max-w-[280px] rounded-xl bg-deep p-3.5 text-sm text-white">
+            <div className="mt-4 ms-6 max-w-[280px] rounded-xl bg-deep p-3.5 text-sm text-white">
               <p className="mb-1.5 text-xs text-[#a9afb9]">{t("Edit French")}</p>
               <p className="mb-2.5 rounded-lg border border-[#3a3f47] bg-night px-2.5 py-2">Plaids en laine, tissés sans hâte.</p>
               <span className="inline-block rounded-md bg-gold px-3 py-1.5 font-semibold text-brand">{t("Save")}</span>

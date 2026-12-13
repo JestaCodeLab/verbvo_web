@@ -49,9 +49,9 @@ export default async function WordPressPage({ params }: Props) {
           </div>
         </div>
         <div aria-hidden="true" className="relative">
-          <Bubble solid size={260} className="absolute -top-[50px] -right-[60px] max-lg:hidden" />
-          <Bubble size={110} className="absolute -bottom-9 -left-[50px] max-lg:hidden" />
-          <span className="absolute right-[-28px] bottom-[60px] z-20 inline-flex items-center gap-2 rounded-[20px_20px_20px_0] bg-deep px-4 py-2.5 text-[15px] font-semibold whitespace-nowrap text-white shadow-[0_12px_30px_-14px_rgba(0,0,0,0.35)] max-lg:hidden">
+          <Bubble solid size={260} className="absolute -top-[50px] -end-[60px] max-lg:hidden" />
+          <Bubble size={110} className="absolute -bottom-9 -start-[50px] max-lg:hidden" />
+          <span className="absolute end-[-28px] bottom-[60px] z-20 inline-flex items-center gap-2 rounded-[20px_20px_20px_0] bg-deep px-4 py-2.5 text-[15px] font-semibold whitespace-nowrap text-white shadow-[0_12px_30px_-14px_rgba(0,0,0,0.35)] max-lg:hidden">
             <b className="text-[11px] font-bold tracking-[0.06em] opacity-60">FR</b>{t("Translated")}
           </span>
         <div className="relative z-10 flex overflow-hidden rounded-[18px] border border-edge bg-card shadow-[0_24px_60px_-28px_rgba(14,17,22,0.3)]">
@@ -64,7 +64,7 @@ export default async function WordPressPage({ params }: Props) {
           </div>
           <div className="min-w-0 flex-1 bg-surface p-5 text-[13px]">
             <p className="mb-3.5 font-display text-lg font-bold">Verbvo — AI Translation</p>
-            <p className="mb-3.5 border-l-4 border-success bg-card px-3.5 py-3">
+            <p className="mb-3.5 border-s-4 border-success bg-card px-3.5 py-3">
               <b>{t("Connected")}</b> · {t("{n} languages live", { n: 5 })}
             </p>
             <div className="flex flex-col gap-2.5 bg-card p-3.5">

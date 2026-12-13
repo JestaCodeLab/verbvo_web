@@ -8,7 +8,7 @@ export function AppLangPage({ children, corner = true }: { children: React.React
   return (
     <AppLangProvider>
       {corner && (
-        <div className="absolute top-3 right-3 z-10 sm:top-5 sm:right-6">
+        <div className="absolute top-3 end-3 z-10 sm:top-5 sm:end-6">
           <LanguageSwitcher />
         </div>
       )}

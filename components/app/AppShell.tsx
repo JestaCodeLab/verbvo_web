@@ -71,7 +71,7 @@ function ProjectSwitcher({
         aria-expanded={open}
         aria-label={t("Project: {name}", { name: current.name })}
         onClick={() => setOpen(!open)}
-        className="flex min-h-11 w-full items-center gap-2.5 rounded-[10px] border border-[#2b2b2b] bg-[#1a1a1a] px-2.5 py-[7px] text-left text-white transition-colors hover:bg-[#222]"
+        className="flex min-h-11 w-full items-center gap-2.5 rounded-[10px] border border-[#2b2b2b] bg-[#1a1a1a] px-2.5 py-[7px] text-start text-white transition-colors hover:bg-[#222]"
       >
         <span className="flex size-[26px] flex-none items-center justify-center rounded-md bg-[#efebe3] text-[11px] font-bold text-ink">
           {initials(current.name)}
@@ -94,7 +94,7 @@ function ProjectSwitcher({
       </button>
       {open && (
         <div
-          className="menu-pop absolute top-[52px] left-0 w-60 rounded-xl border border-line bg-white p-1.5 text-ink shadow-[0_16px_40px_rgba(14,17,22,0.3)]"
+          className="menu-pop absolute top-[52px] start-0 w-60 rounded-xl border border-line bg-white p-1.5 text-ink shadow-[0_16px_40px_rgba(14,17,22,0.3)]"
           onClick={(e) =>
             (e.target as HTMLElement).closest("a") && setOpen(false)
           }
@@ -196,7 +196,7 @@ export function AppShell({ user, projects, children }: Props) {
   return (
     <div className="flex flex-1 flex-col bg-surface lg:flex-row">
       <div
-        className={`flex flex-col gap-3 border-b border-[#1f1f1f] bg-ink p-3 text-white transition-[width] duration-300 ease-[var(--ease-out)] lg:shrink-0 lg:border-r lg:border-b-0 lg:px-3.5 lg:py-5 ${collapsed ? "lg:w-[76px]" : "lg:w-[248px]"}`}
+        className={`flex flex-col gap-3 border-b border-[#1f1f1f] bg-ink p-3 text-white transition-[width] duration-300 ease-[var(--ease-out)] lg:shrink-0 lg:border-e lg:border-b-0 lg:px-3.5 lg:py-5 ${collapsed ? "lg:w-[76px]" : "lg:w-[248px]"}`}
       >
         <div
           className={`hidden pb-5 lg:block ${collapsed ? "px-0.5" : "px-2.5"}`}
@@ -236,7 +236,7 @@ export function AppShell({ user, projects, children }: Props) {
                 {item.label}
               </span>
               {item.badge && !collapsed && (
-                <span className="ml-auto rounded-full bg-gold px-2 py-0.5 text-[11px] font-bold text-ink">
+                <span className="ms-auto rounded-full bg-gold px-2 py-0.5 text-[11px] font-bold text-ink">
                   {item.badge}
                 </span>
               )}

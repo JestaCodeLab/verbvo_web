@@ -1,5 +1,6 @@
 "use client";
 
+import { localeOf } from "@/lib/i18n";
 import { Check, Copy, KeyRound, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useT } from "@/components/marketing/LangProvider";
@@ -12,7 +13,7 @@ type Key = { id: string; lastFour: string; createdAt: string; lastUsedAt: string
 
 export function ApiKeys({ projectId, projectName, keys, onChange }: { projectId: string; projectName: string; keys: Key[]; onChange: () => void }) {
   const t = useT();
-  const date = (d: string) => new Date(d).toLocaleDateString(t.lang === "en" ? "en-GB" : t.lang, { day: "numeric", month: "short", year: "numeric" });
+  const date = (d: string) => new Date(d).toLocaleDateString(localeOf(t.lang), { day: "numeric", month: "short", year: "numeric" });
   const [newKey, setNewKey] = useState("");
   const [copied, setCopied] = useState(false);
   const [pending, setPending] = useState(false);

@@ -73,7 +73,7 @@ export function PlanPicker({ projectId, siteName, current, ready, renewing }: Pr
                 type="button"
                 aria-pressed={choice === id}
                 onClick={() => setChoice(id)}
-                className="h-full w-full rounded-xl border-2 border-line p-4 text-left aria-pressed:border-ink aria-pressed:bg-gold-wash"
+                className="h-full w-full rounded-xl border-2 border-line p-4 text-start aria-pressed:border-ink aria-pressed:bg-gold-wash"
               >
                 <span className="flex items-center justify-between font-display font-bold">
                   {plan.name}

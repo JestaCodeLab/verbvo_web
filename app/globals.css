@@ -117,6 +117,30 @@ html[data-theme="dark"]:has(.mk) body {
   }
 }
 
+/*
+ * Arabic: the Latin fonts have no Arabic letters, so Arabic text uses Noto Sans Arabic. Tight letter spacing (used on
+ * headings) breaks the joins between Arabic letters, so it is turned off.
+ */
+:lang(ar),
+:lang(ar) .font-display,
+:lang(ar) h1,
+:lang(ar) h2,
+:lang(ar) h3 {
+  font-family: var(--font-arabic), var(--font-inter), sans-serif;
+  letter-spacing: 0;
+}
+:lang(ar) [class*="tracking-"] {
+  letter-spacing: 0;
+}
+/* Mono text (code, URLs, hreflang codes) stays left to right, even inside an Arabic page. */
+:lang(ar) code,
+:lang(ar) pre,
+:lang(ar) .font-mono {
+  font-family: var(--font-jetbrains), monospace;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
 /* --- motion ------------------------------------------------------------------------------------------------ */
 
 :root {

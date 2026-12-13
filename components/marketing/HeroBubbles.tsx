@@ -4,9 +4,9 @@ import { Bubble } from "@/components/Bubble";
 export function HeroBubbles() {
   return (
     <>
-      <Bubble size={90} className="absolute top-[70px] -left-[120px] max-xl:hidden" />
-      <Bubble solid size={44} className="absolute top-[190px] -left-2.5 max-lg:hidden" />
-      <Bubble size={40} className="absolute top-[170px] -right-[30px] max-lg:hidden" />
+      <Bubble size={90} className="absolute top-[70px] -start-[120px] max-xl:hidden" />
+      <Bubble solid size={44} className="absolute top-[190px] -start-2.5 max-lg:hidden" />
+      <Bubble size={40} className="absolute top-[170px] -end-[30px] max-lg:hidden" />
     </>
   );
 }

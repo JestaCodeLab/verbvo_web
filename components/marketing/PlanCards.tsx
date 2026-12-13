@@ -45,8 +45,8 @@ export function PlanCards({ highlight }: { highlight?: PlanId } = {}) {
           const muted = dark ? "text-[#b8bec8]" : "text-muted";
           const tick = <Check size={15} aria-hidden="true" className={`mt-0.5 shrink-0 ${dark ? "text-gold" : "text-ink"}`} />;
           return (
-            <div key={id} className={`relative flex flex-col rounded-2xl border p-5 text-left transition-shadow duration-300 ${dark ? "border-deep bg-deep text-white" : "border-edge bg-card"} ${highlight === id ? "shadow-[0_0_0_3px_var(--color-gold)]" : ""}`}>
-              {highlight === id && <span className="absolute -top-3 left-5 rounded-full bg-gold px-2.5 py-1 text-[11px] font-bold text-brand">{t("Best fit for you")}</span>}
+            <div key={id} className={`relative flex flex-col rounded-2xl border p-5 text-start transition-shadow duration-300 ${dark ? "border-deep bg-deep text-white" : "border-edge bg-card"} ${highlight === id ? "shadow-[0_0_0_3px_var(--color-gold)]" : ""}`}>
+              {highlight === id && <span className="absolute -top-3 start-5 rounded-full bg-gold px-2.5 py-1 text-[11px] font-bold text-brand">{t("Best fit for you")}</span>}
               <div className="flex min-h-6 flex-wrap items-center justify-between gap-1">
                 <h3 className="text-[19px]">{plan.name}</h3>
                 {dark && <span className="rounded-full bg-gold px-2 py-1 text-[11px] font-bold text-brand">{t("Best value")}</span>}
@@ -76,8 +76,8 @@ export function PlanCards({ highlight }: { highlight?: PlanId } = {}) {
             </div>
           );
         })}
-        <div className={`relative flex flex-col rounded-2xl border border-edge bg-card p-5 text-left transition-shadow duration-300 ${highlight === "enterprise" ? "shadow-[0_0_0_3px_var(--color-gold)]" : ""}`}>
-          {highlight === "enterprise" && <span className="absolute -top-3 left-5 rounded-full bg-gold px-2.5 py-1 text-[11px] font-bold text-brand">{t("Best fit for you")}</span>}
+        <div className={`relative flex flex-col rounded-2xl border border-edge bg-card p-5 text-start transition-shadow duration-300 ${highlight === "enterprise" ? "shadow-[0_0_0_3px_var(--color-gold)]" : ""}`}>
+          {highlight === "enterprise" && <span className="absolute -top-3 start-5 rounded-full bg-gold px-2.5 py-1 text-[11px] font-bold text-brand">{t("Best fit for you")}</span>}
           <h3 className="min-h-6 text-[19px]">Enterprise</h3>
           <p className="mt-2 mb-4 min-h-14 text-[13px] leading-snug text-muted">{t("For large sites, agencies and custom needs.")}</p>
           <p className="font-display text-[32px] font-bold">{t("Custom")}</p>

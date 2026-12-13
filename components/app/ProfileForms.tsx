@@ -1,5 +1,6 @@
 "use client";
 
+import { localeOf } from "@/lib/i18n";
 import { useState } from "react";
 import { mutate } from "swr";
 import { useT } from "@/components/marketing/LangProvider";
@@ -75,7 +76,7 @@ export function ProfileForms({ name, email, twoStepApp, sessions }: { name: stri
               <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
                 <span>
                   <b>{s.label}</b> · {s.ip}
-                  <span className={`block text-[13px] ${s.current ? "font-semibold text-success" : "text-muted"}`}>{s.current ? t("This device") : t("Signed in {date}", { date: new Date(s.createdAt).toLocaleDateString(t.lang === "en" ? "en-GB" : t.lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) })}</span>
+                  <span className={`block text-[13px] ${s.current ? "font-semibold text-success" : "text-muted"}`}>{s.current ? t("This device") : t("Signed in {date}", { date: new Date(s.createdAt).toLocaleDateString(localeOf(t.lang), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) })}</span>
                 </span>
                 {!s.current && (
                   <button

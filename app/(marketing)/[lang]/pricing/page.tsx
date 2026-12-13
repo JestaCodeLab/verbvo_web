@@ -94,7 +94,7 @@ export default async function PricingPage({ params }: Props) {
                 <tbody>
                   {table.rows.map(([label, cells]) => (
                     <tr key={label}>
-                      <th scope="row" className="text-left font-medium">
+                      <th scope="row" className="text-start font-medium">
                         {label}
                       </th>
                       {cells.map((cell, i) => (

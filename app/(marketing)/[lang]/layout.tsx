@@ -3,7 +3,7 @@ import { LanguageWelcome } from "@/components/marketing/LanguageWelcome";
 import { LangProvider } from "@/components/marketing/LangProvider";
 import { MarketingFooter } from "@/components/marketing/MarketingFooter";
 import { MarketingNav } from "@/components/marketing/MarketingNav";
-import { asLang, LOCALES } from "@/lib/i18n";
+import { asLang, dirOf, LOCALES } from "@/lib/i18n";
 import { dictionaryOf } from "@/lib/i18n-server";
 
 // Every language is prerendered (generateStaticParams), so pages are static. This only silences the dev check about reading params.
@@ -18,7 +18,7 @@ export default async function MarketingLayout({ children, params }: { children: 
 
   return (
     <LangProvider lang={lang} dictionary={dictionaryOf(lang)}>
-      <div lang={lang} className="mk flex flex-1 flex-col">
+      <div lang={lang} dir={dirOf(lang)} className="mk flex flex-1 flex-col">
         <Suspense fallback={<div className="h-[77px] border-b border-line" />}>
           <MarketingNav />
         </Suspense>

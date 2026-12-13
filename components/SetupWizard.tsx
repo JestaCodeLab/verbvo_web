@@ -159,7 +159,7 @@ export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsRe
         <Bubble
           size={340}
           opacity={0.16}
-          className="absolute -right-[130px] -bottom-[120px]"
+          className="absolute -end-[130px] -bottom-[120px]"
         />
         <Logo href="/dashboard" className="text-white" height={28} />
         <ol className="flex flex-wrap gap-x-6 gap-y-2 lg:flex-col lg:gap-1.5">
@@ -241,7 +241,7 @@ export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsRe
                     type="button"
                     aria-pressed={kind === id}
                     onClick={() => setKind(id)}
-                    className="flex flex-col items-start gap-3 rounded-[14px] border-2 border-line bg-card p-5 text-left aria-pressed:border-ink aria-pressed:shadow-[0_0_0_4px_var(--color-gold-tint)]"
+                    className="flex flex-col items-start gap-3 rounded-[14px] border-2 border-line bg-card p-5 text-start aria-pressed:border-ink aria-pressed:shadow-[0_0_0_4px_var(--color-gold-tint)]"
                   >
                     <span className="flex size-11 items-center justify-center rounded-xl bg-gold-tint font-display text-[15px] font-bold text-gold-deep">
                       {icon}
@@ -366,7 +366,7 @@ export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsRe
                         aria-pressed={selected === id}
                         disabled={used}
                         onClick={() => setPick(id)}
-                        className="flex h-full w-full flex-col gap-2 rounded-[14px] border-2 border-line bg-card px-3.5 py-4 text-left aria-pressed:border-ink aria-pressed:bg-gold-wash disabled:cursor-not-allowed disabled:opacity-55"
+                        className="flex h-full w-full flex-col gap-2 rounded-[14px] border-2 border-line bg-card px-3.5 py-4 text-start aria-pressed:border-ink aria-pressed:bg-gold-wash disabled:cursor-not-allowed disabled:opacity-55"
                       >
                         <span className="flex min-h-[22px] flex-wrap items-center justify-between gap-1 font-display text-base font-bold">
                           {p.name}
@@ -401,7 +401,7 @@ export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsRe
                     type="button"
                     aria-pressed={enterprise}
                     onClick={() => setPick("enterprise")}
-                    className="flex h-full w-full flex-col gap-2 rounded-[14px] border-2 border-line bg-card px-3.5 py-4 text-left aria-pressed:border-ink aria-pressed:bg-gold-wash"
+                    className="flex h-full w-full flex-col gap-2 rounded-[14px] border-2 border-line bg-card px-3.5 py-4 text-start aria-pressed:border-ink aria-pressed:bg-gold-wash"
                   >
                     <span className="flex min-h-[22px] flex-wrap items-center justify-between gap-1 font-display text-base font-bold">
                       Enterprise
@@ -477,7 +477,7 @@ export function SetupWizard({ user, hasWebsites, freeTaken, returned, paymentsRe
                     className="flex justify-between gap-4 px-5 py-3.5"
                   >
                     <dt className="text-muted">{label}</dt>
-                    <dd className="text-right font-bold">{value}</dd>
+                    <dd className="text-end font-bold">{value}</dd>
                   </div>
                 ))}
               </dl>

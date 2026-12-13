@@ -20,6 +20,9 @@ const WORDS = {
   en: { dismiss: "Dismiss", notifications: "Notifications", cancel: "Cancel", confirm: "Confirm" },
   fr: { dismiss: "Fermer", notifications: "Notifications", cancel: "Annuler", confirm: "Confirmer" },
   es: { dismiss: "Cerrar", notifications: "Notificaciones", cancel: "Cancelar", confirm: "Confirmar" },
+  ar: { dismiss: "إغلاق", notifications: "الإشعارات", cancel: "إلغاء", confirm: "تأكيد" },
+  pt: { dismiss: "Fechar", notifications: "Notificações", cancel: "Cancelar", confirm: "Confirmar" },
+  de: { dismiss: "Schließen", notifications: "Benachrichtigungen", cancel: "Abbrechen", confirm: "Bestätigen" },
 };
 const useWords = () => WORDS[useSyncExternalStore(subscribeLang, readLangCookie, () => "en" as const)];
 
@@ -64,7 +67,7 @@ function ToastView({ item }: { item: ToastItem }) {
       onMouseLeave={start}
       onFocus={pause}
       onBlur={start}
-      className={`toast pointer-events-auto relative flex w-full max-w-[28rem] items-center gap-3 overflow-hidden rounded-2xl border py-3 pr-3 pl-3 text-[#0b0b0b] shadow-[0_14px_36px_-14px_rgba(14,17,22,0.35)] ${card}`}
+      className={`toast pointer-events-auto relative flex w-full max-w-[28rem] items-center gap-3 overflow-hidden rounded-2xl border py-3 pe-3 ps-3 text-[#0b0b0b] shadow-[0_14px_36px_-14px_rgba(14,17,22,0.35)] ${card}`}
     >
       <span className={`flex size-8 shrink-0 items-center justify-center rounded-full ${badge}`}>
         <Icon size={17} strokeWidth={2.75} aria-hidden="true" />

@@ -24,7 +24,7 @@ export default function AdminPage() {
           <h1 className="text-2xl font-bold">Users</h1>
           <p className="mt-1 text-sm text-muted">{total > users.length ? `Newest ${users.length} of ${total}` : `${total} in total`}</p>
           <div className="mt-6 overflow-x-auto rounded-xl border border-line">
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-start text-sm">
               <thead className="bg-paper text-muted">
                 <tr>
                   {["Name", "Email", "Role", "Joined", "Status", ""].map((h) => (
@@ -42,7 +42,7 @@ export default function AdminPage() {
                     <td className="px-4 py-3">{u.role}</td>
                     <td className="px-4 py-3">{new Date(u.createdAt).toLocaleDateString("en-GB")}</td>
                     <td className="px-4 py-3">{u.banned ? "Suspended" : "Active"}</td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-4 py-3 text-end">
                       {u.id !== me?.user.id && (
                         <button
                           type="button"

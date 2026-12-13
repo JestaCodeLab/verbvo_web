@@ -30,7 +30,7 @@ export function SeoAutopilot({ lang }: { lang: Lang }) {
     ];
   return (
     <section id="seo" className="relative overflow-hidden border-t border-line bg-card">
-      <Bubble size={380} opacity={0.9} className="absolute -top-[130px] -right-[150px] max-lg:hidden" />
+      <Bubble size={380} opacity={0.9} className="absolute -top-[130px] -end-[150px] max-lg:hidden" />
       <div className="relative mx-auto grid max-w-[1360px] items-center gap-16 px-5 py-24 sm:px-8 lg:grid-cols-2">
         <div className="min-w-0">
           <Eyebrow>{t("SEO autopilot")}</Eyebrow>
@@ -57,7 +57,7 @@ export function SeoAutopilot({ lang }: { lang: Lang }) {
         </div>
 
         <div aria-hidden="true" className="relative min-w-0">
-          <span className={`absolute -top-[22px] -left-9 z-20 inline-flex items-center gap-2 bg-deep px-4 py-2.5 text-[15px] font-semibold whitespace-nowrap text-white shadow-[0_12px_30px_-14px_rgba(0,0,0,0.35)] max-sm:left-0 ${bubbleChip}`}>
+          <span className={`absolute -top-[22px] -start-9 z-20 inline-flex items-center gap-2 bg-deep px-4 py-2.5 text-[15px] font-semibold whitespace-nowrap text-white shadow-[0_12px_30px_-14px_rgba(0,0,0,0.35)] max-sm:start-0 ${bubbleChip}`}>
             <b className="text-[11px] font-bold tracking-[0.06em] opacity-60">✓</b>{t("Ready to publish")}
           </span>
           <div className="relative z-10 rounded-[18px] border border-edge bg-card px-[26px] pt-[26px] pb-[18px] shadow-[0_30px_70px_-30px_rgba(14,17,22,0.35)]">

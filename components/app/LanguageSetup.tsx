@@ -115,7 +115,7 @@ export function LanguageSetup({
                     setSource(code);
                     setTargets(targets.filter((t) => t !== code));
                   }}
-                  className="flex items-center justify-between rounded-xl border-2 border-line bg-card px-4 py-3.5 text-left aria-pressed:border-ink aria-pressed:bg-gold-wash"
+                  className="flex items-center justify-between rounded-xl border-2 border-line bg-card px-4 py-3.5 text-start aria-pressed:border-ink aria-pressed:bg-gold-wash"
                 >
                   <span>
                     <b className="block text-[15px]">{name(code)}</b>

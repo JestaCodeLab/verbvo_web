@@ -122,7 +122,7 @@ function Editor({ id, sourceLang, languages }: { id: string; sourceLang: Languag
                       e.preventDefault();
                       router.replace(href({ q: String(new FormData(e.currentTarget).get("q") ?? "").trim(), ...reset }));
                     }}
-                    className="ml-auto flex min-w-52 items-center gap-2 rounded-lg border border-line-strong px-3 focus-within:outline-2 focus-within:outline-gold-deep"
+                    className="ms-auto flex min-w-52 items-center gap-2 rounded-lg border border-line-strong px-3 focus-within:outline-2 focus-within:outline-gold-deep"
                   >
                     <Search size={16} aria-hidden="true" className="text-muted" />
                     <input name="q" type="search" key={q} defaultValue={q} aria-label={t("Search strings")} placeholder={t("Search text")} className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none" />

@@ -13,15 +13,15 @@ export function CenteredAuth({ children }: { children: React.ReactNode }) {
   const to = useLocalePath();
   return (
     <div className="relative flex flex-1 flex-col overflow-hidden bg-paper">
-      <Bubble size={460} className="absolute -bottom-[190px] -left-[170px]" />
+      <Bubble size={460} className="absolute -bottom-[190px] -start-[170px]" />
       <Bubble
         solid
         size={120}
-        className="absolute top-[150px] right-[120px] max-lg:hidden"
+        className="absolute top-[150px] end-[120px] max-lg:hidden"
       />
       <Bubble
         size={56}
-        className="absolute top-[300px] right-[90px] max-lg:hidden"
+        className="absolute top-[300px] end-[90px] max-lg:hidden"
       />
       <header className="relative flex flex-wrap items-center justify-between gap-4 px-6 py-6 sm:px-10">
         <Logo href={to("/")} />

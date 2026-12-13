@@ -5,14 +5,21 @@
  * Text is written in English in the code and looked up by that English text: t("Get started"). A language with no
  * entry for a string falls back to the English, so nothing ever renders blank.
  */
-export const LOCALES = ["en", "fr", "es"] as const;
+export const LOCALES = ["en", "fr", "es", "ar", "pt", "de"] as const;
 export type Lang = (typeof LOCALES)[number];
 export const DEFAULT_LANG: Lang = "en";
 
 /** The cookie that remembers the language a visitor chose (see lib/lang-cookie.ts). */
 export const LANG_COOKIE = "verbvo-lang";
 
-export const LANG_NAMES: Record<Lang, string> = { en: "English", fr: "Français", es: "Español" };
+export const LANG_NAMES: Record<Lang, string> = { en: "English", fr: "Français", es: "Español", ar: "العربية", pt: "Português", de: "Deutsch" };
+
+/** Languages written right to left. The page flips: text, layout and the side the sidebar is on. */
+const RTL: readonly Lang[] = ["ar"];
+export const dirOf = (lang: Lang): "rtl" | "ltr" => (RTL.includes(lang) ? "rtl" : "ltr");
+
+/** The locale for formatting dates and numbers. Arabic keeps Western digits (1,000), like the prices around it. */
+export const localeOf = (lang: Lang) => (lang === "en" ? "en-GB" : lang === "ar" ? "ar-u-nu-latn" : lang);
 
 export const isLang = (value: string): value is Lang => (LOCALES as readonly string[]).includes(value);
 
@@ -75,7 +82,7 @@ export function makeT(lang: Lang, dictionary: Record<string, string> = {}): T {
     }
     return vars ? out.replace(/\{(\w+)\}/g, (whole, key: string) => (key in vars ? String(vars[key]) : whole)) : out;
   }) as T;
-  t.n = (value) => value.toLocaleString(lang);
+  t.n = (value) => value.toLocaleString(localeOf(lang));
   t.lang = lang;
   return t;
 }

@@ -53,7 +53,7 @@ export default async function DevelopersPage({ params }: Props) {
   return (
     <>
       <section className="relative overflow-hidden bg-deep text-white">
-        <Bubble size={520} opacity={0.14} className="absolute -right-[140px] -bottom-[220px]" />
+        <Bubble size={520} opacity={0.14} className="absolute -end-[140px] -bottom-[220px]" />
         <div className="relative mx-auto grid max-w-[1360px] items-center gap-14 px-5 py-16 sm:px-8 lg:grid-cols-2 lg:py-[88px]">
           <div>
             <Eyebrow dark>{t("Verbvo for developers")}</Eyebrow>

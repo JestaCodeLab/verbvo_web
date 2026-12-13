@@ -55,23 +55,23 @@ export function HeroDemo() {
       <Bubble
         solid
         size={300}
-        className="absolute -top-[60px] -right-[70px] z-0 max-sm:hidden"
+        className="absolute -top-[60px] -end-[70px] z-0 max-sm:hidden"
       />
       <span
         aria-hidden="true"
-        className={`${chip} top-[135px] -left-[45px] bg-deep text-white`}
+        className={`${chip} top-[135px] -start-[45px] bg-deep text-white`}
       >
         <b className={code}>EN</b>Hello
       </span>
       <span
         aria-hidden="true"
-        className={`${chip} top-[210px] -right-9 bg-gold text-brand`}
+        className={`${chip} top-[210px] -end-9 bg-gold text-brand`}
       >
         <b className={code}>FR</b>Bonjour
       </span>
       <span
         aria-hidden="true"
-        className={`${chip} -bottom-5 left-[55%] border border-edge bg-card text-ink`}
+        className={`${chip} -bottom-5 start-[55%] border border-edge bg-card text-ink`}
       >
         <b className={code}>ES</b>Hola
       </span>
@@ -80,7 +80,7 @@ export function HeroDemo() {
           {[0, 1, 2].map((i) => (
             <span key={i} className="size-2.5 rounded-full bg-line-strong" />
           ))}
-          <div className="ml-3 flex-1 rounded-md border border-line bg-card px-2.5 py-1.5 font-mono text-xs text-muted">
+          <div className="ms-3 flex-1 rounded-md border border-line bg-card px-2.5 py-1.5 font-mono text-xs text-muted">
             yourstore.com/{lang}/
           </div>
         </div>

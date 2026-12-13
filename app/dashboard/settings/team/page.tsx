@@ -226,7 +226,7 @@ function Members({ team }: { team: TeamData }) {
     <section className={`${card} overflow-hidden`}>
       <h2 className="p-5 text-lg">{t("Members")}</h2>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[640px] text-left text-sm [&_td]:px-5 [&_td]:py-3.5 [&_th]:px-5 [&_th]:py-3.5">
+        <table className="w-full min-w-[640px] text-start text-sm [&_td]:px-5 [&_td]:py-3.5 [&_th]:px-5 [&_th]:py-3.5">
           <thead className="bg-paper text-xs uppercase tracking-wider text-muted">
             <tr>
               <th scope="col" className="w-[34%]">{t("Name")}</th>
@@ -299,7 +299,7 @@ function Members({ team }: { team: TeamData }) {
                 {t("Pending:")} <b className="text-ink">{i.email}</b> · {roleLabel(t, i.role)}
                 {i.role === "translator" && ` · ${languageText(i.languages)}`}
               </span>
-              <span className="flex gap-4 sm:ml-auto">
+              <span className="flex gap-4 sm:ms-auto">
                 <button
                   type="button"
                   onClick={async () => {

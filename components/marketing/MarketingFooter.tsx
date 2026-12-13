@@ -17,7 +17,7 @@ export function MarketingFooter({ lang = "en" }: { lang?: Lang }) {
   ];
   return (
     <footer className="relative overflow-hidden bg-deep text-night-text">
-      <Bubble size={460} opacity={0.1} className="absolute -right-[120px] -bottom-[200px]" />
+      <Bubble size={460} opacity={0.1} className="absolute -end-[120px] -bottom-[200px]" />
       <div className="relative mx-auto max-w-[1360px] px-5 pt-14 pb-8 sm:px-8">
         <div className="grid grid-cols-2 gap-8 md:grid-cols-5">
           <div className="col-span-2 md:col-span-1">

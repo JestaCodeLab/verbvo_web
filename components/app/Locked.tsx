@@ -15,14 +15,14 @@ export function LanguagesFirst({ href, what }: { href: string; what: string }) {
       </span>
       <h2 className="mb-2 text-2xl">{t("Set up your languages first")}</h2>
       <p className="mb-5 leading-normal text-body">{what}</p>
-      <ul className="mb-5 divide-y divide-line rounded-xl border border-line text-left text-sm">
+      <ul className="mb-5 divide-y divide-line rounded-xl border border-line text-start text-sm">
         <li className="flex items-center gap-2.5 px-3.5 py-3">
           <span className="flex size-[22px] items-center justify-center rounded-full bg-success text-xs font-bold text-white">✓</span>{t("Account and plan ready")}
         </li>
         <li className="flex items-center gap-2.5 px-3.5 py-3">
           <span className="flex size-[22px] items-center justify-center rounded-full bg-gold text-xs font-bold">2</span>
           <b>{t("Choose your languages")}</b>
-          <span className="ml-auto text-[13px] text-muted">{t("2 minutes")}</span>
+          <span className="ms-auto text-[13px] text-muted">{t("2 minutes")}</span>
         </li>
         <li className="flex items-center gap-2.5 px-3.5 py-3 text-[#8a8a8a]">
           <span className="flex size-[22px] items-center justify-center rounded-full bg-line text-xs font-bold text-muted">3</span>{t("Review translations")}

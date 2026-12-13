@@ -1,5 +1,6 @@
 "use client";
 
+import { localeOf } from "@/lib/i18n";
 import { Clock, Globe } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -15,7 +16,7 @@ export default function ProjectPage() {
   const { id } = useParams<{ id: string }>();
   const t = useT();
   const name = useLanguageName();
-  const date = (d: string) => new Date(d).toLocaleDateString(t.lang === "en" ? "en-GB" : t.lang, { day: "numeric", month: "short" });
+  const date = (d: string) => new Date(d).toLocaleDateString(localeOf(t.lang), { day: "numeric", month: "short" });
   const overview = useApi<Overview>(`projects/${id}`);
   const { data: me } = useMe();
 
@@ -151,7 +152,7 @@ export default function ProjectPage() {
                   </Link>
                 </div>
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[480px] text-left text-sm [&_td]:px-5 [&_td]:py-3.5 [&_th]:px-5 [&_th]:py-3.5">
+                  <table className="w-full min-w-[480px] text-start text-sm [&_td]:px-5 [&_td]:py-3.5 [&_th]:px-5 [&_th]:py-3.5">
                     <thead className="bg-paper text-xs uppercase tracking-wider text-muted">
                       <tr>
                         <th scope="col">{t("Language")}</th>
@@ -182,7 +183,7 @@ export default function ProjectPage() {
                                   max={r.total || 1}
                                 />
                               </div>
-                              <span className="w-10 text-right">
+                              <span className="w-10 text-end">
                                 {share(r.approved, r.total)}
                               </span>
                             </div>

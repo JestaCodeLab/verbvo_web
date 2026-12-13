@@ -1,5 +1,6 @@
 "use client";
 
+import { localeOf } from "@/lib/i18n";
 import { Globe, Receipt } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
@@ -26,7 +27,7 @@ export default function BillingPage() {
 
 function BillingScreen() {
   const t = useT();
-  const locale = t.lang === "en" ? "en-GB" : t.lang;
+  const locale = localeOf(t.lang);
   const day = (d: string) => new Date(d).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   const query = useSearchParams();
   const billing = useApi<Billing>("billing", { revalidateOnFocus: true });
@@ -144,7 +145,7 @@ function BillingScreen() {
               <section className={`${card} overflow-hidden`}>
                 <h2 className="p-5 text-lg">{t("All websites")}</h2>
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[560px] text-left text-sm [&_td]:px-5 [&_td]:py-3.5 [&_th]:px-5 [&_th]:py-3">
+                  <table className="w-full min-w-[560px] text-start text-sm [&_td]:px-5 [&_td]:py-3.5 [&_th]:px-5 [&_th]:py-3">
                     <thead className="bg-paper text-xs uppercase tracking-wider text-muted">
                       <tr>
                         <th scope="col">{t("Website")}</th>
@@ -180,7 +181,7 @@ function BillingScreen() {
                 <EmptyState icon={Receipt} title={t("No invoices yet")} text={t("Your receipts will show up here after your first payment.")} />
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[560px] text-left text-sm [&_td]:px-5 [&_td]:py-3.5 [&_th]:px-5 [&_th]:py-3">
+                  <table className="w-full min-w-[560px] text-start text-sm [&_td]:px-5 [&_td]:py-3.5 [&_th]:px-5 [&_th]:py-3">
                     <thead className="bg-paper text-xs uppercase tracking-wider text-muted">
                       <tr>
                         <th scope="col">{t("Date")}</th>

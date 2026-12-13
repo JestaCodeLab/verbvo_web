@@ -22,7 +22,13 @@ const load = (lang: Lang): Promise<Dictionary> =>
     ? Promise.all([import("@/locales/fr.json"), import("@/locales/app.fr.json")]).then(([shared, app]) => ({ ...shared.default, ...app.default }))
     : lang === "es"
       ? Promise.all([import("@/locales/es.json"), import("@/locales/app.es.json")]).then(([shared, app]) => ({ ...shared.default, ...app.default }))
-      : Promise.resolve({});
+      : lang === "ar"
+        ? Promise.all([import("@/locales/ar.json"), import("@/locales/app.ar.json")]).then(([shared, app]) => ({ ...shared.default, ...app.default }))
+        : lang === "pt"
+          ? Promise.all([import("@/locales/pt.json"), import("@/locales/app.pt.json")]).then(([shared, app]) => ({ ...shared.default, ...app.default }))
+          : lang === "de"
+            ? Promise.all([import("@/locales/de.json"), import("@/locales/app.de.json")]).then(([shared, app]) => ({ ...shared.default, ...app.default }))
+            : Promise.resolve({});
 
 /**
  * The dashboard has no language in its address, so the language is the one saved in the cookie. The screen switches

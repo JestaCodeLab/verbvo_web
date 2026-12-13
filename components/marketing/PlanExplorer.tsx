@@ -54,7 +54,7 @@ export function PlanExplorer() {
 
   return (
     <>
-      <div className="mx-auto mb-14 grid max-w-[1240px] gap-5 text-left lg:grid-cols-[1fr_340px]">
+      <div className="mx-auto mb-14 grid max-w-[1240px] gap-5 text-start lg:grid-cols-[1fr_340px]">
         <div className="rounded-[20px] border border-line bg-card p-6 shadow-[0_24px_60px_-32px_rgba(14,17,22,0.25)] sm:p-9">
           <h2 className="mb-7 text-3xl sm:text-[38px]">
             {t("Find your plan in 2 moves")}
@@ -95,7 +95,7 @@ export function PlanExplorer() {
           <Bubble
             size={260}
             opacity={0.14}
-            className="absolute -right-20 -bottom-24"
+            className="absolute -end-20 -bottom-24"
           />
           <p className="relative text-sm font-bold tracking-[0.12em] text-gold uppercase">
             {t("Your plan")}

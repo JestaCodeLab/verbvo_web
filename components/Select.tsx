@@ -118,7 +118,7 @@ export function Select({ value, onChange, options, placeholder = "Choose…", na
         disabled={disabled}
         onClick={() => (open ? close() : show())}
         onKeyDown={onKeyDown}
-        className="flex h-12 w-full items-center justify-between gap-3 rounded-[10px] border border-line-strong bg-card px-3.5 text-left text-[15px] font-normal text-ink transition-colors hover:border-ink aria-expanded:border-ink disabled:opacity-60"
+        className="flex h-12 w-full items-center justify-between gap-3 rounded-[10px] border border-line-strong bg-card px-3.5 text-start text-[15px] font-normal text-ink transition-colors hover:border-ink aria-expanded:border-ink disabled:opacity-60"
       >
         <span className={`truncate ${selected < 0 ? "text-muted/70" : ""}`}>{selected < 0 ? placeholder : options[selected].label}</span>
         <ChevronDown size={18} aria-hidden="true" className={`shrink-0 text-muted transition-transform duration-200 ${open ? "rotate-180" : ""}`} />

@@ -42,7 +42,7 @@ export default function LanguagesPage() {
             />
 
             <section className={`${card} mb-5 overflow-x-auto`}>
-              <table className="w-full min-w-[560px] text-left text-sm [&_td]:px-5 [&_td]:py-3.5 [&_th]:px-5 [&_th]:py-3.5">
+              <table className="w-full min-w-[560px] text-start text-sm [&_td]:px-5 [&_td]:py-3.5 [&_th]:px-5 [&_th]:py-3.5">
                 <thead className="bg-paper text-xs uppercase tracking-wider text-muted">
                   <tr>
                     <th scope="col">{t("Language")}</th>

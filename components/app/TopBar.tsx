@@ -95,7 +95,7 @@ function SearchMenu({ base }: { base: string }) {
         <Search size={20} aria-hidden="true" />
       </button>
       {open && (
-        <div className={`${panel} right-0 w-[min(400px,calc(100vw-2rem))] p-2`}>
+        <div className={`${panel} end-0 w-[min(400px,calc(100vw-2rem))] p-2`}>
           <label className="flex min-h-11 items-center gap-2 rounded-[10px] border-2 border-ink px-3">
             <Search size={16} aria-hidden="true" className="text-muted" />
             <input
@@ -139,10 +139,10 @@ function Notifications({ projectId }: { projectId?: string }) {
     <div ref={ref} className="relative">
       <button type="button" aria-expanded={open} aria-label={t("Notifications, {n} unread", { n: unread })} onClick={() => setOpen(!open)} className={iconButton}>
         <Bell size={20} aria-hidden="true" />
-        {unread > 0 && <span className="absolute top-1.5 right-1.5 h-[18px] min-w-[18px] rounded-full border-2 border-white bg-[#d9480f] px-[5px] text-center text-[10px] leading-[14px] font-bold text-white">{unread}</span>}
+        {unread > 0 && <span className="absolute top-1.5 end-1.5 h-[18px] min-w-[18px] rounded-full border-2 border-white bg-[#d9480f] px-[5px] text-center text-[10px] leading-[14px] font-bold text-white">{unread}</span>}
       </button>
       {open && (
-        <div role="dialog" aria-label={t("Notifications")} className={`${panel} -right-14 w-[min(420px,calc(100vw-2rem))] overflow-hidden max-sm:right-0`}>
+        <div role="dialog" aria-label={t("Notifications")} className={`${panel} -end-14 w-[min(420px,calc(100vw-2rem))] overflow-hidden max-sm:end-0`}>
           <div className="flex items-center justify-between border-b border-[#eeeee8] px-4 py-3.5">
             <b className="text-[15px]">{t("Notifications")}</b>
             <button type="button" onClick={() => markRead(items.map((i) => i.id))} className="text-[13px] font-semibold text-gold-deep">
@@ -184,14 +184,14 @@ function UserMenu({ user, planName }: { user: { name: string; email: string; isA
   const ref = useDismiss(open, () => setOpen(false));
   const item = "block rounded-lg px-3 py-2.5 text-sm hover:bg-surface";
   return (
-    <div ref={ref} className="relative ml-1.5">
-      <button type="button" aria-expanded={open} aria-label={t("Account menu")} onClick={() => setOpen(!open)} className="flex min-h-11 items-center gap-2.5 rounded-full border border-transparent py-1 pr-2.5 pl-1 transition-colors hover:bg-surface">
+    <div ref={ref} className="relative ms-1.5">
+      <button type="button" aria-expanded={open} aria-label={t("Account menu")} onClick={() => setOpen(!open)} className="flex min-h-11 items-center gap-2.5 rounded-full border border-transparent py-1 pe-2.5 ps-1 transition-colors hover:bg-surface">
         <span className="flex size-[34px] items-center justify-center rounded-full bg-gold text-[13px] font-bold">{initials(user.name)}</span>
         <span className="text-sm font-semibold max-sm:hidden">{user.name.split(" ")[0]}</span>
         <ChevronDown size={14} aria-hidden="true" className={`text-muted transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div role="menu" className={`${panel} right-0 w-[260px] p-1.5`} onClick={(e) => (e.target as HTMLElement).closest("a, button") && setOpen(false)}>
+        <div role="menu" className={`${panel} end-0 w-[260px] p-1.5`} onClick={(e) => (e.target as HTMLElement).closest("a, button") && setOpen(false)}>
           <div className="flex items-center gap-3 p-3">
             <span className="flex size-10 items-center justify-center rounded-full bg-gold text-sm font-bold">{initials(user.name)}</span>
             <div className="min-w-0">
@@ -227,7 +227,7 @@ function UserMenu({ user, planName }: { user: { name: string; email: string; isA
               await postAuth("logout");
               window.location.assign(localePath(t.lang, "/login"));
             }}
-            className={`${item} w-full text-left font-semibold text-danger`}
+            className={`${item} w-full text-start font-semibold text-danger`}
           >
             {t("Sign out")}
           </button>
@@ -246,7 +246,7 @@ export function TopBar({ user, planName, projectId, siteUrl, collapsed, onToggle
       <button type="button" onClick={onToggle} aria-label={collapsed ? t("Expand sidebar") : t("Collapse sidebar")} title={collapsed ? t("Expand sidebar") : t("Collapse sidebar")} className="flex size-11 items-center justify-center rounded-[10px] border border-line text-[#3a3f47] transition-colors hover:bg-surface max-lg:hidden">
         {collapsed ? <PanelLeftOpen size={20} aria-hidden="true" /> : <PanelLeftClose size={20} aria-hidden="true" />}
       </button>
-      <div className="ml-auto flex items-center gap-1.5">
+      <div className="ms-auto flex items-center gap-1.5">
         {live && (
           <a href={live} target="_blank" rel="noopener noreferrer" className="rounded-lg px-3 py-2.5 text-sm font-semibold hover:bg-surface max-sm:hidden">
             {t("View live site ↗")}

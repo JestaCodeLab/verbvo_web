@@ -1,5 +1,6 @@
 "use client";
 
+import { localeOf } from "@/lib/i18n";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -137,7 +138,7 @@ function Details({ id, d, lang, setLang, filter, setFilter, page, setPage, refre
           const on = c.lang === lang;
           const state = stopped ? [t("Stopped"), "bg-danger/10 text-danger"] : c.missing ? [t("Translating"), "bg-[#eef2ff] text-[#3549a8]"] : c.review ? [t("Needs a look"), "bg-gold-tint text-gold-deep"] : [t("Ready"), "bg-success-tint text-success"];
           return (
-            <button key={c.lang} type="button" aria-pressed={on} onClick={() => setLang(c.lang)} className={`block w-full rounded-[14px] bg-card px-5 py-[18px] text-left transition-colors hover:border-ink ${on ? "border-2 border-ink px-[19px] py-[17px]" : "border border-line"}`}>
+            <button key={c.lang} type="button" aria-pressed={on} onClick={() => setLang(c.lang)} className={`block w-full rounded-[14px] bg-card px-5 py-[18px] text-start transition-colors hover:border-ink ${on ? "border-2 border-ink px-[19px] py-[17px]" : "border border-line"}`}>
               <span className="flex items-center justify-between gap-2">
                 <b className="font-display text-lg font-bold">{name(c.lang)}</b>
                 <span className={`rounded-full px-[9px] py-1 text-xs font-bold whitespace-nowrap ${state[1]}`}>{state[0]}</span>
@@ -178,7 +179,7 @@ function Details({ id, d, lang, setLang, filter, setFilter, page, setPage, refre
             </div>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] text-left text-sm [&_td]:px-4 [&_td]:py-3 [&_td]:align-top [&_th]:px-4 [&_th]:py-3">
+            <table className="w-full min-w-[560px] text-start text-sm [&_td]:px-4 [&_td]:py-3 [&_td]:align-top [&_th]:px-4 [&_th]:py-3">
               <thead className="bg-paper text-xs uppercase tracking-wider text-muted">
                 <tr>
                   <th scope="col" className="w-[36%]">
@@ -209,10 +210,10 @@ function Details({ id, d, lang, setLang, filter, setFilter, page, setPage, refre
                     <td>
                       <span className={`inline-block rounded-full px-[9px] py-1 text-xs font-bold whitespace-nowrap ${PILL[r.status].style}`}>{PILL[r.status].label}</span>
                     </td>
-                    <td className="text-right whitespace-nowrap">
+                    <td className="text-end whitespace-nowrap">
                       {editing === r.id && r.id ? (
                         <>
-                          <button type="button" disabled={busy === r.id || !draft.trim()} onClick={() => patch(r.id!, { text: draft.trim(), intent: "save" }, "Saved")} className={`${darkButton} !min-h-0 mr-1.5 rounded-lg px-3 py-[7px] text-[12.5px]`}>
+                          <button type="button" disabled={busy === r.id || !draft.trim()} onClick={() => patch(r.id!, { text: draft.trim(), intent: "save" }, "Saved")} className={`${darkButton} !min-h-0 me-1.5 rounded-lg px-3 py-[7px] text-[12.5px]`}>
                             {t("Save")}
                           </button>
                           <button type="button" onClick={() => setEditing("")} className="text-[13px] font-semibold text-muted hover:text-ink">
@@ -224,7 +225,7 @@ function Details({ id, d, lang, setLang, filter, setFilter, page, setPage, refre
                         canReview && (
                           <>
                             {r.status !== "approved" && (
-                              <button type="button" disabled={busy === r.id} onClick={() => patch(r.id!, { text: r.text, intent: "approve" }, "Approved")} className={`${darkButton} !min-h-0 mr-1.5 rounded-lg px-[11px] py-[7px] text-[12.5px]`}>
+                              <button type="button" disabled={busy === r.id} onClick={() => patch(r.id!, { text: r.text, intent: "approve" }, "Approved")} className={`${darkButton} !min-h-0 me-1.5 rounded-lg px-[11px] py-[7px] text-[12.5px]`}>
                                 {t("Approve")}
                               </button>
                             )}
@@ -299,7 +300,7 @@ function Details({ id, d, lang, setLang, filter, setFilter, page, setPage, refre
                 {d.events.map((e, i) => (
                   <li key={i}>
                     <b>{e.title}</b> {e.text}
-                    <p className="mt-0.5 text-[13px] text-muted">{new Date(e.at).toLocaleString(t.lang === "en" ? "en-GB" : t.lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p>
+                    <p className="mt-0.5 text-[13px] text-muted">{new Date(e.at).toLocaleString(localeOf(t.lang), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p>
                   </li>
                 ))}
               </ul>

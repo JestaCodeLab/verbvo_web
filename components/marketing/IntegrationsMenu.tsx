@@ -27,7 +27,7 @@ function useItems() {
       ),
       preview: (
         <div className="rounded-xl border border-line bg-surface p-4 text-[13px]">
-          <p className="mb-3 border-l-4 border-success bg-card px-3 py-2">
+          <p className="mb-3 border-s-4 border-success bg-card px-3 py-2">
             <b>{t("Connected")}</b> · {t("{n} languages live", { n: 5 })}
           </p>
           {[[t("French"), "100%"], [t("Spanish"), "100%"], [t("German"), "98%"]].map(([lang, done]) => (
@@ -49,7 +49,7 @@ function useItems() {
       preview: (
         <div className="rounded-xl border border-night-line bg-night p-4 font-mono text-[12.5px] leading-6 text-[#d7dbe2]">
           <p>await verbvo.translate(</p>
-          <p className="pl-4">&quot;Add to cart&quot;, &quot;fr&quot;</p>
+          <p className="ps-4">&quot;Add to cart&quot;, &quot;fr&quot;</p>
           <p>);</p>
           <p className="mt-1 text-gold">→ &quot;Ajouter au panier&quot;</p>
         </div>
@@ -97,7 +97,7 @@ export function IntegrationsMenu() {
         <ChevronDown size={15} aria-hidden="true" className={`transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div id={listId} className="menu-pop absolute left-1/2 z-40 mt-2 grid w-[min(720px,90vw)] -translate-x-1/2 grid-cols-[250px_1fr] overflow-hidden rounded-2xl border border-line bg-card shadow-[0_18px_40px_-16px_rgba(14,17,22,0.3)]">
+        <div id={listId} className="menu-pop absolute start-1/2 z-40 mt-2 grid w-[min(720px,90vw)] -translate-x-1/2 grid-cols-[250px_1fr] overflow-hidden rounded-2xl border border-line bg-card shadow-[0_18px_40px_-16px_rgba(14,17,22,0.3)]">
           <ul className="flex flex-col gap-1 p-3">
             <li className="px-3 pt-2 pb-1 text-sm text-muted">{t("Integrations")}</li>
             {items.map((item, i) => (
@@ -119,7 +119,7 @@ export function IntegrationsMenu() {
               </li>
             ))}
           </ul>
-          <div className="flex flex-col gap-4 border-l border-line bg-paper p-6">
+          <div className="flex flex-col gap-4 border-s border-line bg-paper p-6">
             <h3 className="text-xl">{items[shown].title}</h3>
             <p className="text-[14.5px] leading-relaxed text-body">{items[shown].blurb}</p>
             {items[shown].preview}
@@ -148,7 +148,7 @@ export function IntegrationsLinks({ onNavigate }: { onNavigate: () => void }) {
           onClick={onNavigate}
           aria-current={path === item.href ? "page" : undefined}
           style={{ "--i": i + 1 } as React.CSSProperties}
-          className="group drawer-item flex items-center gap-3.5 rounded-lg px-3 py-2.5 pl-6 font-display text-[17px] font-medium sm:py-3 text-strong hover:bg-surface aria-[current=page]:bg-gold-tint aria-[current=page]:font-semibold aria-[current=page]:text-gold-deep"
+          className="group drawer-item flex items-center gap-3.5 rounded-lg px-3 py-2.5 ps-6 font-display text-[17px] font-medium sm:py-3 text-strong hover:bg-surface aria-[current=page]:bg-gold-tint aria-[current=page]:font-semibold aria-[current=page]:text-gold-deep"
         >
           <span className="flex size-10 shrink-0 items-center justify-center rounded-[50%_50%_50%_0] bg-surface transition-transform group-hover:scale-110 sm:hidden">{item.icon}</span>
           <span>

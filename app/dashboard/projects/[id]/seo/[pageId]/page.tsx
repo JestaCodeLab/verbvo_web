@@ -1,5 +1,6 @@
 "use client";
 
+import { localeOf } from "@/lib/i18n";
 import { Check, ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -38,7 +39,7 @@ function Fold({ title, summary, open, onToggle, children }: { title: string; sum
   return (
     <section className={`${card} overflow-hidden`}>
       <h2>
-        <button type="button" aria-expanded={open} onClick={onToggle} className="flex min-h-11 w-full items-center gap-3 px-5 py-4 text-left">
+        <button type="button" aria-expanded={open} onClick={onToggle} className="flex min-h-11 w-full items-center gap-3 px-5 py-4 text-start">
           <span className="min-w-0 flex-1">
             <span className="block font-display text-[17px] font-bold tracking-tight">{title}</span>
             <span className="mt-0.5 block font-sans text-[13px] font-normal tracking-normal text-muted">{summary}</span>
@@ -128,7 +129,7 @@ function Editor({ current, host, canEdit, busy, regenerate, save }: { current: S
 function Report({ id, pageKey, data }: { id: string; pageKey: string; data: SeoReport }) {
   const t = useT();
   const name = useLanguageName();
-  const fmt = t.lang === "en" ? "en-GB" : t.lang;
+  const fmt = localeOf(t.lang);
   const canEdit = data.role === "owner" || data.role === "admin";
   const [lang, setLang] = useState<LanguageCode>(data.langs[0]?.lang ?? data.sourceLang);
   const current = data.langs.find((l) => l.lang === lang) ?? data.langs[0];
@@ -301,7 +302,7 @@ function Report({ id, pageKey, data }: { id: string; pageKey: string; data: SeoR
 
           <Fold title={t("hreflang & canonical map")} summary={t("{n} versions · every one points to the others and to itself", { n: data.map.length - 1 })} open={open.map} onToggle={() => setOpen({ ...open, map: !open.map })}>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[560px] text-left text-sm [&_td]:px-5 [&_td]:py-3.5 [&_th]:px-5 [&_th]:py-3.5">
+              <table className="w-full min-w-[560px] text-start text-sm [&_td]:px-5 [&_td]:py-3.5 [&_th]:px-5 [&_th]:py-3.5">
                 <thead className="bg-paper text-xs uppercase tracking-wider text-muted">
                   <tr>
                     <th scope="col">hreflang</th>

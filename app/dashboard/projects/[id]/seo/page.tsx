@@ -1,5 +1,6 @@
 "use client";
 
+import { localeOf } from "@/lib/i18n";
 import { Download, FileText, Search } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -45,7 +46,7 @@ function ago(t: T, iso: string) {
   if (minutes < 60) return t("{n} min ago", { n: minutes });
   const hours = Math.round(minutes / 60);
   if (hours < 24) return t("{n} h ago", { n: hours });
-  return new Date(iso).toLocaleDateString(t.lang === "en" ? "en-GB" : t.lang, { day: "numeric", month: "short" });
+  return new Date(iso).toLocaleDateString(localeOf(t.lang), { day: "numeric", month: "short" });
 }
 
 export default function SeoPage() {
@@ -171,7 +172,7 @@ export default function SeoPage() {
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[560px] text-left text-sm [&_td]:px-5 [&_td]:py-3.5 [&_th]:px-5 [&_th]:py-3.5">
+                    <table className="w-full min-w-[560px] text-start text-sm [&_td]:px-5 [&_td]:py-3.5 [&_th]:px-5 [&_th]:py-3.5">
                       <thead className="bg-paper text-xs uppercase tracking-wider text-muted">
                         <tr>
                           <th scope="col">{t("Page")}</th>
@@ -204,7 +205,7 @@ export default function SeoPage() {
                               <span className={`inline-block rounded-full px-2.5 py-1 text-xs font-bold ${STATUS[p.status].chip}`}>{STATUS[p.status].label}</span>
                               <div className="mt-1 max-w-[260px] text-xs text-muted">{p.note}</div>
                             </td>
-                            <td className="text-right">
+                            <td className="text-end">
                               <Link href={`/dashboard/projects/${id}/seo/${p.id}`} className={`${textLink} whitespace-nowrap`}>
                                 {p.status === "bad" ? t("Review") : t("View report")}
                               </Link>
@@ -245,7 +246,7 @@ export default function SeoPage() {
                       aria-checked={settings.mode === mode}
                       disabled={!canEdit}
                       onClick={() => save({ mode })}
-                      className="rounded-xl border border-line-strong bg-card px-3.5 py-3 text-left transition-colors hover:border-ink disabled:opacity-60 aria-checked:border-2 aria-checked:border-ink aria-checked:px-[13px] aria-checked:py-[11px]"
+                      className="rounded-xl border border-line-strong bg-card px-3.5 py-3 text-start transition-colors hover:border-ink disabled:opacity-60 aria-checked:border-2 aria-checked:border-ink aria-checked:px-[13px] aria-checked:py-[11px]"
                     >
                       <b className="block text-sm">{title}</b>
                       <span className="text-[12.5px] text-muted">{sub}</span>

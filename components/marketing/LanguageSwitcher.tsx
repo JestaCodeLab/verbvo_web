@@ -56,7 +56,7 @@ export function LanguageSwitcher({ className = "", footer = false, up = footer, 
         <ChevronDown size={15} aria-hidden="true" className={`transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <ul id={listId} className={`absolute right-0 z-40 w-44 text-ink ${up ? "bottom-full mb-2" : "mt-2"} rounded-xl border border-line bg-card p-1.5 shadow-[0_18px_40px_-16px_rgba(14,17,22,0.3)]`}>
+        <ul id={listId} className={`absolute end-0 z-40 w-44 text-ink ${up ? "bottom-full mb-2" : "mt-2"} rounded-xl border border-line bg-card p-1.5 shadow-[0_18px_40px_-16px_rgba(14,17,22,0.3)]`}>
           {LOCALES.map((code) => (
             <li key={code}>
               <Link

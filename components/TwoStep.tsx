@@ -142,7 +142,7 @@ export function TwoStep({ email, enabled, onChange }: Props) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={setup.qr} alt={t("QR code for your authenticator app")} width={168} height={168} className="size-[168px] shrink-0 rounded-xl border border-edge p-2.5" />
             <div className="min-w-60 flex-1 text-sm leading-normal text-[#3a3f47]">
-              <ol className="mb-3 list-decimal pl-[18px]">
+              <ol className="mb-3 list-decimal ps-[18px]">
                 <li>{t("Scan this code with your app.")}</li>
                 <li>
                   {t("Or enter this key:")} <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-[13px] break-all">{setup.key}</code>

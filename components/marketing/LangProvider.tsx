@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo } from "react";
-import { type Lang, localePath, makeT, type T } from "@/lib/i18n";
+import { dirOf, type Lang, localePath, makeT, type T } from "@/lib/i18n";
 import { writeLangCookie } from "@/lib/lang-cookie";
 
 const Context = createContext<T>(makeT("en"));
@@ -19,10 +19,12 @@ export function LangProvider({ lang, dictionary, remember = true, children }: { 
 
   useEffect(() => {
     const root = document.documentElement;
-    const before = root.lang;
+    const before = { lang: root.lang, dir: root.dir };
     root.lang = lang;
+    root.dir = dirOf(lang);
     return () => {
-      root.lang = before;
+      root.lang = before.lang;
+      root.dir = before.dir;
     };
   }, [lang]);
 

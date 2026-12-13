@@ -76,14 +76,14 @@ export function LanguageWelcome() {
       className="confirm m-auto w-[min(92vw,520px)] rounded-2xl border border-line bg-card p-0 text-ink shadow-[0_30px_80px_-20px_rgba(0,0,0,0.5)]"
     >
       <div className="relative px-6 py-10 text-center sm:px-12 sm:py-12">
-        <button type="button" onClick={close} aria-label={t("Close")} className="absolute top-3 right-3 flex size-10 items-center justify-center rounded-lg text-muted hover:bg-surface">
+        <button type="button" onClick={close} aria-label={t("Close")} className="absolute top-3 end-3 flex size-10 items-center justify-center rounded-lg text-muted hover:bg-surface">
           <X size={18} aria-hidden="true" />
         </button>
         <h2 id="lang-welcome-title" className="text-3xl sm:text-[34px]">
           {t("Welcome to Verbvo")}
         </h2>
         <p className="mx-auto mt-3 mb-7 max-w-xs text-[15px] leading-normal text-body">{t("Choose the language you’d like to read Verbvo in.")}</p>
-        <div className="text-left text-sm font-semibold">
+        <div className="text-start text-sm font-semibold">
           {t("Language")}
           <Select aria-label={t("Language")} value={choice} onChange={(v) => isLang(v) && setChoice(v)} options={LOCALES.map((code) => ({ value: code, label: LANG_NAMES[code] }))} />
         </div>

@@ -37,16 +37,16 @@ export default function NotFound() {
           <Bubble
             size={420}
             opacity={0.9}
-            className="absolute top-[120px] -left-[160px] max-lg:hidden"
+            className="absolute top-[120px] -start-[160px] max-lg:hidden"
           />
           <Bubble
             solid
             size={120}
-            className="absolute top-[60px] right-[140px] max-lg:hidden"
+            className="absolute top-[60px] end-[140px] max-lg:hidden"
           />
           <Bubble
             size={64}
-            className="absolute top-[210px] right-[100px] max-lg:hidden"
+            className="absolute top-[210px] end-[100px] max-lg:hidden"
           />
 
           <div className="relative mx-auto max-w-[760px]">
