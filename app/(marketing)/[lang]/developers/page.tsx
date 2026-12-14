@@ -45,7 +45,7 @@ export default async function DevelopersPage({ params }: Props) {
   const stacks = [
     ["WordPress", t("WordPress plugin"), t("Upload a zip and your site is live in every language."), "/wordpress"],
     ["<script>", t("Script tag"), t("Any website, any CMS. One line."), "#script"],
-    ["@verbvo/sdk", "JavaScript", t("Server-side JavaScript and Node."), "#api"],
+    ["@jestadigital/verbvo-sdk", "JavaScript", t("Server-side JavaScript and Node."), "#api"],
     ["api/v1", "REST API", t("Any language, any backend."), "#api"],
   ] as const;
   const notes = [

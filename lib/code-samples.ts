@@ -4,7 +4,7 @@ export function codeSamples(baseUrl: string, lang = "fr", key = "YOUR_API_KEY") 
     {
       label: "JavaScript",
       code: `// Server code only: it uses your secret key.
-import { Verbvo } from "@verbvo/sdk";
+import { Verbvo } from "@jestadigital/verbvo-sdk";
 
 const verbvo = new Verbvo({
   apiKey: process.env.VERBVO_KEY,
