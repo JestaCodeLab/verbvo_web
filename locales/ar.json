@@ -436,5 +436,10 @@
  "For sites that can’t run a plugin. Paste one line before the closing head tag. It translates the page in the visitor’s browser, with a public key that only works on your website and only fetches approved translations.": "للمواقع التي لا تدعم الإضافات. الصق سطرًا واحدًا قبل وسم الإغلاق head. يترجم الصفحة في متصفح الزائر بمفتاح عام لا يعمل إلا على موقعك ولا يجلب إلا الترجمات المعتمدة.",
  "Leave something out with data-verbvo=\"ignore\". Search engines may not see translations made in the browser, so for SEO use the plugin or the SDK.": "استبعد أي عنصر بالسمة data-verbvo=\"ignore\". قد لا ترى محركات البحث الترجمات التي تتم في المتصفح، لذا استخدم الإضافة أو الـ SDK للسيو.",
  "Script tag, SDK & REST API": "وسم سكربت وSDK وREST API",
- "Add one script tag, call one function from your server, or use the REST API. Translations are cached, and your original text shows if anything goes wrong.": "أضف وسم سكربت واحدًا، أو استدعِ دالة واحدة من خادمك، أو استخدم REST API. تُخزَّن الترجمات مؤقتًا، ويظهر نصك الأصلي إذا حدث أي خلل."
+ "Add one script tag, call one function from your server, or use the REST API. Translations are cached, and your original text shows if anything goes wrong.": "أضف وسم سكربت واحدًا، أو استدعِ دالة واحدة من خادمك، أو استخدم REST API. تُخزَّن الترجمات مؤقتًا، ويظهر نصك الأصلي إذا حدث أي خلل.",
+ "You were signed out": "تم تسجيل خروجك",
+ "It’s been a while since you were last active. Sign in again to carry on.": "مضى وقت منذ آخر نشاط لك. سجّل الدخول مجددًا للمتابعة.",
+ "Your session is about to expire": "جلستك على وشك الانتهاء",
+ "You’ll be signed out in {time} because you’ve been inactive.": "سيتم تسجيل خروجك خلال {time} بسبب عدم النشاط.",
+ "Stay signed in": "ابقَ مسجّلًا"
 }

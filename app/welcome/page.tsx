@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect } from "react";
+import { SessionGuard } from "@/components/app/SessionGuard";
 import { Loading } from "@/components/Loading";
 import { SetupWizard } from "@/components/SetupWizard";
 import { useMe } from "@/lib/hooks";
@@ -35,13 +36,16 @@ function Welcome() {
 
   const owned = me.projects.filter((p) => p.role === "owner");
   return (
-    <SetupWizard
-      user={{ name: me.user.name, email: me.user.email, twoStepApp: me.user.twoStepApp }}
-      hasWebsites={owned.length > 0}
-      freeTaken={owned.some((p) => p.plan.id === "free")}
-      returned={project && (paid || failed) ? { projectId: project, paid } : undefined}
-      pending={adding ? null : me.pendingProject}
-      paymentsReady={me.paymentsReady}
-    />
+    <>
+      <SetupWizard
+        user={{ name: me.user.name, email: me.user.email, twoStepApp: me.user.twoStepApp }}
+        hasWebsites={owned.length > 0}
+        freeTaken={owned.some((p) => p.plan.id === "free")}
+        returned={project && (paid || failed) ? { projectId: project, paid } : undefined}
+        pending={adding ? null : me.pendingProject}
+        paymentsReady={me.paymentsReady}
+      />
+      <SessionGuard />
+    </>
   );
 }

@@ -780,5 +780,10 @@
  "Created": "تاريخ الإنشاء",
  "Last used": "آخر استخدام",
  "Not used yet": "لم يُستخدم بعد",
- "This key was made before copying was possible. Create a new one.": "أُنشئ هذا المفتاح قبل إتاحة النسخ. أنشئ مفتاحًا جديدًا."
+ "This key was made before copying was possible. Create a new one.": "أُنشئ هذا المفتاح قبل إتاحة النسخ. أنشئ مفتاحًا جديدًا.",
+ "Your session is about to expire": "جلستك على وشك الانتهاء",
+ "You’ll be signed out in {time} because you’ve been inactive.": "سيتم تسجيل خروجك خلال {time} بسبب عدم النشاط.",
+ "Stay signed in": "ابقَ مسجّلًا",
+ "You were signed out": "تم تسجيل خروجك",
+ "It’s been a while since you were last active. Sign in again to carry on.": "مضى وقت منذ آخر نشاط لك. سجّل الدخول مجددًا للمتابعة."
 }

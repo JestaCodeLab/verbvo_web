@@ -436,5 +436,10 @@
  "For sites that can’t run a plugin. Paste one line before the closing head tag. It translates the page in the visitor’s browser, with a public key that only works on your website and only fetches approved translations.": "Für Websites, die kein Plugin ausführen können. Füge eine Zeile vor dem schließenden Head-Tag ein. Es übersetzt die Seite im Browser des Besuchers, mit einem öffentlichen Schlüssel, der nur auf deiner Website funktioniert und nur freigegebene Übersetzungen abruft.",
  "Leave something out with data-verbvo=\"ignore\". Search engines may not see translations made in the browser, so for SEO use the plugin or the SDK.": "Schließe etwas mit data-verbvo=\"ignore\" aus. Suchmaschinen sehen im Browser erzeugte Übersetzungen möglicherweise nicht; nutze für SEO das Plugin oder das SDK.",
  "Script tag, SDK & REST API": "Script-Tag, SDK & REST-API",
- "Add one script tag, call one function from your server, or use the REST API. Translations are cached, and your original text shows if anything goes wrong.": "Füge ein Script-Tag hinzu, rufe eine Funktion von deinem Server auf oder nutze die REST-API. Übersetzungen werden zwischengespeichert, und bei Problemen erscheint dein Originaltext."
+ "Add one script tag, call one function from your server, or use the REST API. Translations are cached, and your original text shows if anything goes wrong.": "Füge ein Script-Tag hinzu, rufe eine Funktion von deinem Server auf oder nutze die REST-API. Übersetzungen werden zwischengespeichert, und bei Problemen erscheint dein Originaltext.",
+ "You were signed out": "Du wurdest abgemeldet",
+ "It’s been a while since you were last active. Sign in again to carry on.": "Du warst eine Weile inaktiv. Melde dich erneut an, um weiterzumachen.",
+ "Your session is about to expire": "Deine Sitzung läuft gleich ab",
+ "You’ll be signed out in {time} because you’ve been inactive.": "Du wirst in {time} wegen Inaktivität abgemeldet.",
+ "Stay signed in": "Angemeldet bleiben"
 }

@@ -10,15 +10,28 @@ import { confirmAction } from "@/lib/toast";
 
 export type Session = { name: string; email: string };
 
+/** Written when a session ends, so other open tabs find out straight away. */
+export const SESSION_ENDED_KEY = "verbvo-session-ended";
+
 // Remembered between pages, so the menu doesn't blink in again on every navigation.
 let known: Session | null | undefined;
+const listeners = new Set<(session: Session | null) => void>();
+
+/**
+ * The session is over (signed out here or in another tab, or timed out): every menu on the page goes back to Sign in
+ * and Get started at once, without waiting for a reload.
+ */
+export function endSession() {
+  known = null;
+  listeners.forEach((listener) => listener(null));
+}
 
 /** Who is signed in on the marketing site: undefined while we find out, null for a visitor, or the person. */
 export function useSession() {
   const [session, setSession] = useState<Session | null | undefined>(known);
   useEffect(() => {
     let current = true;
-    (async () => {
+    async function check() {
       // The cheap question first: a visitor costs one request, and no failed sign-in.
       const state = await request<{ state: string }>("GET", "auth/state");
       let who: Session | null = null;
@@ -28,9 +41,21 @@ export function useSession() {
       }
       known = who;
       if (current) setSession(who);
-    })();
+    }
+    void check();
+
+    listeners.add(setSession);
+    // Another tab signed out or timed out.
+    const storage = (e: StorageEvent) => e.key === SESSION_ENDED_KEY && e.newValue && endSession();
+    // Back on this tab after a while (or a sleeping computer): is the session still there?
+    const visible = () => document.visibilityState === "visible" && known && void check();
+    window.addEventListener("storage", storage);
+    document.addEventListener("visibilitychange", visible);
     return () => {
       current = false;
+      listeners.delete(setSession);
+      window.removeEventListener("storage", storage);
+      document.removeEventListener("visibilitychange", visible);
     };
   }, []);
   return session;
@@ -47,7 +72,10 @@ const initials = (name: string) =>
 export async function signOut(t: ReturnType<typeof useT>) {
   if (!(await confirmAction({ title: t("Sign out of Verbvo?"), text: t("You’ll need to sign in again to get back into your account."), confirmLabel: t("Sign out"), danger: true }))) return;
   await postAuth("logout");
-  known = null;
+  try {
+    localStorage.setItem(SESSION_ENDED_KEY, String(Date.now()));
+  } catch {}
+  endSession();
   window.location.reload();
 }
 

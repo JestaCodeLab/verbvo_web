@@ -787,5 +787,10 @@
  "Created": "Creada",
  "Last used": "Último uso",
  "Not used yet": "Aún sin usar",
- "This key was made before copying was possible. Create a new one.": "Esta clave se creó antes de que fuera posible copiarla. Crea una nueva."
+ "This key was made before copying was possible. Create a new one.": "Esta clave se creó antes de que fuera posible copiarla. Crea una nueva.",
+ "Your session is about to expire": "Tu sesión está a punto de caducar",
+ "You’ll be signed out in {time} because you’ve been inactive.": "Se cerrará tu sesión en {time} por inactividad.",
+ "Stay signed in": "Mantener la sesión",
+ "You were signed out": "Se cerró tu sesión",
+ "It’s been a while since you were last active. Sign in again to carry on.": "Ha pasado un tiempo desde tu última actividad. Inicia sesión de nuevo para continuar."
 }

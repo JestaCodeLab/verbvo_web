@@ -8,6 +8,7 @@ import { Logo } from "@/components/Logo";
 import { IntegrationsLinks, IntegrationsMenu } from "@/components/marketing/IntegrationsMenu";
 import { useLocalePath, useT } from "@/components/marketing/LangProvider";
 import { MLink } from "@/components/marketing/MLink";
+import { SessionGuard } from "@/components/app/SessionGuard";
 import { AccountMenu, signOut, useSession } from "@/components/marketing/AccountMenu";
 import { LanguageSwitcher } from "@/components/marketing/LanguageSwitcher";
 import { ThemeToggle } from "@/components/marketing/ThemeToggle";
@@ -64,7 +65,11 @@ export function MarketingNav() {
           <LanguageSwitcher />
           <ThemeToggle />
           {session ? (
-            <AccountMenu user={session} />
+            <>
+              <AccountMenu user={session} />
+              {/* A signed-in visitor on the public site is covered by the same inactivity timeout and warning. */}
+              <SessionGuard stay />
+            </>
           ) : (
             // Hidden (not removed) until we know who is here, so the buttons don't jump when the account menu replaces them.
             <div className={`flex items-center gap-1.5 sm:gap-2 ${session === undefined ? "invisible" : ""}`}>

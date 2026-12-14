@@ -436,5 +436,10 @@
  "For sites that can’t run a plugin. Paste one line before the closing head tag. It translates the page in the visitor’s browser, with a public key that only works on your website and only fetches approved translations.": "Para sitios que no pueden ejecutar plugins. Pega una línea antes de la etiqueta head de cierre. Traduce la página en el navegador del visitante, con una clave pública que solo funciona en tu sitio y solo obtiene traducciones aprobadas.",
  "Leave something out with data-verbvo=\"ignore\". Search engines may not see translations made in the browser, so for SEO use the plugin or the SDK.": "Deja algo fuera con data-verbvo=\"ignore\". Los buscadores pueden no ver las traducciones hechas en el navegador; para SEO usa el plugin o el SDK.",
  "Script tag, SDK & REST API": "Etiqueta script, SDK y API REST",
- "Add one script tag, call one function from your server, or use the REST API. Translations are cached, and your original text shows if anything goes wrong.": "Añade una etiqueta script, llama a una función desde tu servidor o usa la API REST. Las traducciones se guardan en caché y, si algo falla, se muestra tu texto original."
+ "Add one script tag, call one function from your server, or use the REST API. Translations are cached, and your original text shows if anything goes wrong.": "Añade una etiqueta script, llama a una función desde tu servidor o usa la API REST. Las traducciones se guardan en caché y, si algo falla, se muestra tu texto original.",
+ "You were signed out": "Se cerró tu sesión",
+ "It’s been a while since you were last active. Sign in again to carry on.": "Ha pasado un tiempo desde tu última actividad. Inicia sesión de nuevo para continuar.",
+ "Your session is about to expire": "Tu sesión está a punto de caducar",
+ "You’ll be signed out in {time} because you’ve been inactive.": "Se cerrará tu sesión en {time} por inactividad.",
+ "Stay signed in": "Mantener la sesión"
 }

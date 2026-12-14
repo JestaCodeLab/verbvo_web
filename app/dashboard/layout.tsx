@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { Suspense, useEffect } from "react";
 import { AppLangProvider } from "@/components/app/AppLang";
 import { AppShell } from "@/components/app/AppShell";
+import { SessionGuard } from "@/components/app/SessionGuard";
 import { Loading } from "@/components/Loading";
 import { useMe } from "@/lib/hooks";
 
@@ -34,6 +35,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       projects={me.projects}
     >
       {children}
+      <SessionGuard />
     </AppShell>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useT } from "@/components/marketing/LangProvider";
 import { MLink } from "@/components/marketing/MLink";
 import { api } from "@/lib/api-client";
@@ -21,6 +21,13 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     setPending(false);
   });
   const signup = mode === "signup";
+
+  // Someone who was signed out for inactivity is told why when they land here.
+  useEffect(() => {
+    if (signup || !sessionStorage.getItem("verbvo-idle-signout")) return;
+    sessionStorage.removeItem("verbvo-idle-signout");
+    toast.info(t("You were signed out"), t("It’s been a while since you were last active. Sign in again to carry on."));
+  }, [signup, t]);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
