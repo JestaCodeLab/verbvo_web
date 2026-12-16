@@ -109,6 +109,11 @@ export function PlanPicker({ projectId, siteName, current, ready, renewing }: Pr
           );
         })}
       </ul>
+      {quote?.charge !== undefined && prices.data?.chargeCurrency && (
+        <p className="mt-4 rounded-[10px] bg-paper px-4 py-3 text-sm text-body">
+          {t("Prices are in US dollars. Paystack will charge you {amount} today, converted at {rate} {currency} to the dollar.", { amount: formatAmount(quote.charge, prices.data.chargeCurrency), rate: prices.data.rate ?? "", currency: prices.data.chargeCurrency })}
+        </p>
+      )}
       {quote && quote.fee > 0 && prices.data && (
         <p className="mt-4 rounded-[10px] bg-paper px-4 py-3 text-sm text-body">
           {t("{price} plan price + {fee} card processing fee ({percent}%) =", { price: formatAmount(quote.price, prices.data.currency), fee: formatAmount(quote.fee, prices.data.currency), percent: prices.data.feePercent })}{" "}

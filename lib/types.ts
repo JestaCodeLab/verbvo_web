@@ -55,8 +55,9 @@ export type Billing = {
 export type SessionList = { sessions: { id: string; label: string; ip: string; createdAt: string; current: boolean }[] };
 
 /** What each paid plan costs in the currency's smallest unit: its price, the payment processing fee added, and the total. */
-export type Quote = { price: number; fee: number; total: number };
-export type Prices = { currency: string; feePercent: number; plans: Record<string, { monthly: Quote; yearly: Quote }> };
+/** `charge` is what the customer really pays, in `Prices.chargeCurrency`, when Paystack charges in a different currency than the prices. */
+export type Quote = { price: number; fee: number; total: number; charge?: number };
+export type Prices = { currency: string; chargeCurrency?: string; rate?: number; feePercent: number; plans: Record<string, { monthly: Quote; yearly: Quote }> };
 
 export type TeamData = {
   plan: { name: string; seats: number | null };
