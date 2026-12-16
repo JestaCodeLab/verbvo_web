@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { toast } from "@/lib/toast";
 
-export function CodeTabs({ tabs }: { tabs: { label: string; code: string }[] }) {
+export function CodeTabs({ tabs, maxHeight }: { tabs: { label: string; code: string }[]; maxHeight?: number }) {
   const [active, setActive] = useState(0);
   const [copied, setCopied] = useState(false);
 
@@ -43,7 +43,7 @@ export function CodeTabs({ tabs }: { tabs: { label: string; code: string }[] }) 
           {copied ? "Copied" : "Copy"}
         </button>
       </div>
-      <pre className="overflow-x-auto p-6 font-mono text-sm leading-7 text-[#d7dbe2]">{tabs[active].code}</pre>
+      <pre className="overflow-auto p-6 font-mono text-sm leading-7 text-[#d7dbe2]" style={maxHeight ? { maxHeight } : undefined}>{tabs[active].code}</pre>
     </div>
   );
 }

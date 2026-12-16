@@ -91,6 +91,11 @@ html[data-theme="dark"]:has(.mk) body {
 }
 
 @layer base {
+  /* Browsers centre table headers by default, which pushed every column out of line with its cells. */
+  th {
+    text-align: start;
+  }
+
   .mk {
     background: var(--color-page);
     color: var(--color-ink);

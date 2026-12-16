@@ -2,6 +2,7 @@
 
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
+import { IconButton } from "@/components/app/IconAction";
 import { useLanguageName } from "@/components/app/useLanguageName";
 import { LanguagePicker } from "@/components/LanguagePicker";
 import { useT } from "@/components/marketing/LangProvider";
@@ -24,10 +25,11 @@ export function RemoveLanguage({
   const name = useLanguageName();
   const [pending, setPending] = useState(false);
   return (
-    <button
-      type="button"
+    <IconButton
+      tone="danger"
       disabled={pending}
-      aria-label={t("Remove {language}", { language: name(lang) })}
+      label={t("Remove {language}", { language: name(lang) })}
+      icon={<Trash2 size={16} aria-hidden="true" />}
       onClick={async () => {
         if (
           !(await confirmAction({
@@ -49,10 +51,7 @@ export function RemoveLanguage({
         toast.success(t("{language} removed", { language: name(lang) }));
         onDone();
       }}
-      className="rounded-lg p-2 text-muted hover:bg-surface hover:text-danger disabled:opacity-50"
-    >
-      <Trash2 size={16} aria-hidden="true" />
-    </button>
+    />
   );
 }
 

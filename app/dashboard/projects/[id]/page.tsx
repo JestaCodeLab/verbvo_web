@@ -212,22 +212,57 @@ export default function ProjectPage() {
                 </div>
               </section>
 
-              <section className={`${card} p-5`}>
-                <h2 className="mb-3 text-lg">{t("Recent translations")}</h2>
-                {!recent.length && <EmptyState icon={Clock} title={t("No translations yet")} text={t("Text you translate will show up here to review.")} />}
-                <ul className="flex flex-col gap-3.5">
-                  {recent.map((item) => (
-                    <li key={item.id} className="text-sm">
-                      <p className="mb-1 line-clamp-2" lang={item.lang} dir="auto">
-                        {item.text}
-                      </p>
-                      <p className="flex items-center gap-2 text-[13px] text-muted">
-                        <StatusChip status={item.status} />
-                        {name(item.lang)} · {date(item.updatedAt)}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
+              <section className={`${card} overflow-hidden`}>
+                <div className="flex items-center justify-between gap-3 p-5">
+                  <h2 className="text-lg">{t("Recent translations")}</h2>
+                  {recent.length > 0 && (
+                    <Link href={`/dashboard/projects/${id}/translations/strings`} className={`${textLink} text-sm`}>
+                      {t("See all →")}
+                    </Link>
+                  )}
+                </div>
+                {!recent.length ? (
+                  <EmptyState icon={Clock} title={t("No translations yet")} text={t("Text you translate will show up here to review.")} />
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[640px] table-fixed text-sm [&_td]:px-5 [&_td]:py-3.5 [&_td]:align-top [&_th]:px-5 [&_th]:py-3">
+                      <colgroup>
+                        <col />
+                        <col className="w-[18%]" />
+                        <col className="w-[16%]" />
+                        <col className="w-[12%]" />
+                      </colgroup>
+                      <thead className="bg-paper text-xs uppercase tracking-wider text-muted">
+                        <tr>
+                          <th scope="col">{t("Translation")}</th>
+                          <th scope="col">{t("Language")}</th>
+                          <th scope="col">{t("Status")}</th>
+                          <th scope="col" className="text-end">
+                            {t("Updated")}
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {recent.map((item) => (
+                          <tr key={item.id} className="border-t border-hair transition-colors hover:bg-surface">
+                            <td>
+                              <p className="line-clamp-2 break-words text-strong" lang={item.lang} dir="auto">
+                                {item.text}
+                              </p>
+                            </td>
+                            <td className="whitespace-nowrap">
+                              <WithFlag code={item.lang}>{name(item.lang)}</WithFlag>
+                            </td>
+                            <td>
+                              <StatusChip status={item.status} />
+                            </td>
+                            <td className="text-end whitespace-nowrap text-[13px] text-muted">{date(item.updatedAt)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </section>
             </div>
           </>

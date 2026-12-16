@@ -25,7 +25,7 @@ const STATUS: Record<TranslationStatus, string> = {
 
 export function StatusChip({ status }: { status: TranslationStatus }) {
   const t = useT();
-  const label = { ai: t("Not live yet"), edited: t("Edited"), approved: t("Approved") }[status];
+  const label = { ai: t("Needs review"), edited: t("Edited"), approved: t("Approved") }[status];
   return <span className={`inline-block rounded-md px-2 py-1 text-xs font-semibold whitespace-nowrap ${STATUS[status]}`}>{label}</span>;
 }
 

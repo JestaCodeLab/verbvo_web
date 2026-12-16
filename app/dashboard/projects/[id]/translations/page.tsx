@@ -11,6 +11,7 @@ import { Loadable } from "@/components/app/Loadable";
 import { WithFlag } from "@/components/LangFlag";
 import { useLanguageName } from "@/components/app/useLanguageName";
 import { ConnectionStatus } from "@/components/app/ConnectionStatus";
+import { IconButton } from "@/components/app/IconAction";
 import { SiteScan } from "@/components/app/SiteScan";
 import { EmptyState, PageHeader } from "@/components/app/ui";
 import { useT } from "@/components/marketing/LangProvider";
@@ -350,7 +351,7 @@ function PagesTable({ id, d, host, onChange }: { id: string; d: PagesOverview; h
                 ))}
                 <th scope="col">{t("SEO")}</th>
                 <th scope="col" className="text-end">
-                  <span className="sr-only">{t("Actions")}</span>
+                  {t("Actions")}
                 </th>
               </tr>
             </thead>
@@ -384,15 +385,12 @@ function PagesTable({ id, d, host, onChange }: { id: string; d: PagesOverview; h
                   <td>{p.seo ? <span className={`inline-block rounded-full px-[9px] py-1 text-xs font-bold whitespace-nowrap ${chips[p.seo].style}`}>{chips[p.seo].label}</span> : <span className="text-muted">—</span>}</td>
                   <td className="text-end whitespace-nowrap">
                     {canEdit && p.id !== "other" && (
-                      <button
-                        type="button"
-                        aria-label={p.stopped ? t("Resume translating {title}", { title: p.title }) : t("Stop translating {title}", { title: p.title })}
-                        title={p.stopped ? t("Resume") : t("Stop translating")}
+                      <IconButton
+                        label={p.stopped ? t("Resume translating {title}", { title: p.title }) : t("Stop translating {title}", { title: p.title })}
+                        tone={p.stopped ? "default" : "danger"}
                         onClick={() => toggle(p.id, !p.stopped, p.title)}
-                        className={`inline-flex size-9 items-center justify-center rounded-lg border bg-card transition active:scale-95 ${p.stopped ? "border-line-strong text-ink" : "border-danger/30 text-danger"}`}
-                      >
-                        {p.stopped ? <CirclePlay size={16} aria-hidden="true" /> : <CircleStop size={16} aria-hidden="true" />}
-                      </button>
+                        icon={p.stopped ? <CirclePlay size={16} aria-hidden="true" /> : <CircleStop size={16} aria-hidden="true" />}
+                      />
                     )}
                   </td>
                 </tr>

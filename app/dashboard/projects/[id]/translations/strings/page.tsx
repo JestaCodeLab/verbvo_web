@@ -137,21 +137,43 @@ function Editor({ id, sourceLang, languages }: { id: string; sourceLang: Languag
                     <EmptyState icon={FileText} title={t("No strings yet")} text={t("Text appears once your site or app asks for a {language} translation.", { language: name(lang) })} action={<Link href="/dashboard/settings/developers" className={secondaryButton}>{t("Get your API key")}</Link>} />
                   ))}
 
-                <ul>
-                  {rows.map((row) => (
-                    <li key={row.id} className="border-b border-line last:border-0">
-                      <Link href={href({ s: row.id })} scroll={false} aria-current={row === selected ? "true" : undefined} className="grid grid-cols-[1fr_1fr_80px] gap-4 px-4 py-3.5 text-sm leading-snug hover:bg-paper aria-[current=true]:bg-gold-wash aria-[current=true]:shadow-[inset_3px_0_0_var(--color-gold)]">
-                        <span className="line-clamp-3 break-words text-strong">{row.source}</span>
-                        <span className="line-clamp-3 break-words" lang={lang} dir="auto">
-                          {row.text}
-                        </span>
-                        <span>
-                          <StatusChip status={row.status} />
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+                {rows.length > 0 && (
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[520px] table-fixed text-sm [&_td]:px-4 [&_td]:py-3.5 [&_td]:align-top [&_th]:px-4 [&_th]:py-3">
+                      <colgroup>
+                        <col className="w-[40%]" />
+                        <col className="w-[40%]" />
+                        <col />
+                      </colgroup>
+                      <thead className="bg-paper text-xs uppercase tracking-wider text-muted">
+                        <tr>
+                          <th scope="col">{name(sourceLang)}</th>
+                          <th scope="col">{name(lang)}</th>
+                          <th scope="col">{t("Status")}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rows.map((row) => (
+                          <tr key={row.id} className="border-t border-hair transition-colors hover:bg-paper aria-[current=true]:bg-gold-wash aria-[current=true]:shadow-[inset_3px_0_0_var(--color-gold)]" aria-current={row === selected ? "true" : undefined}>
+                            <td className="leading-snug">
+                              <Link href={href({ s: row.id })} scroll={false} className="line-clamp-3 break-words text-strong">
+                                {row.source}
+                              </Link>
+                            </td>
+                            <td className="leading-snug">
+                              <Link href={href({ s: row.id })} scroll={false} className="line-clamp-3 break-words" lang={lang} dir="auto">
+                                {row.text}
+                              </Link>
+                            </td>
+                            <td>
+                              <StatusChip status={row.status} />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
 
                 {total > perPage && (
                   <div className="flex justify-between border-t border-line px-4 py-3 text-sm">

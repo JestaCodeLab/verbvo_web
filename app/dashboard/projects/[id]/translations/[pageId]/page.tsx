@@ -11,7 +11,8 @@ import { EmptyState } from "@/components/app/ui";
 import { useT } from "@/components/marketing/LangProvider";
 import type { T } from "@/lib/i18n";
 import { card, darkButton, secondaryButton } from "@/components/styles";
-import { Clock, FileText, Inbox } from "lucide-react";
+import { Check, Clock, FileText, Inbox, Pencil } from "lucide-react";
+import { IconButton } from "@/components/app/IconAction";
 import { Switch } from "@/components/Switch";
 import { api, request } from "@/lib/api-client";
 import { useApi } from "@/lib/hooks";
@@ -189,8 +190,8 @@ function Details({ id, d, lang, setLang, filter, setFilter, page, setPage, refre
                     {langName}
                   </th>
                   <th scope="col">{t("Status")}</th>
-                  <th scope="col">
-                    <span className="sr-only">{t("Actions")}</span>
+                  <th scope="col" className="text-end">
+                    {t("Actions")}
                   </th>
                 </tr>
               </thead>
@@ -224,21 +225,15 @@ function Details({ id, d, lang, setLang, filter, setFilter, page, setPage, refre
                         r.id &&
                         canReview && (
                           <>
-                            {r.status !== "approved" && (
-                              <button type="button" disabled={busy === r.id} onClick={() => patch(r.id!, { text: r.text, intent: "approve" }, "Approved")} className={`${darkButton} !min-h-0 me-1.5 rounded-lg px-[11px] py-[7px] text-[12.5px]`}>
-                                {t("Approve")}
-                              </button>
-                            )}
-                            <button
-                              type="button"
+                            {r.status !== "approved" && <IconButton label={t("Approve")} disabled={busy === r.id} onClick={() => patch(r.id!, { text: r.text, intent: "approve" }, "Approved")} icon={<Check size={16} aria-hidden="true" />} />}
+                            <IconButton
+                              label={t("Edit")}
                               onClick={() => {
                                 setEditing(r.id!);
                                 setDraft(r.text);
                               }}
-                              className="text-[13px] font-semibold text-gold-deep hover:underline"
-                            >
-                              {t("Edit")}
-                            </button>
+                              icon={<Pencil size={16} aria-hidden="true" />}
+                            />
                           </>
                         )
                       )}
