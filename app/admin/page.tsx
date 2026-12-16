@@ -1,5 +1,6 @@
 "use client";
 
+import { Paged } from "@/components/app/Pagination";
 import { useState } from "react";
 import { Loadable } from "@/components/app/Loadable";
 import { api } from "@/lib/api-client";
@@ -24,7 +25,8 @@ export default function AdminPage() {
           <h1 className="text-2xl font-bold">Users</h1>
           <p className="mt-1 text-sm text-muted">{total > users.length ? `Newest ${users.length} of ${total}` : `${total} in total`}</p>
           <div className="mt-6 overflow-x-auto rounded-xl border border-line">
-            <table className="w-full text-start text-sm">
+            <Paged items={users}>{(pageRows) => (
+<table className="w-full text-start text-sm">
               <thead className="bg-paper text-muted">
                 <tr>
                   {["Name", "Email", "Role", "Joined", "Status", ""].map((h) => (
@@ -35,7 +37,7 @@ export default function AdminPage() {
                 </tr>
               </thead>
               <tbody>
-                {users.map((u) => (
+                {pageRows.map((u) => (
                   <tr key={u.id} className="border-t border-line">
                     <td className="px-4 py-3">{u.name}</td>
                     <td className="px-4 py-3">{u.email}</td>
@@ -65,6 +67,7 @@ export default function AdminPage() {
                 ))}
               </tbody>
             </table>
+)}</Paged>
           </div>
         </>
       )}

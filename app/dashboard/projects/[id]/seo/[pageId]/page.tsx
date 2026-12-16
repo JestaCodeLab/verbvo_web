@@ -1,5 +1,6 @@
 "use client";
 
+import { Paged } from "@/components/app/Pagination";
 import { localeOf } from "@/lib/i18n";
 import { Check, ChevronDown } from "lucide-react";
 import Link from "next/link";
@@ -303,7 +304,8 @@ function Report({ id, pageKey, data }: { id: string; pageKey: string; data: SeoR
           </div>
 
           <Fold title={t("hreflang & canonical map")} summary={t("{n} versions · every one points to the others and to itself", { n: data.map.length - 1 })} open={open.map} onToggle={() => setOpen({ ...open, map: !open.map })}>
-            <div className="overflow-x-auto">
+            <Paged items={data.map}>{(pageRows) => (
+<div className="overflow-x-auto">
               <table className="w-full min-w-[560px] text-start text-sm [&_td]:px-5 [&_td]:py-3.5 [&_th]:px-5 [&_th]:py-3.5">
                 <thead className="bg-paper text-xs uppercase tracking-wider text-muted">
                   <tr>
@@ -315,7 +317,7 @@ function Report({ id, pageKey, data }: { id: string; pageKey: string; data: SeoR
                   </tr>
                 </thead>
                 <tbody>
-                  {data.map.map((m) => (
+                  {pageRows.map((m) => (
                     <tr key={m.code} className="border-t border-hair">
                       <td className="font-mono text-[13px] font-semibold">{m.code}</td>
                       <td className="font-mono text-[13px]">{m.url}</td>
@@ -332,6 +334,7 @@ function Report({ id, pageKey, data }: { id: string; pageKey: string; data: SeoR
                 </tbody>
               </table>
             </div>
+)}</Paged>
           </Fold>
         </section>
 

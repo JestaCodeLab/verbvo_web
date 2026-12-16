@@ -1,5 +1,6 @@
 "use client";
 
+import { Paged } from "@/components/app/Pagination";
 import { ListChecks } from "lucide-react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
@@ -86,7 +87,8 @@ function Languages() {
                     <h2 className="text-lg">{t("Your languages")}</h2>
                     <span className="text-[13px] text-muted">{allowance}</span>
                   </div>
-                  <div className="overflow-x-auto">
+                  <Paged items={project.targetLangs}>{(pageRows) => (
+<div className="overflow-x-auto">
                     <table className="w-full min-w-[640px] table-fixed text-sm [&_td]:px-5 [&_td]:py-3.5 [&_td]:align-middle [&_th]:px-5 [&_th]:py-3">
                       <colgroup>
                         <col className="w-[26%]" />
@@ -107,7 +109,7 @@ function Languages() {
                         </tr>
                       </thead>
                       <tbody>
-                        {project.targetLangs.map((lang) => {
+                        {pageRows.map((lang) => {
                           const s = stats[lang] ?? { total: 0, approved: 0 };
                           const pct = s.total ? Math.round((s.approved / s.total) * 100) : 0;
                           return (
@@ -139,6 +141,7 @@ function Languages() {
                       </tbody>
                     </table>
                   </div>
+)}</Paged>
                 </section>
               </>
             )}

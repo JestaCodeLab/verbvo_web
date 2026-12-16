@@ -1,7 +1,8 @@
 "use client";
 
+import { Paged } from "@/components/app/Pagination";
 import { localeOf } from "@/lib/i18n";
-import { Clock, Globe } from "lucide-react";
+import { BadgeCheck, Clock, Globe, Languages, Type } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Loadable } from "@/components/app/Loadable";
@@ -35,21 +36,25 @@ export default function ProjectPage() {
           whole ? `${Math.round((part / whole) * 100)}%` : "—";
         const tiles = [
           {
+            icon: Type,
             label: t("Words in use"),
             value: t.n(used),
             note: t("of {words} on {plan}", { words: t.n(plan.words), plan: plan.name }),
           },
           {
+            icon: Languages,
             label: t("Translated strings"),
             value: t.n(strings),
             note: t("Reused for free from now on"),
           },
           {
+            icon: BadgeCheck,
             label: t("Approved"),
             value: share(approved, strings),
             note: t("{n} still to review", { n: t.n(strings - approved) }),
           },
           {
+            icon: Globe,
             label: t("Languages"),
             value: String(project.targetLangs.length),
             note: t("Every language is included"),
@@ -129,8 +134,11 @@ export default function ProjectPage() {
 
             <dl className="mb-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {tiles.map((tile) => (
-                <div key={tile.label} className={`${card} p-5`}>
-                  <dt className="text-[13px] font-medium text-muted">
+                <div key={tile.label} className={`${card} relative p-5`}>
+                  <span aria-hidden="true" className="absolute end-4 top-4 flex size-10 items-center justify-center rounded-xl bg-ink text-gold">
+                    <tile.icon size={20} />
+                  </span>
+                  <dt className="pe-12 text-[13px] font-medium text-muted">
                     {tile.label}
                   </dt>
                   <dd className="mt-2 mb-1 font-display text-3xl font-bold">
@@ -152,7 +160,8 @@ export default function ProjectPage() {
                     {t("Review translations →")}
                   </Link>
                 </div>
-                <div className="overflow-x-auto">
+                <Paged items={rows}>{(pageRows) => (
+<div className="overflow-x-auto">
                   <table className="w-full min-w-[480px] text-start text-sm [&_td]:px-5 [&_td]:py-3.5 [&_th]:px-5 [&_th]:py-3.5">
                     <thead className="bg-paper text-xs uppercase tracking-wider text-muted">
                       <tr>
@@ -164,7 +173,7 @@ export default function ProjectPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {rows.map((r) => (
+                      {pageRows.map((r) => (
                         <tr key={r.lang} className="border-t border-line">
                           <th scope="row" className="font-semibold">
                             <Link
@@ -210,6 +219,7 @@ export default function ProjectPage() {
                     </tbody>
                   </table>
                 </div>
+)}</Paged>
               </section>
 
               <section className={`${card} overflow-hidden`}>

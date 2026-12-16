@@ -1,5 +1,6 @@
 "use client";
 
+import { Paged } from "@/components/app/Pagination";
 import { localeOf } from "@/lib/i18n";
 import { Globe, Receipt } from "lucide-react";
 import { useSearchParams } from "next/navigation";
@@ -144,7 +145,8 @@ function BillingScreen() {
             {projects.length > 1 && (
               <section className={`${card} overflow-hidden`}>
                 <h2 className="p-5 text-lg">{t("All websites")}</h2>
-                <div className="overflow-x-auto">
+                <Paged items={projects}>{(pageRows) => (
+<div className="overflow-x-auto">
                   <table className="w-full min-w-[560px] text-start text-sm [&_td]:px-5 [&_td]:py-3.5 [&_th]:px-5 [&_th]:py-3">
                     <thead className="bg-paper text-xs uppercase tracking-wider text-muted">
                       <tr>
@@ -155,7 +157,7 @@ function BillingScreen() {
                       </tr>
                     </thead>
                     <tbody>
-                      {projects.map((p) => (
+                      {pageRows.map((p) => (
                         <tr key={p.id} className="border-t border-line">
                           <td>
                             <button type="button" onClick={() => setChosen(p.id)} className="font-semibold hover:underline">
@@ -172,6 +174,7 @@ function BillingScreen() {
                     </tbody>
                   </table>
                 </div>
+)}</Paged>
               </section>
             )}
 
@@ -180,7 +183,8 @@ function BillingScreen() {
               {!invoices.length ? (
                 <EmptyState icon={Receipt} title={t("No invoices yet")} text={t("Your receipts will show up here after your first payment.")} />
               ) : (
-                <div className="overflow-x-auto">
+                <Paged items={invoices}>{(pageRows) => (
+<div className="overflow-x-auto">
                   <table className="w-full min-w-[560px] text-start text-sm [&_td]:px-5 [&_td]:py-3.5 [&_th]:px-5 [&_th]:py-3">
                     <thead className="bg-paper text-xs uppercase tracking-wider text-muted">
                       <tr>
@@ -191,7 +195,7 @@ function BillingScreen() {
                       </tr>
                     </thead>
                     <tbody>
-                      {invoices.map((p) => (
+                      {pageRows.map((p) => (
                         <tr key={p.id} className="border-t border-line">
                           <td>{new Date(p.paidAt).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" })}</td>
                           <td className="font-mono text-[13px]">{p.number}</td>
@@ -208,6 +212,7 @@ function BillingScreen() {
                     </tbody>
                   </table>
                 </div>
+)}</Paged>
               )}
             </section>
           </div>

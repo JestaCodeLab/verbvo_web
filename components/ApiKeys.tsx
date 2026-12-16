@@ -1,5 +1,6 @@
 "use client";
 
+import { Paged } from "@/components/app/Pagination";
 import { localeOf } from "@/lib/i18n";
 import { Check, CircleCheck, Copy, KeyRound, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
@@ -101,7 +102,8 @@ export function ApiKeys({ projectId, projectName, keys, onChange }: { projectId:
       )}
 
       {keys.length ? (
-        <div className="overflow-x-auto">
+        <Paged items={keys}>{(pageRows) => (
+<div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-start text-sm [&_td]:px-6 [&_td]:py-3.5 [&_th]:px-6 [&_th]:py-3 [&_th]:text-start">
             <thead className="border-t border-line bg-paper text-xs uppercase tracking-wider text-muted">
               <tr>
@@ -115,7 +117,7 @@ export function ApiKeys({ projectId, projectName, keys, onChange }: { projectId:
               </tr>
             </thead>
             <tbody>
-              {keys.map((k) => (
+              {pageRows.map((k) => (
                 <tr key={k.id} className="border-t border-line">
                   <td>
                     <code className="rounded-md bg-surface px-2 py-1 font-mono text-[13px]">vb_sk_••••••••{k.lastFour}</code>
@@ -170,6 +172,7 @@ export function ApiKeys({ projectId, projectName, keys, onChange }: { projectId:
             </tbody>
           </table>
         </div>
+)}</Paged>
       ) : (
         <EmptyState
           icon={KeyRound}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Paged } from "@/components/app/Pagination";
 import { localeOf } from "@/lib/i18n";
 import { CircleCheck, CirclePlay, CircleStop, Search, ShieldCheck } from "lucide-react";
 import Link from "next/link";
@@ -338,7 +339,8 @@ function PagesTable({ id, d, host, onChange }: { id: string; d: PagesOverview; h
       {d.pages.length === 0 ? (
         <SiteScan id={id} host={host} canEdit={canEdit} />
       ) : (
-        <div className="overflow-x-auto">
+        <Paged items={rows}>{(pageRows) => (
+<div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-start text-sm [&_td]:px-4 [&_td]:py-3 [&_th]:px-4 [&_th]:py-3">
             <thead className="bg-paper text-xs uppercase tracking-wider text-muted">
               <tr>
@@ -356,7 +358,7 @@ function PagesTable({ id, d, host, onChange }: { id: string; d: PagesOverview; h
               </tr>
             </thead>
             <tbody>
-              {rows.map((p) => (
+              {pageRows.map((p) => (
                 <tr key={p.id} className="border-t border-hair transition-colors hover:bg-surface">
                   <td className="max-w-[280px]">
                     <Link href={`/dashboard/projects/${id}/translations/${p.id}`} className="block truncate font-semibold hover:underline">
@@ -405,6 +407,7 @@ function PagesTable({ id, d, host, onChange }: { id: string; d: PagesOverview; h
             </tbody>
           </table>
         </div>
+)}</Paged>
       )}
     </section>
   );
@@ -423,7 +426,8 @@ function Excluded({ id, d, onChange }: { id: string; d: PagesOverview; onChange:
       {d.excluded.length === 0 ? (
         <EmptyState icon={ShieldCheck} title={t("Every page is being translated")} text={t("Pages you choose not to translate will be listed here.")} />
       ) : (
-        <table className="w-full text-start text-sm [&_td]:px-4 [&_td]:py-3 [&_th]:px-4 [&_th]:py-3">
+        <Paged items={d.excluded}>{(pageRows) => (
+<table className="w-full text-start text-sm [&_td]:px-4 [&_td]:py-3 [&_th]:px-4 [&_th]:py-3">
           <thead className="bg-paper text-xs uppercase tracking-wider text-muted">
             <tr>
               <th scope="col">{t("Page")}</th>
@@ -434,7 +438,7 @@ function Excluded({ id, d, onChange }: { id: string; d: PagesOverview; onChange:
             </tr>
           </thead>
           <tbody>
-            {d.excluded.map((x) => (
+            {pageRows.map((x) => (
               <tr key={x.id} className="border-t border-hair">
                 <td>
                   <p className="font-semibold">{x.title}</p>
@@ -461,6 +465,7 @@ function Excluded({ id, d, onChange }: { id: string; d: PagesOverview; onChange:
             ))}
           </tbody>
         </table>
+)}</Paged>
       )}
     </section>
   );

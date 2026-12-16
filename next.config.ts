@@ -14,7 +14,7 @@ const security = [
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data:",
       "font-src 'self'",
-      `connect-src 'self' ${api}${isDev ? " ws:" : ""}`,
+      `connect-src 'self' ${api} https://registry.npmjs.org${isDev ? " ws:" : ""}`,
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",

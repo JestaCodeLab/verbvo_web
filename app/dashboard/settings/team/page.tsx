@@ -1,5 +1,6 @@
 "use client";
 
+import { Paged } from "@/components/app/Pagination";
 import { Mail, Pencil, RotateCw, Trash2, Users, X } from "lucide-react";
 import { Fragment, useState } from "react";
 import { Loadable } from "@/components/app/Loadable";
@@ -226,6 +227,7 @@ function Members({ team }: { team: TeamData }) {
   return (
     <section className={`${card} overflow-hidden`}>
       <h2 className="p-5 text-lg">{t("Members")}</h2>
+      <Paged items={team.members}>{(pageRows) => (
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] text-start text-sm [&_td]:px-5 [&_td]:py-3.5 [&_th]:px-5 [&_th]:py-3.5">
           <thead className="bg-paper text-xs uppercase tracking-wider text-muted">
@@ -257,7 +259,7 @@ function Members({ team }: { team: TeamData }) {
               <td className="text-muted">{t("Now")}</td>
               <td />
             </tr>
-            {team.members.map((m) => (
+            {pageRows.map((m) => (
               <Fragment key={m.id}>
                 <tr className="border-t border-line">
                   <th scope="row" className="font-normal">
@@ -292,6 +294,7 @@ function Members({ team }: { team: TeamData }) {
           </tbody>
         </table>
       </div>
+      )}</Paged>
       {team.invites.length > 0 && (
         <ul className="divide-y divide-line border-t border-line">
           {team.invites.map((i) => (

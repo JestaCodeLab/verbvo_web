@@ -1,5 +1,6 @@
 "use client";
 
+import { Paged } from "@/components/app/Pagination";
 import { localeOf } from "@/lib/i18n";
 import { Download, FileText, Search } from "lucide-react";
 import Link from "next/link";
@@ -171,7 +172,8 @@ export default function SeoPage() {
                     />
                   </div>
                 ) : (
-                  <div className="overflow-x-auto">
+                  <Paged items={shown}>{(pageRows) => (
+<div className="overflow-x-auto">
                     <table className="w-full min-w-[560px] text-start text-sm [&_td]:px-5 [&_td]:py-3.5 [&_th]:px-5 [&_th]:py-3.5">
                       <thead className="bg-paper text-xs uppercase tracking-wider text-muted">
                         <tr>
@@ -184,7 +186,7 @@ export default function SeoPage() {
                         </tr>
                       </thead>
                       <tbody>
-                        {shown.map((p) => (
+                        {pageRows.map((p) => (
                           <tr key={p.id} className="border-t border-line">
                             <td>
                               <div className="font-mono text-[13px] font-medium break-all">{p.path}</div>
@@ -222,6 +224,7 @@ export default function SeoPage() {
                       </tbody>
                     </table>
                   </div>
+)}</Paged>
                 )}
               </section>
 
