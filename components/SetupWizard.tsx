@@ -449,6 +449,12 @@ export function SetupWizard({ user, hasWebsites, freeTaken, returned, pending: u
                         : paymentsReady
                           ? t("Pay by card through Paystack. Cancel any time.")
                           : t("Payments aren’t set up yet.")}
+                    {!free && quote?.charge !== undefined && prices.data?.chargeCurrency && (
+                      <>
+                        {" "}
+                        {t("Prices are in US dollars. Paystack will charge {amount}, converted at {rate} {currency} to the dollar.", { amount: formatAmount(quote.charge, prices.data.chargeCurrency), rate: prices.data.rate ?? "", currency: prices.data.chargeCurrency })}
+                      </>
+                    )}
                     {!free && quote && prices.data && quote.fee > 0 && (
                       <>
                         {" "}
