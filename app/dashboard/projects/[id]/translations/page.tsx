@@ -1,7 +1,7 @@
 "use client";
 
 import { localeOf } from "@/lib/i18n";
-import { CircleCheck, CirclePlay, CircleStop, FileText, Search, ShieldCheck } from "lucide-react";
+import { CircleCheck, CirclePlay, CircleStop, Search, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -11,6 +11,7 @@ import { Loadable } from "@/components/app/Loadable";
 import { WithFlag } from "@/components/LangFlag";
 import { useLanguageName } from "@/components/app/useLanguageName";
 import { ConnectionStatus } from "@/components/app/ConnectionStatus";
+import { SiteScan } from "@/components/app/SiteScan";
 import { EmptyState, PageHeader } from "@/components/app/ui";
 import { useT } from "@/components/marketing/LangProvider";
 import type { T } from "@/lib/i18n";
@@ -79,6 +80,7 @@ function Screen({ id }: { id: string }) {
   const key = `projects/${id}/pages`;
   const data = useApi<PagesOverview>(key, { revalidateOnFocus: true });
   const project = useApi<Overview>(`projects/${id}`);
+  const host = (project.data?.project.siteUrl ?? "").replace(/^https?:\/\//i, "").replace(/\/.*$/, "");
 
   async function exportCsv() {
     try {
@@ -110,6 +112,7 @@ function Screen({ id }: { id: string }) {
                 <Link href={`/dashboard/projects/${id}/translations/strings`} className={secondaryButton}>
                   {t("All strings")}
                 </Link>
+                {d.pages.length > 0 && <SiteScan id={id} host={host} canEdit={d.role === "owner" || d.role === "admin" || d.role === "translator"} compact />}
                 <button type="button" onClick={exportCsv} className={secondaryButton}>
                   {t("Export")}
                 </button>
@@ -129,13 +132,45 @@ function Screen({ id }: { id: string }) {
               ))}
             </div>
 
+            <ShowAiSetting id={id} on={d.showAi} canEdit={d.role === "owner" || d.role === "admin"} onChange={() => mutate(key)} />
+
             {showNew && <Inbox id={id} d={d} onChange={() => mutate(key)} />}
-            {tab === "pages" && <PagesTable id={id} d={d} onChange={() => mutate(key)} />}
+            {tab === "pages" && <PagesTable id={id} d={d} host={host} onChange={() => mutate(key)} />}
             {tab === "excluded" && <Excluded id={id} d={d} onChange={() => mutate(key)} />}
           </>
         );
       }}
     </Loadable>
+  );
+}
+
+function ShowAiSetting({ id, on, canEdit, onChange }: { id: string; on: boolean; canEdit: boolean; onChange: () => void }) {
+  const t = useT();
+  async function set(showAi: boolean) {
+    const { error } = await request("PATCH", `projects/${id}/seo/settings`, { showAi });
+    if (error) return void toast.error(t("Couldn’t save that"), t(error));
+    toast.success(showAi ? t("AI translations now show right away") : t("AI translations now wait for your approval"));
+    onChange();
+  }
+  return (
+    <div className={`${card} mb-[18px] flex flex-wrap items-center justify-between gap-3 px-[18px] py-3.5`}>
+      <div className="min-w-0 flex-[1_1_320px]">
+        <b className="text-[15px]">{t("Show AI translations right away")}</b>
+        <p className="mt-[3px] text-[13px] text-muted">{on ? t("Visitors see a page fully translated. You can still review and correct any sentence afterwards.") : t("Visitors see the original text for any sentence you haven’t approved yet, so a page can be part translated.")}</p>
+      </div>
+      <div role="radiogroup" aria-label={t("Show AI translations right away")} className="flex gap-1 rounded-lg bg-surface p-[3px]">
+        {(
+          [
+            [true, t("On")],
+            [false, t("Off")],
+          ] as const
+        ).map(([k, label]) => (
+          <button key={label} type="button" role="radio" aria-checked={on === k} disabled={!canEdit} onClick={() => on !== k && set(k)} className="rounded-md px-[14px] py-[7px] text-[13px] font-semibold text-muted transition-colors disabled:opacity-60 aria-checked:bg-card aria-checked:text-ink aria-checked:shadow-[0_1px_2px_rgba(0,0,0,0.1)]">
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -270,7 +305,7 @@ function Inbox({ id, d, onChange }: { id: string; d: PagesOverview; onChange: ()
   );
 }
 
-function PagesTable({ id, d, onChange }: { id: string; d: PagesOverview; onChange: () => void }) {
+function PagesTable({ id, d, host, onChange }: { id: string; d: PagesOverview; host: string; onChange: () => void }) {
   const t = useT();
   const name = useLanguageName();
   const n = t.n;
@@ -300,16 +335,7 @@ function PagesTable({ id, d, onChange }: { id: string; d: PagesOverview; onChang
         </span>
       </div>
       {d.pages.length === 0 ? (
-        <EmptyState
-          icon={FileText}
-          title={t("No translated pages yet")}
-          text={t("Pages appear once your site reports them with {call} or the REST API. New ones wait for your go-ahead in the New pages tab.", { call: "verbvo.registerPage()" })}
-          action={
-            <Link href="/dashboard/settings/developers" className={secondaryButton}>
-              {t("Get your API key")}
-            </Link>
-          }
-        />
+        <SiteScan id={id} host={host} canEdit={canEdit} />
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-start text-sm [&_td]:px-4 [&_td]:py-3 [&_th]:px-4 [&_th]:py-3">

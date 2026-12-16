@@ -103,6 +103,7 @@ export type PagesOverview = {
   sourceLang: LanguageCode;
   targetLangs: LanguageCode[];
   policy: "ask" | "auto";
+  showAi: boolean;
   pages: { id: string; title: string; path: string; words: number | null; langs: { lang: LanguageCode; pct: number }[]; seo: SeoStatus | "stopped" | null; stopped: boolean; updatedAt: string | null }[];
   inbox: { id: string; title: string; path: string; source: string; words: number | null; at: string }[];
   excluded: { id: string; title: string; path: string; why: string }[];
@@ -124,3 +125,5 @@ export type PageDetails = {
 };
 
 export type NotificationItem = { id: string; tone: "dark" | "gold" | "success" | "danger" | "muted"; glyph: string; title: string; body: string; cta: string; href: string; at: string };
+
+export type ScanStatus = { status: "none" | "running" | "done" | "failed"; pages?: number; strings?: number; empty?: number; capped?: boolean; limit?: number | null; error?: string | null; startedAt?: string; finishedAt?: string | null };
