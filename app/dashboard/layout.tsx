@@ -27,7 +27,19 @@ function Shell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (me && setUpWebsites === 0) router.replace("/welcome");
   }, [me, setUpWebsites, router]);
-  if (!me || setUpWebsites === 0) return error && error.status !== 401 ? <p role="alert" className="p-10 text-center text-sm text-body">{error.message}</p> : <Loading />;
+  if (!me || setUpWebsites === 0) {
+    if (error && error.status !== 401) return <p role="alert" className="p-10 text-center text-sm text-body">{error.message}</p>;
+    // The page starts loading its own data now, hidden, while the account details arrive. Otherwise the two requests would run
+    // one after the other (account, then page), which is what made every screen slow to open. The data lands in the shared cache.
+    return (
+      <>
+        <Loading />
+        <div hidden aria-hidden="true">
+          {children}
+        </div>
+      </>
+    );
+  }
 
   return (
     <AppShell

@@ -58,6 +58,9 @@ function Translations() {
   const t = useT();
   const { id } = useParams<{ id: string }>();
   const overview = useApi<Overview>(`projects/${id}`);
+  // Started here, beside the project, so the pages list loads at the same time instead of after it. The screen below asks for
+  // the same address and finds it already on its way.
+  useApi<PagesOverview>(`projects/${id}/pages`, { revalidateOnFocus: true });
   return (
     <Loadable swr={overview}>
       {({ project }) =>
