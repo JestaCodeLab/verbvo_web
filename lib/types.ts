@@ -10,7 +10,7 @@ export type PlanInfo = { id: PlanId | "none"; name: string; words: number; membe
 export type Role = "admin" | "translator" | "viewer";
 
 /** One of the person's websites, with its own plan and how much of it is used. */
-export type MyProject = { id: string; name: string; setup: boolean; role: "owner" | Role; siteUrl: string | null; plan: PlanInfo; used: number; paidUntil: string | null };
+export type MyProject = { id: string; name: string; setup: boolean; role: "owner" | Role; siteUrl: string | null; plan: PlanInfo; used: number; paidUntil: string | null; renewalFailed?: boolean };
 
 export type Me = {
   user: { id: string; name: string; email: string; role: "user" | "admin"; twoStepApp: boolean };
@@ -45,7 +45,7 @@ export type UnlockStatus = { unlocked: boolean; until: string | null; app: boole
 export type KeyList = { projects: (ProjectInfo & { publicKey: string; keys: ApiKeyRow[] })[] };
 
 export type Billing = {
-  projects: { id: string; name: string; plan: PlanInfo; used: number; languages: number; subscription: { interval: "monthly" | "yearly"; periodEnd: string; cancelled: boolean } | null }[];
+  projects: { id: string; name: string; plan: PlanInfo; used: number; languages: number; subscription: { interval: "monthly" | "yearly"; periodEnd: string; cancelled: boolean; renewalFailedAt: string | null } | null }[];
   invoices: { id: string; number: string; site: string | null; plan: string; interval: string; amount: number; fee: number; currency: string; paidAt: string }[];
   paymentsReady: boolean;
   currency: string;

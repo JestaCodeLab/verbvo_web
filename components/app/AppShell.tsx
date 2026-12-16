@@ -28,6 +28,7 @@ type Props = {
     siteUrl: string | null;
     plan: { id: string; name: string; words: number };
     used: number;
+    renewalFailed?: boolean;
   }[];
   children: React.ReactNode;
 };
@@ -304,6 +305,16 @@ export function AppShell({ user, projects, children }: Props) {
           onToggle={toggle}
         />
         <main className="w-full flex-1 p-4 sm:p-7">
+          {current?.renewalFailed && !pathname.startsWith("/dashboard/settings/billing") && (
+            <div role="alert" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger/30 bg-danger/10 px-5 py-3.5 text-sm">
+              <span>
+                <b>{t("We couldn’t renew {site}.", { site: current.name })}</b> {t("Update your card to keep your plan.")}
+              </span>
+              <Link href={`/dashboard/settings/billing?project=${current.id}`} className="font-semibold text-gold-deep hover:underline">
+                {t("Update card →")}
+              </Link>
+            </div>
+          )}
           {children}
         </main>
         <footer className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 border-t border-line bg-white px-4 py-4 text-[13px] text-muted sm:px-7">

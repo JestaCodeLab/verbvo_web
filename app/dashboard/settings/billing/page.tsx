@@ -1,5 +1,6 @@
 "use client";
 
+import { RenewalBanner } from "@/components/app/RenewalBanner";
 import { Paged } from "@/components/app/Pagination";
 import { localeOf } from "@/lib/i18n";
 import { Globe, Receipt } from "lucide-react";
@@ -66,6 +67,7 @@ function BillingScreen() {
 
         return (
           <div className="flex flex-col gap-5">
+            {subscription?.renewalFailedAt && !subscription.cancelled && <RenewalBanner projectId={site.id} siteName={site.name} until={day(subscription.periodEnd)} />}
             <section className={`${card} p-5`}>
               <p className="mb-3 text-sm text-body">
                 {t("Every website has its own plan, with its own words. Choose a website to see or change its plan.")}
