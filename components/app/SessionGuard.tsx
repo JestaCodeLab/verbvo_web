@@ -8,7 +8,12 @@ import { primaryButton, secondaryButton } from "@/components/styles";
 import { request } from "@/lib/api-client";
 import { toast } from "@/lib/toast";
 
-type Status = { remaining: number; warnAt: number; idle: number };
+/**
+ * `idleRemaining` is the inactivity clock, which "Stay signed in" and activity start again. `limitRemaining` is the session's overall
+ * limit, which nothing extends: when it is the nearer one the person is asked to sign in again instead. (An older API sends only
+ * `remaining`, which is then treated as the inactivity clock.)
+ */
+type Status = { remaining: number; idleRemaining?: number; limitRemaining?: number; warnAt: number; idle: number };
 
 const DEADLINE_KEY = "verbvo-session-deadline";
 const ENDED_KEY = SESSION_ENDED_KEY;
@@ -30,15 +35,20 @@ export function SessionGuard({ stay = false }: { stay?: boolean } = {}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const stayButton = useRef<HTMLButtonElement>(null);
   const deadline = useRef(0);
+  /** When the session ends whatever the person does. 0 until the API has said. */
+  const limit = useRef(0);
   const warnAt = useRef(300);
   const lastTouch = useRef(0);
   const touchEvery = useRef(TOUCH_EVERY_MS);
   const active = useRef(false);
   const ending = useRef(false);
   const [left, setLeft] = useState<number | null>(null);
+  /** Which warning is showing: the inactivity one (can be dismissed) or the overall time limit (can't). */
+  const [kind, setKind] = useState<"idle" | "limit">("idle");
 
   const adopt = useCallback((status: Status) => {
-    deadline.current = Date.now() + status.remaining * 1000;
+    deadline.current = Date.now() + (status.idleRemaining ?? status.remaining) * 1000;
+    limit.current = status.limitRemaining === undefined ? 0 : Date.now() + status.limitRemaining * 1000;
     warnAt.current = status.warnAt;
     touchEvery.current = Math.min(TOUCH_EVERY_MS, (status.idle * 1000) / 4);
     lastTouch.current = Date.now();
@@ -88,9 +98,18 @@ export function SessionGuard({ stay = false }: { stay?: boolean } = {}) {
 
     const timer = setInterval(() => {
       if (!deadline.current || ending.current) return;
-      const remaining = Math.ceil((deadline.current - Date.now()) / 1000);
-      if (remaining <= 0) return void finish(true);
-      if (remaining <= warnAt.current) return setLeft(remaining);
+      const idleLeft = Math.ceil((deadline.current - Date.now()) / 1000);
+      const limitLeft = limit.current ? Math.ceil((limit.current - Date.now()) / 1000) : Infinity;
+      if (idleLeft <= 0 || limitLeft <= 0) return void finish(true);
+      // The overall limit comes first: staying can't help, so say so instead of offering a button that does nothing.
+      if (limitLeft <= warnAt.current && limitLeft <= idleLeft) {
+        setKind("limit");
+        return setLeft(limitLeft);
+      }
+      if (idleLeft <= warnAt.current) {
+        setKind("idle");
+        return setLeft(idleLeft);
+      }
       setLeft(null);
       if (active.current && Date.now() - lastTouch.current > touchEvery.current) {
         lastTouch.current = Date.now();
@@ -149,21 +168,31 @@ export function SessionGuard({ stay = false }: { stay?: boolean } = {}) {
           <Clock size={22} aria-hidden="true" />
         </span>
         <h2 id="session-title" className="mt-4 text-lg">
-          {t("Your session is about to expire")}
+          {kind === "limit" ? t("Your session has reached its time limit") : t("Your session is about to expire")}
         </h2>
         <p id="session-text" className="mt-2 text-sm leading-normal text-body">
-          {t("You’ll be signed out in {time} because you’ve been inactive.", { time: clock(left ?? 0) })}
+          {kind === "limit"
+            ? t("For your security, sessions end after a set time. You’ll be signed out in {time}. Sign in again to carry on.", { time: clock(left ?? 0) })
+            : t("You’ll be signed out in {time} because you’ve been inactive.", { time: clock(left ?? 0) })}
         </p>
         <p className="mt-3 text-center font-display text-4xl font-bold tabular-nums" aria-hidden="true">
           {clock(left ?? 0)}
         </p>
         <div className="mt-6 flex flex-wrap justify-end gap-2.5">
-          <button type="button" onClick={() => void finish(false)} className={secondaryButton}>
-            {t("Sign out")}
-          </button>
-          <button type="button" ref={stayButton} onClick={() => void sync(true)} className={primaryButton}>
-            {t("Stay signed in")}
-          </button>
+          {kind === "limit" ? (
+            <button type="button" ref={stayButton} onClick={() => void finish(false)} className={primaryButton}>
+              {t("Sign in again")}
+            </button>
+          ) : (
+            <>
+              <button type="button" onClick={() => void finish(false)} className={secondaryButton}>
+                {t("Sign out")}
+              </button>
+              <button type="button" ref={stayButton} onClick={() => void sync(true)} className={primaryButton}>
+                {t("Stay signed in")}
+              </button>
+            </>
+          )}
         </div>
       </div>
     </dialog>

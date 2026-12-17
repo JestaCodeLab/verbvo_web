@@ -355,3 +355,10 @@ dialog.confirm::backdrop {
     display: none;
   }
 }
+
+/* The page loader (components/Loading.tsx): a slow, even turn of the brand's bubble. */
+@keyframes vb-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -46,7 +46,7 @@ async function Verify({ params, searchParams }: Props) {
             <div className="mb-10 lg:hidden">
               <Logo href={localePath(lang, "/")} />
             </div>
-            <CodeForm mode="signup" email={email} remember />
+            <CodeForm mode="signup" email={email} remember={false} />
           </div>
         </main>
         <AuthFooter />

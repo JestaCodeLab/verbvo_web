@@ -36,7 +36,7 @@ export function AuthGate({ need, allowPending = false, children }: { need: "sign
       const state = data?.state;
       const to = encodeURIComponent(data?.email ?? "");
       const signup = `/signup/verify${data?.email ? `?email=${to}` : ""}`;
-      const login = `/login/verify?email=${to}&remember=1&method=${data?.method === "app" ? "app" : "email"}`;
+      const login = `/login/verify?email=${to}&remember=0&method=${data?.method === "app" ? "app" : "email"}`;
 
       if (state === "signed-in" && !allowPending) return go("/dashboard");
       if (need === "signed-out" && !allowPending) {
