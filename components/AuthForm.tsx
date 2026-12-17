@@ -7,6 +7,7 @@ import { api } from "@/lib/api-client";
 import { localePath } from "@/lib/i18n";
 import { useResetOnLeave } from "@/lib/use-reset-on-leave";
 import { toast } from "@/lib/toast";
+import { Checkbox } from "./Checkbox";
 import { PasswordInput } from "./PasswordInput";
 import { field, primaryButton } from "./styles";
 
@@ -35,7 +36,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     const password = String(form.get("password"));
     setPending(true);
 
-    const { error: problem, data } = await api<{ next: string; method?: string }>(`auth/${signup ? "signup" : "login"}`, signup ? { name: String(form.get("name")), email, password, lang: t.lang } : { email, password, remember: false, lang: t.lang });
+    const { error: problem, data } = await api<{ next: string; method?: string }>(`auth/${signup ? "signup" : "login"}`, signup ? { name: String(form.get("name")), email, password, acceptTerms: form.get("acceptTerms") === "on", lang: t.lang } : { email, password, remember: false, lang: t.lang });
     if (!problem) {
       // Full page loads, so nothing cached from the signed-out state is reused.
       const to = encodeURIComponent(email);
@@ -79,6 +80,21 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         <PasswordInput id="password" name="password" required minLength={signup ? 10 : undefined} autoComplete={signup ? "new-password" : "current-password"} />
         {signup && <p className="mt-1.5 text-[13px] text-muted">{t("At least 10 characters.")}</p>}
       </div>
+      {signup && (
+        <Checkbox name="acceptTerms" required className="items-start text-strong">
+          <span className="leading-snug">
+            {t("I agree to the")}{" "}
+            <MLink href="/terms" target="_blank" rel="noopener" className="font-semibold text-gold-deep underline">
+              {t("Terms of Service")}
+            </MLink>{" "}
+            {t("and")}{" "}
+            <MLink href="/privacy" target="_blank" rel="noopener" className="font-semibold text-gold-deep underline">
+              {t("Privacy Policy")}
+            </MLink>
+            .
+          </span>
+        </Checkbox>
+      )}
       <button type="submit" disabled={pending} className={`${primaryButton} mt-2 min-h-13 text-base`}>
         {pending ? t("Please wait…") : signup ? t("Create account") : t("Sign in")}
       </button>

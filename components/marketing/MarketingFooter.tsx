@@ -8,11 +8,11 @@ import { getT } from "@/lib/i18n-server";
 
 export function MarketingFooter({ lang = "en" }: { lang?: Lang }) {
   const t = getT(lang);
-  // Only pages that exist. Add About, Blog, Privacy, Terms and the rest as they are written.
+  // Only pages that exist. Add About, Blog and the rest as they are written.
   const columns = [
     { title: t("Product"), links: [["/features", t("Features")], ["/pricing", t("Pricing")], ["/wordpress", t("WordPress plugin")]] },
     { title: t("Developers"), links: [["/developers", "SDK"], ["/developers#api", t("API reference")]] },
-    { title: t("Company"), links: [["/contact", t("Contact")]] },
+    { title: t("Company"), links: [["/contact", t("Contact")], ["/terms", t("Terms of Service")], ["/privacy", t("Privacy Policy")]] },
     { title: t("Account"), links: [["/login", t("Sign in")], ["/signup", t("Create an account")]] },
   ];
   return (

@@ -38,6 +38,8 @@ export const config = {
     "/wordpress",
     "/developers",
     "/contact",
+    "/terms",
+    "/privacy",
     "/login",
     "/login/verify",
     "/signup",

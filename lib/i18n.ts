@@ -34,6 +34,8 @@ export const MARKETING_PATHS = [
   "/wordpress",
   "/developers",
   "/contact",
+  "/terms",
+  "/privacy",
   // Sign-in and sign-up are translated too, so these keep the visitor's language. The app itself (dashboard) is English.
   "/login",
   "/login/verify",
