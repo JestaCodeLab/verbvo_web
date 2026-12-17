@@ -10,15 +10,26 @@ import { toast } from "@/lib/toast";
  * Shown when Paystack couldn't charge the card for a renewal. The button opens Paystack's own page for changing the card, so no
  * card details ever pass through verbvo.
  */
-export function RenewalBanner({ projectId, siteName, until }: { projectId: string; siteName: string; until?: string }) {
+export function RenewalBanner({ projectId, siteName, until, plan, interval }: { projectId: string; siteName: string; until?: string; plan: string; interval: "monthly" | "yearly" }) {
   const t = useT();
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"" | "card" | "pay">("");
+
+  /** Pay the plan again now, with any card, instead of waiting for Paystack to retry the saved one. */
+  async function payNow() {
+    setBusy("pay");
+    const { error, data } = await api<{ url: string }>("billing/checkout", { projectId, plan, interval, returnTo: "billing" });
+    if (error || !data?.url) {
+      setBusy("");
+      return void toast.error(t("Couldn’t start the payment"), t(error || "Please try again."));
+    }
+    window.location.assign(data.url);
+  }
 
   async function updateCard() {
-    setBusy(true);
+    setBusy("card");
     const { error, data } = await api<{ url: string }>("billing/update-card", { projectId });
     if (error || !data?.url) {
-      setBusy(false);
+      setBusy("");
       return void toast.error(t("Couldn’t open the card page"), t(error || "Please try again."));
     }
     window.location.assign(data.url);
@@ -31,9 +42,14 @@ export function RenewalBanner({ projectId, siteName, until }: { projectId: strin
         <b>{t("We couldn’t renew {site}.", { site: siteName })}</b>{" "}
         {until ? t("Your plan keeps working until {date}. Update your card to keep it.", { date: until }) : t("Update your card to keep your plan.")}
       </p>
-      <button type="button" onClick={updateCard} disabled={busy} className="rounded-[10px] bg-ink px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-charcoal active:scale-[0.98] disabled:opacity-60">
-        {busy ? t("Opening…") : t("Update card")}
-      </button>
+      <div className="flex flex-wrap gap-2.5">
+        <button type="button" onClick={payNow} disabled={!!busy} className="rounded-[10px] bg-gold px-4 py-2.5 text-sm font-semibold text-brand transition hover:bg-[#f0b800] active:scale-[0.98] disabled:opacity-60">
+          {busy === "pay" ? t("Opening…") : t("Pay now with another card")}
+        </button>
+        <button type="button" onClick={updateCard} disabled={!!busy} className="rounded-[10px] bg-ink px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-charcoal active:scale-[0.98] disabled:opacity-60">
+          {busy === "card" ? t("Opening…") : t("Update saved card")}
+        </button>
+      </div>
     </div>
   );
 }

@@ -67,7 +67,7 @@ function BillingScreen() {
 
         return (
           <div className="flex flex-col gap-5">
-            {subscription?.renewalFailedAt && !subscription.cancelled && <RenewalBanner projectId={site.id} siteName={site.name} until={day(subscription.periodEnd)} />}
+            {subscription?.renewalFailedAt && !subscription.cancelled && <RenewalBanner projectId={site.id} siteName={site.name} until={day(subscription.periodEnd)} plan={plan.id} interval={subscription.interval} />}
             <section className={`${card} p-5`}>
               <p className="mb-3 text-sm text-body">
                 {t("Every website has its own plan, with its own words. Choose a website to see or change its plan.")}
