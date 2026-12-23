@@ -812,5 +812,8 @@
  "We’ll scan {site}, find its pages and translate them into your languages. This uses words from your plan.": "سنفحص {site} ونعثر على صفحاته ونترجمها إلى لغاتك. يستهلك هذا كلمات من باقتك.",
  "Translation was interrupted. Please start it again.": "انقطعت الترجمة. يُرجى بدؤها من جديد.",
  "We couldn’t translate that just now. Please try again.": "تعذّرت الترجمة الآن. يُرجى المحاولة مرة أخرى.",
- "Back to SEO autopilot": "العودة إلى الطيار الآلي لتحسين محركات البحث"
+ "Back to SEO autopilot": "العودة إلى الطيار الآلي لتحسين محركات البحث",
+ "Your session has reached its time limit": "بلغت جلستك الحد الزمني",
+ "For your security, sessions end after a set time. You’ll be signed out in {time}.": "حفاظًا على أمانك، تنتهي الجلسات بعد مدة محددة. سيتم تسجيل خروجك خلال {time}.",
+ "If the time runs out, you’ll be signed out on all your devices.": "إذا انتهى الوقت، فسيتم تسجيل خروجك من جميع أجهزتك."
 }

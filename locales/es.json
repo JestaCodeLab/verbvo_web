@@ -441,5 +441,8 @@
  "It’s been a while since you were last active. Sign in again to carry on.": "Ha pasado un tiempo desde tu última actividad. Inicia sesión de nuevo para continuar.",
  "Your session is about to expire": "Tu sesión está a punto de caducar",
  "You’ll be signed out in {time} because you’ve been inactive.": "Se cerrará tu sesión en {time} por inactividad.",
- "Stay signed in": "Mantener la sesión"
+ "Stay signed in": "Mantener la sesión",
+ "Your session has reached its time limit": "Tu sesión ha alcanzado su límite de tiempo",
+ "For your security, sessions end after a set time. You’ll be signed out in {time}.": "Por tu seguridad, las sesiones terminan tras un tiempo determinado. Se cerrará tu sesión en {time}.",
+ "If the time runs out, you’ll be signed out on all your devices.": "Si se agota el tiempo, se cerrará tu sesión en todos tus dispositivos."
 }

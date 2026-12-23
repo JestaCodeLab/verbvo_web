@@ -812,5 +812,8 @@
  "We’ll scan {site}, find its pages and translate them into your languages. This uses words from your plan.": "Wir scannen {site}, suchen die Seiten und übersetzen sie in Ihre Sprachen. Das verbraucht Wörter aus Ihrem Tarif.",
  "Translation was interrupted. Please start it again.": "Die Übersetzung wurde unterbrochen. Bitte starten Sie sie erneut.",
  "We couldn’t translate that just now. Please try again.": "Das konnte gerade nicht übersetzt werden. Bitte versuchen Sie es erneut.",
- "Back to SEO autopilot": "Zurück zum SEO-Autopilot"
+ "Back to SEO autopilot": "Zurück zum SEO-Autopilot",
+ "Your session has reached its time limit": "Deine Sitzung hat ihr Zeitlimit erreicht",
+ "For your security, sessions end after a set time. You’ll be signed out in {time}.": "Zu deiner Sicherheit enden Sitzungen nach einer festen Zeit. Du wirst in {time} abgemeldet.",
+ "If the time runs out, you’ll be signed out on all your devices.": "Wenn die Zeit abläuft, wirst du auf allen deinen Geräten abgemeldet."
 }

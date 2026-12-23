@@ -441,5 +441,8 @@
  "It’s been a while since you were last active. Sign in again to carry on.": "مضى وقت منذ آخر نشاط لك. سجّل الدخول مجددًا للمتابعة.",
  "Your session is about to expire": "جلستك على وشك الانتهاء",
  "You’ll be signed out in {time} because you’ve been inactive.": "سيتم تسجيل خروجك خلال {time} بسبب عدم النشاط.",
- "Stay signed in": "ابقَ مسجّلًا"
+ "Stay signed in": "ابقَ مسجّلًا",
+ "Your session has reached its time limit": "بلغت جلستك الحد الزمني",
+ "For your security, sessions end after a set time. You’ll be signed out in {time}.": "حفاظًا على أمانك، تنتهي الجلسات بعد مدة محددة. سيتم تسجيل خروجك خلال {time}.",
+ "If the time runs out, you’ll be signed out on all your devices.": "إذا انتهى الوقت، فسيتم تسجيل خروجك من جميع أجهزتك."
 }
