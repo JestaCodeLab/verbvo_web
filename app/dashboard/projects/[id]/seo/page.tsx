@@ -39,7 +39,7 @@ const status = (t: T): Record<SeoStatus, { label: string; chip: string }> => ({
   live: { label: t("Published"), chip: "bg-surface text-strong" },
 });
 const LANG_CHIP = { ok: "bg-success-tint text-success", warn: "bg-gold-tint text-gold-deep", bad: "bg-danger/10 text-danger" };
-const FILTERS = ["all", "ok", "warn", "bad"] as const;
+const FILTERS = ["all", "ok", "live", "warn", "bad"] as const;
 
 function ago(t: T, iso: string) {
   const minutes = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60_000));
@@ -66,7 +66,7 @@ function Screen({ id }: { id: string }) {
   const t = useT();
   const name = useLanguageName();
   const STATUS = status(t);
-  const filterLabel = { all: t("All"), ok: t("Ready"), warn: t("Needs a look"), bad: t("Blocked") };
+  const filterLabel = { all: t("All"), ok: t("Ready"), live: t("Published"), warn: t("Needs a look"), bad: t("Blocked") };
   const pipe = [t("Translated"), t("SEO titles written"), t("URLs & links checked"), t("Sitemap updated"), t("Ready report")];
   const router = useRouter();
   const tab = useSearchParams().get("tab") === "rules" ? "rules" : "queue";
@@ -161,11 +161,18 @@ function Screen({ id }: { id: string }) {
     <Loadable swr={seo}>
       {({ role, settings, kpis, pages, liveError, hasAccessLink }) => {
         const canEdit = role === "owner" || role === "admin";
-        const shown = pages.filter((p) => filter === "all" || (filter === "ok" ? p.status === "ok" || p.status === "live" : p.status === filter));
+        // Publishing by itself, what matters is what has gone live; otherwise, what is waiting to be published.
+        const auto = settings.mode === "auto";
+        const good = auto ? ("live" as const) : ("ok" as const);
+        // A filter left over from the other mode means the same thing: the good ones.
+        const active = filter === "ok" || filter === "live" ? good : filter;
+        const shown = pages.filter((p) => active === "all" || (active === "ok" ? p.status === "ok" || p.status === "live" : p.status === active));
         const open = pages.filter((p) => !p.published && (p.status === "warn" || p.status === "bad"));
         const ready = pages.filter((p) => !p.published && p.status === "ok");
         const tiles = [
-          { label: t("Ready to publish"), value: kpis.ready, sub: t("pages in all languages"), dot: "bg-success", show: "ok" as const },
+          auto
+            ? { label: t("Published"), value: kpis.published, sub: t("pages live in all languages"), dot: "bg-success", show: good }
+            : { label: t("Ready to publish"), value: kpis.ready, sub: t("pages in all languages"), dot: "bg-success", show: good },
           { label: t("Needs a look"), value: kpis.warn, sub: t("“Check all again” fixes most"), dot: "bg-gold", show: "warn" as const },
           { label: t("Blocked"), value: kpis.bad, sub: t("needs a change on your site"), dot: "bg-danger", show: "bad" as const },
           { label: t("hreflang links"), value: t.n(kpis.hreflangLinks), sub: kpis.hreflangValid ? t("all valid") : t("some versions are missing"), dot: "bg-ink", show: null },
@@ -257,8 +264,8 @@ function Screen({ id }: { id: string }) {
               <section className={`${card} overflow-hidden`}>
                 <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                   <div role="group" aria-label={t("Filter pages")} className="flex gap-1 rounded-lg bg-surface p-[3px]">
-                    {FILTERS.map((key) => (
-                      <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)} className="rounded-md px-2.5 py-1.5 text-[13px] font-semibold text-muted transition-colors aria-pressed:bg-card aria-pressed:text-ink aria-pressed:shadow-[0_1px_2px_rgba(0,0,0,0.1)]">
+                    {FILTERS.filter((key) => key !== (auto ? "ok" : "live")).map((key) => (
+                      <button key={key} type="button" aria-pressed={active === key} onClick={() => setFilter(key)} className="rounded-md px-2.5 py-1.5 text-[13px] font-semibold text-muted transition-colors aria-pressed:bg-card aria-pressed:text-ink aria-pressed:shadow-[0_1px_2px_rgba(0,0,0,0.1)]">
                         {filterLabel[key]}
                       </button>
                     ))}
