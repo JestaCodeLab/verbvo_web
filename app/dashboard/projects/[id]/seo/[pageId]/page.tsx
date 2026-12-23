@@ -2,7 +2,7 @@
 
 import { Paged } from "@/components/app/Pagination";
 import { localeOf } from "@/lib/i18n";
-import { Check, ChevronDown } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -203,12 +203,10 @@ function Report({ id, pageKey, data }: { id: string; pageKey: string; data: SeoR
 
   return (
     <>
-      <nav aria-label={t("Breadcrumb")} className="mb-2.5 text-[13px] text-muted">
-        <Link href={`/dashboard/projects/${id}/seo`} className="font-semibold text-gold-deep hover:underline">
-          {t("SEO autopilot")}
-        </Link>{" "}
-        › {t("Ready-to-publish report")}
-      </nav>
+      <Link href={`/dashboard/projects/${id}/seo`} className={`${secondaryButton} mb-3.5 inline-flex items-center gap-2`}>
+        <ArrowLeft size={16} aria-hidden="true" className="rtl:rotate-180" />
+        {t("Back to SEO autopilot")}
+      </Link>
       <div className="mb-[18px] flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <p className="mb-1 font-mono text-[13px] font-medium break-all text-muted">

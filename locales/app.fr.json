@@ -818,5 +818,6 @@
  "We’ll visit {site} to find its pages, then translate them into your languages. This uses words from your plan. Pages that are private or hidden from search engines are skipped.": "Nous visiterons {site} pour trouver ses pages, puis les traduirons dans vos langues. Cela utilise des mots de votre forfait. Les pages privées ou masquées aux moteurs de recherche sont ignorées.",
  "We’ll scan {site}, find its pages and translate them into your languages. This uses words from your plan.": "Nous analyserons {site}, trouverons ses pages et les traduirons dans vos langues. Cela utilise des mots de votre forfait.",
  "Translation was interrupted. Please start it again.": "La traduction a été interrompue. Veuillez la relancer.",
- "We couldn’t translate that just now. Please try again.": "Impossible de traduire pour le moment. Veuillez réessayer."
+ "We couldn’t translate that just now. Please try again.": "Impossible de traduire pour le moment. Veuillez réessayer.",
+ "Back to SEO autopilot": "Retour à l’autopilote SEO"
 }
