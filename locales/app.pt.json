@@ -114,7 +114,6 @@
  "billed {interval}": "cobrança {interval}",
  "Doesn’t reset": "Não zera",
  "Words": "Palavras",
- "Translated text on this website, counted once for each language. Text nobody has asked for in 90 days, and languages you remove, stop counting.": "Texto traduzido neste site, contado uma vez para cada idioma. O texto que ninguém pediu em 90 dias e os idiomas que você remove deixam de contar.",
  "Languages in use": "Idiomas em uso",
  "Plan": "Plano",
  "All websites": "Todos os sites",
@@ -407,7 +406,7 @@
  "Changes to this page will be listed here.": "As alterações desta página serão listadas aqui.",
  "Remove {language}": "Remover {language}",
  "Stop translating into {language}?": "Parar de traduzir para {language}?",
- "Your saved translations are kept, so adding it back costs no words.": "Suas traduções salvas são mantidas, então adicioná-lo de volta não custa palavras.",
+ "Its words keep counting towards your plan until 90 days after they were last shown. Your translations are kept, so adding it back doesn’t translate the same text again.": "As palavras dele continuam contando no seu plano até 90 dias após a última exibição. Suas traduções são mantidas, então adicioná-lo de volta não traduz o mesmo texto novamente.",
  "Remove language": "Remover idioma",
  "Couldn’t remove the language": "Não foi possível remover o idioma",
  "{language} removed": "{language} removido",
@@ -865,5 +864,15 @@
  "Turn SEO autopilot on": "Ativar o piloto de SEO",
  "Turn off if your site already has its own SEO and you only need translations.": "Desative se seu site já tem SEO próprio e você só precisa de traduções.",
  "SEO autopilot is off for this website.": "O piloto de SEO está desativado para este site.",
- "pages live in all languages": "páginas publicadas em todos os idiomas"
+ "pages live in all languages": "páginas publicadas em todos os idiomas",
+ "{n} no longer on your site. See the list above the queue.": "{n} não estão mais no seu site. Veja a lista acima da fila.",
+ "We read your live pages, write the missing languages and fix what can be fixed. Writing uses words from your plan. Published pages are only checked to be still there.": "Lemos suas páginas publicadas, escrevemos os idiomas que faltam e corrigimos o que for possível. A redação usa palavras do seu plano. Nas páginas publicadas, só verificamos se ainda existem.",
+ "Remove {n} pages from Verbvo?": "Remover {n} páginas do Verbvo?",
+ "Removed from your site ({n})": "Removidas do seu site ({n})",
+ "Your live site says these pages don’t exist. Remove them here once you’re sure.": "Seu site publicado informa que estas páginas não existem. Remova-as aqui quando tiver certeza.",
+ "Remove from Verbvo": "Remover do Verbvo",
+ "Translated text on this website, counted once for each language. Text nobody has asked for in 90 days stops counting. On paid plans, removing a language or a deleted page frees its words after 30 days.": "Texto traduzido neste site, contado uma vez para cada idioma. O texto que ninguém pede há 90 dias deixa de contar. Nos planos pagos, remover um idioma ou uma página excluída libera as palavras após 30 dias.",
+ "They leave your pages and sitemap. Their translations are kept, and their words count for up to 90 days after they were last shown.": "Elas saem das suas páginas e do sitemap. As traduções são mantidas e as palavras contam até 90 dias após a última exibição.",
+ "They leave your pages and sitemap. In 30 days their translations are permanently deleted, including any you edited, and their words are freed. Export a copy from Translations first if you want one. If a page comes back within 30 days, nothing is deleted.": "Elas saem das suas páginas e do sitemap. Em 30 dias, as traduções serão excluídas permanentemente, inclusive as que você editou, e as palavras serão liberadas. Exporte antes uma cópia em Traduções, se quiser. Se uma página voltar em 30 dias, nada é excluído.",
+ "Visitors stop seeing {language}. In 30 days its translations are permanently deleted, including any you edited, and its words are freed. Export a copy from Translations first if you want one. Add it back within 30 days and nothing is deleted.": "Os visitantes deixam de ver {language}. Em 30 dias, as traduções serão excluídas permanentemente, inclusive as que você editou, e as palavras serão liberadas. Exporte antes uma cópia em Traduções, se quiser. Adicione o idioma de volta em 30 dias e nada é excluído."
 }

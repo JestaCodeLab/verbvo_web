@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Check } from "lucide-react";
 import { MLink } from "@/components/marketing/MLink";
 import { useState } from "react";
@@ -41,6 +42,8 @@ type Props = {
   user: { name: string; email: string; twoStepApp: boolean };
   /** The person already has a website, so this is setting up another one. */
   hasWebsites: boolean;
+  /** They came from their account to add a website, so they can go back to it. */
+  canCancel: boolean;
   /** One website per account can be on Free, and one already is. */
   freeTaken: boolean;
   /** Just came back from Paystack. `projectId` is the website the payment was for. */
@@ -63,7 +66,7 @@ const planLine = (t: T, id: PlanId, yearly: boolean) => {
   return yearly ? `${monthly}${t(", billed yearly ({price} a year)", { price: price(p.monthly * 12 * 0.85) })}` : monthly;
 };
 
-export function SetupWizard({ user, hasWebsites, freeTaken, returned, pending: unfinished, paymentsReady }: Props) {
+export function SetupWizard({ user, hasWebsites, canCancel, freeTaken, returned, pending: unfinished, paymentsReady }: Props) {
   const t = useT();
   const STEPS = steps(t);
   const KINDS = kinds(t);
@@ -565,14 +568,21 @@ export function SetupWizard({ user, hasWebsites, freeTaken, returned, pending: u
 
           {step < 4 && (
             <div className="mt-12 flex justify-between border-t border-line pt-6">
-              <button
-                type="button"
-                disabled={step === 1 || (step === 2 && hasWebsites)}
-                onClick={() => setStep(step - 1)}
-                className="min-h-11 px-1 text-[15px] font-semibold text-muted disabled:invisible"
-              >
-                {t("← Back")}
-              </button>
+              <div className="flex items-center gap-5">
+                {canCancel && !paying && (
+                  <Link href="/dashboard" className="inline-flex min-h-11 items-center px-1 text-[15px] font-semibold text-muted hover:text-ink">
+                    {t("Cancel")}
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  disabled={step === 1 || (step === 2 && hasWebsites)}
+                  onClick={() => setStep(step - 1)}
+                  className="min-h-11 px-1 text-[15px] font-semibold text-muted disabled:hidden"
+                >
+                  {t("← Back")}
+                </button>
+              </div>
               <button
                 type="button"
                 disabled={busy || (step === 3 && !free && !paymentsReady)}

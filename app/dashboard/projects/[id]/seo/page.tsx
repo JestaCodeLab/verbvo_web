@@ -80,35 +80,46 @@ function Screen({ id }: { id: string }) {
   const go = (next: "queue" | "rules") => router.replace(`/dashboard/projects/${id}/seo${next === "rules" ? "?tab=rules" : ""}`, { scroll: false });
 
   /** Does one thing to each page in turn, so progress shows and it can be stopped. */
-  async function each(label: string, rows: Row[], action: "recheck" | "publish") {
+  async function each(label: string, rows: { id: string }[], action: "recheck" | "publish") {
     stopped.current = false;
     let unread = 0;
     let done = 0;
+    let gone = 0;
     let problem = "";
     for (const row of rows) {
       if (stopped.current) break;
       setRun({ label, done, total: rows.length });
-      const { error, data } = await request<{ live?: string | null }>("POST", `projects/${id}/seo/pages/${row.id}/${action}`, {});
+      const { error, data } = await request<{ live?: string | null; gone?: boolean }>("POST", `projects/${id}/seo/pages/${row.id}/${action}`, {});
       if (error) {
         problem = error;
         break;
       }
       done++;
+      if (data?.gone) gone++;
       if (done % 5 === 0) mutate(`projects/${id}/seo`);
       // Several in a row that can't be read means the site is down: no point asking for the rest.
-      unread = data?.live ? unread + 1 : 0;
+      unread = data?.live && /^(402|5\d\d|link|unreachable)$/.test(data.live) ? unread + 1 : 0;
       if (unread === 3) break;
     }
     await mutate(`projects/${id}/seo`);
     setRun(null);
     if (problem) toast.error(t("Stopped after {done} of {total} pages", { done, total: rows.length }), t(problem));
     else if (unread === 3) toast.error(t("Your live site can’t be read"), t("See the message above the list."));
-    else toast.success(t("Done: {done} of {total} pages", { done, total: rows.length }));
+    else toast.success(t("Done: {done} of {total} pages", { done, total: rows.length }), gone ? t("{n} no longer on your site. See the list above the queue.", { n: gone }) : undefined);
   }
 
-  async function checkAll(rows: Row[]) {
-    const ok = await confirmAction({ title: t("Check {n} pages again?", { n: rows.length }), text: t("We read your live pages, write the missing languages and fix what can be fixed. Writing uses words from your plan."), confirmLabel: t("Check them") });
+  async function checkAll(rows: { id: string }[]) {
+    const ok = await confirmAction({ title: t("Check {n} pages again?", { n: rows.length }), text: t("We read your live pages, write the missing languages and fix what can be fixed. Writing uses words from your plan. Published pages are only checked to be still there."), confirmLabel: t("Check them") });
     if (ok) await each(t("Checking"), rows, "recheck");
+  }
+
+  async function removeGone(rows: { id: string }[], deletes: boolean) {
+    const ok = await confirmAction({ title: t("Remove {n} pages from Verbvo?", { n: rows.length }), text: deletes ? t("They leave your pages and sitemap. In 30 days their translations are permanently deleted, including any you edited, and their words are freed. Export a copy from Translations first if you want one. If a page comes back within 30 days, nothing is deleted.") : t("They leave your pages and sitemap. Their translations are kept, and their words count for up to 90 days after they were last shown."), confirmLabel: t("Remove"), danger: true });
+    if (!ok) return;
+    const { error } = await request("POST", `projects/${id}/seo/remove-gone`, { ids: rows.map((p) => p.id) });
+    if (error) return void toast.error(t("Couldn’t save that"), t(error));
+    mutate(`projects/${id}/seo`);
+    mutate(`projects/${id}/pages`);
   }
 
   async function publishAll(rows: Row[]) {
@@ -159,7 +170,7 @@ function Screen({ id }: { id: string }) {
 
   return (
     <Loadable swr={seo}>
-      {({ role, settings, kpis, pages, liveError, hasAccessLink }) => {
+      {({ role, settings, kpis, pages, liveError, hasAccessLink, gone, deletesRemoved }) => {
         const canEdit = role === "owner" || role === "admin";
         // Publishing by itself, what matters is what has gone live; otherwise, what is waiting to be published.
         const auto = settings.mode === "auto";
@@ -167,7 +178,7 @@ function Screen({ id }: { id: string }) {
         // A filter left over from the other mode means the same thing: the good ones.
         const active = filter === "ok" || filter === "live" ? good : filter;
         const shown = pages.filter((p) => active === "all" || (active === "ok" ? p.status === "ok" || p.status === "live" : p.status === active));
-        const open = pages.filter((p) => !p.published && (p.status === "warn" || p.status === "bad"));
+        const everything = [...pages, ...gone];
         const ready = pages.filter((p) => !p.published && p.status === "ok");
         const tiles = [
           auto
@@ -260,6 +271,29 @@ function Screen({ id }: { id: string }) {
               </div>
             )}
 
+            {tab === "queue" && gone.length > 0 && (
+              <section className={`${card} mb-4 px-5 py-4`}>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-[15px]">{t("Removed from your site ({n})", { n: gone.length })}</h2>
+                    <p className="text-[13px] text-muted">{t("Your live site says these pages don’t exist. Remove them here once you’re sure.")}</p>
+                  </div>
+                  {canEdit && !run && (
+                    <button type="button" onClick={() => removeGone(gone, deletesRemoved)} className={`${secondaryButton} !border-danger/30 !text-danger`}>
+                      {t("Remove from Verbvo")}
+                    </button>
+                  )}
+                </div>
+                <ul className="mt-2 max-h-40 overflow-y-auto font-mono text-[13px] break-all">
+                  {gone.map((p) => (
+                    <li key={p.id} className="border-t border-hair py-1.5">
+                      {p.path}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
             {tab === "queue" && (
               <section className={`${card} overflow-hidden`}>
                 <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
@@ -285,10 +319,10 @@ function Screen({ id }: { id: string }) {
                             {t("Publish all ready ({n})", { n: ready.length })}
                           </button>
                         )}
-                        {open.length > 0 && (
-                          <button type="button" onClick={() => checkAll(open)} className={`${primaryButton} inline-flex items-center gap-2`}>
+                        {everything.length > 0 && (
+                          <button type="button" onClick={() => checkAll(everything)} className={`${primaryButton} inline-flex items-center gap-2`}>
                             <RefreshCw size={15} aria-hidden="true" />
-                            {t("Check all again ({n})", { n: open.length })}
+                            {t("Check all again ({n})", { n: everything.length })}
                           </button>
                         )}
                       </div>

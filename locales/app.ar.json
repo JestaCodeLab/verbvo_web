@@ -114,7 +114,6 @@
  "billed {interval}": "الفوترة {interval}",
  "Doesn’t reset": "لا تُعاد للصفر",
  "Words": "الكلمات",
- "Translated text on this website, counted once for each language. Text nobody has asked for in 90 days, and languages you remove, stop counting.": "النص المترجم على هذا الموقع، يُحتسب مرة واحدة لكل لغة. النص الذي لم يطلبه أحد منذ 90 يومًا واللغات التي تزيلها تتوقف عن العدّ.",
  "Languages in use": "اللغات المستخدمة",
  "Plan": "الباقة",
  "All websites": "كل المواقع",
@@ -407,7 +406,7 @@
  "Changes to this page will be listed here.": "ستُدرج هنا التغييرات التي تطرأ على هذه الصفحة.",
  "Remove {language}": "إزالة {language}",
  "Stop translating into {language}?": "إيقاف الترجمة إلى {language}؟",
- "Your saved translations are kept, so adding it back costs no words.": "تُحفظ ترجماتك المخزنة، فلا تكلّف إعادة الإضافة أي كلمات.",
+ "Its words keep counting towards your plan until 90 days after they were last shown. Your translations are kept, so adding it back doesn’t translate the same text again.": "تظل كلماتها محسوبة ضمن خطتك حتى 90 يومًا بعد آخر عرض لها. تبقى ترجماتك محفوظة، لذا لا تؤدي إعادتها إلى ترجمة النص نفسه من جديد.",
  "Remove language": "إزالة اللغة",
  "Couldn’t remove the language": "تعذّرت إزالة اللغة",
  "{language} removed": "أُزيلت {language}",
@@ -865,5 +864,15 @@
  "Turn SEO autopilot on": "تشغيل الطيار الآلي لتحسين محركات البحث",
  "Turn off if your site already has its own SEO and you only need translations.": "أوقفه إذا كان موقعك يتولى تحسين محركات البحث بنفسه وكنت تحتاج الترجمة فقط.",
  "SEO autopilot is off for this website.": "الطيار الآلي لتحسين محركات البحث متوقف لهذا الموقع.",
- "pages live in all languages": "صفحات منشورة بجميع اللغات"
+ "pages live in all languages": "صفحات منشورة بجميع اللغات",
+ "{n} no longer on your site. See the list above the queue.": "{n} لم تعد على موقعك. انظر القائمة أعلى قائمة الانتظار.",
+ "We read your live pages, write the missing languages and fix what can be fixed. Writing uses words from your plan. Published pages are only checked to be still there.": "نقرأ صفحاتك المنشورة، ونكتب اللغات الناقصة ونصلح ما يمكن إصلاحه. تستهلك الكتابة كلمات من خطتك. أما الصفحات المنشورة فنتحقق فقط من أنها لا تزال موجودة.",
+ "Remove {n} pages from Verbvo?": "إزالة {n} صفحة من Verbvo؟",
+ "Removed from your site ({n})": "أُزيلت من موقعك ({n})",
+ "Your live site says these pages don’t exist. Remove them here once you’re sure.": "يفيد موقعك المنشور بأن هذه الصفحات غير موجودة. أزلها هنا عندما تتأكد.",
+ "Remove from Verbvo": "إزالة من Verbvo",
+ "Translated text on this website, counted once for each language. Text nobody has asked for in 90 days stops counting. On paid plans, removing a language or a deleted page frees its words after 30 days.": "النص المترجم في هذا الموقع، يُحتسب مرة لكل لغة. يتوقف احتساب النص الذي لم يطلبه أحد لمدة 90 يومًا. في الخطط المدفوعة، تؤدي إزالة لغة أو صفحة محذوفة إلى تحرير كلماتها بعد 30 يومًا.",
+ "They leave your pages and sitemap. Their translations are kept, and their words count for up to 90 days after they were last shown.": "ستُزال من صفحاتك وخريطة الموقع. تبقى ترجماتها محفوظة وتُحتسب كلماتها حتى 90 يومًا بعد آخر عرض لها.",
+ "They leave your pages and sitemap. In 30 days their translations are permanently deleted, including any you edited, and their words are freed. Export a copy from Translations first if you want one. If a page comes back within 30 days, nothing is deleted.": "ستُزال من صفحاتك وخريطة الموقع. بعد 30 يومًا ستُحذف ترجماتها نهائيًا، بما فيها ما عدّلته، وتتحرر كلماتها. صدّر نسخة من «الترجمات» أولًا إن أردت. إذا عادت صفحة خلال 30 يومًا فلن يُحذف شيء.",
+ "Visitors stop seeing {language}. In 30 days its translations are permanently deleted, including any you edited, and its words are freed. Export a copy from Translations first if you want one. Add it back within 30 days and nothing is deleted.": "لن يرى الزوار {language} بعد الآن. بعد 30 يومًا ستُحذف ترجماتها نهائيًا، بما فيها ما عدّلته، وتتحرر كلماتها. صدّر نسخة من «الترجمات» أولًا إن أردت. أعد إضافتها خلال 30 يومًا ولن يُحذف شيء."
 }

@@ -148,7 +148,6 @@
  "New pages, products and price changes are detected and translated as soon as you publish them.": "الصفحات والمنتجات وتغييرات الأسعار الجديدة تُكتشف وتُترجم بمجرد نشرها.",
  "New posts, products and price changes are picked up as soon as they go live. Your team approves what matters, and everything else is translated automatically.": "المقالات والمنتجات وتغييرات الأسعار الجديدة تُلتقط بمجرد ظهورها. يوافق فريقك على ما يهم، وكل ما عداه يُترجم تلقائيًا.",
  "No credit card needed": "لا حاجة لبطاقة ائتمان",
- "No. Your plan’s words are the amount of translated text your website can have at one time. Text you delete, languages you remove, and text nobody has asked for in 90 days stop counting, so the room comes back. It isn’t used up for good.": "لا. كلمات باقتك هي كمية النص المترجم التي يمكن أن يحتوي عليها موقعك في وقت واحد. النص الذي تحذفه واللغات التي تزيلها والنص الذي لم يطلبه أحد منذ 90 يومًا تتوقف عن العدّ، فتعود المساحة. فهي لا تُستهلك نهائيًا.",
  "One endpoint translates your text. Create a project in your dashboard, then create a key under Settings → Developers. Keep the key on your server.": "نقطة وصول واحدة تترجم نصك. أنشئ مشروعًا في لوحة التحكم، ثم أنشئ مفتاحًا ضمن الإعدادات ← المطورون. احتفظ بالمفتاح على خادمك.",
  "One website": "موقع واحد",
  "Order emails": "رسائل الطلبات",
@@ -444,5 +443,6 @@
  "Stay signed in": "ابقَ مسجّلًا",
  "Your session has reached its time limit": "بلغت جلستك الحد الزمني",
  "For your security, sessions end after a set time. You’ll be signed out in {time}.": "حفاظًا على أمانك، تنتهي الجلسات بعد مدة محددة. سيتم تسجيل خروجك خلال {time}.",
- "If the time runs out, you’ll be signed out on all your devices.": "إذا انتهى الوقت، فسيتم تسجيل خروجك من جميع أجهزتك."
+ "If the time runs out, you’ll be signed out on all your devices.": "إذا انتهى الوقت، فسيتم تسجيل خروجك من جميع أجهزتك.",
+ "No. Your plan’s words are the amount of translated text your website can have at one time. Text stops counting once nobody has asked for it for 90 days. On a paid plan, a language or deleted page you remove is deleted after 30 days, which frees its words. Words aren’t used up for good.": "لا. كلمات خطتك هي مقدار النص المترجم الذي يمكن أن يحتويه موقعك في وقت واحد. يتوقف احتساب النص إذا لم يطلبه أحد لمدة 90 يومًا. في الخطط المدفوعة، تُحذف اللغة أو الصفحة المحذوفة التي تزيلها بعد 30 يومًا، فتتحرر كلماتها. الكلمات لا تُستهلك نهائيًا."
 }

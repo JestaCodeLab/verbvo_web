@@ -125,7 +125,7 @@ function BillingScreen() {
                   </b>
                 </p>
                 <p className="mb-3 text-[13px] leading-normal text-muted">
-                  {t("Translated text on this website, counted once for each language. Text nobody has asked for in 90 days, and languages you remove, stop counting.")}
+                  {t("Translated text on this website, counted once for each language. Text nobody has asked for in 90 days stops counting. On paid plans, removing a language or a deleted page frees its words after 30 days.")}
                 </p>
                 <Meter label={t("Words in use")} value={used} max={plan.words || 1} />
                 <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">

@@ -94,7 +94,7 @@ const SECTIONS: LegalSection[] = [
           <li><b>Failed payments.</b> If a renewal fails we will email you. Your plan keeps working until the end of the period you paid for, plus a short grace period. After that the website goes back to having no plan: translations already live keep working, but new text waits for room.</li>
           <li><b>Cancelling.</b> You can cancel in Settings → Billing at any time. The plan then stays active until the end of the period you have paid for and won’t renew.</li>
           <li><b>Refunds.</b> Payments are not refundable except where the law says otherwise, or where we have made a mistake. Contact us if you think we charged you in error.</li>
-          <li><b>Word allowance.</b> A plan’s words count the translated text you currently use, once for each language. Text nobody has asked for in 90 days stops counting. If you reach your allowance, translations already live keep working and new text waits for room.</li>
+          <li><b>Word allowance.</b> A plan’s words count the translated text you currently use, once for each language. Text nobody has asked for in 90 days stops counting. On a paid plan, when you remove a language or a deleted page, its translations, including your edits, are permanently deleted 30 days later and stop counting. If you reach your allowance, translations already live keep working and new text waits for room.</li>
           <li><b>Price changes.</b> We may change prices. We will give you notice, and a change applies from your next renewal.</li>
         </ul>
       </>

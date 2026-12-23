@@ -148,7 +148,6 @@
  "New pages, products and price changes are detected and translated as soon as you publish them.": "Novas páginas, produtos e mudanças de preço são detectados e traduzidos assim que você publica.",
  "New posts, products and price changes are picked up as soon as they go live. Your team approves what matters, and everything else is translated automatically.": "Novos posts, produtos e mudanças de preço são captados assim que vão ao ar. Sua equipe aprova o que importa e todo o resto é traduzido automaticamente.",
  "No credit card needed": "Sem cartão de crédito",
- "No. Your plan’s words are the amount of translated text your website can have at one time. Text you delete, languages you remove, and text nobody has asked for in 90 days stop counting, so the room comes back. It isn’t used up for good.": "Não. As palavras do seu plano são a quantidade de texto traduzido que seu site pode ter de uma vez. O texto que você apaga, os idiomas que remove e o texto que ninguém pediu em 90 dias deixam de contar, então o espaço volta. Ele não se esgota de vez.",
  "One endpoint translates your text. Create a project in your dashboard, then create a key under Settings → Developers. Keep the key on your server.": "Um endpoint traduz seu texto. Crie um projeto no painel e depois uma chave em Configurações → Desenvolvedores. Mantenha a chave no seu servidor.",
  "One website": "Um site",
  "Order emails": "E-mails de pedidos",
@@ -444,5 +443,6 @@
  "Stay signed in": "Continuar conectado",
  "Your session has reached its time limit": "Sua sessão atingiu o limite de tempo",
  "For your security, sessions end after a set time. You’ll be signed out in {time}.": "Para sua segurança, as sessões terminam após um tempo determinado. Você será desconectado em {time}.",
- "If the time runs out, you’ll be signed out on all your devices.": "Se o tempo acabar, você será desconectado de todos os seus dispositivos."
+ "If the time runs out, you’ll be signed out on all your devices.": "Se o tempo acabar, você será desconectado de todos os seus dispositivos.",
+ "No. Your plan’s words are the amount of translated text your website can have at one time. Text stops counting once nobody has asked for it for 90 days. On a paid plan, a language or deleted page you remove is deleted after 30 days, which frees its words. Words aren’t used up for good.": "Não. As palavras do seu plano são a quantidade de texto traduzido que seu site pode ter ao mesmo tempo. O texto deixa de contar quando ninguém o pede há 90 dias. Em um plano pago, um idioma ou página excluída que você remove é apagado após 30 dias, o que libera as palavras. As palavras não são gastas para sempre."
 }

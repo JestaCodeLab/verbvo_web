@@ -114,7 +114,6 @@
  "billed {interval}": "Abrechnung {interval}",
  "Doesn’t reset": "Wird nicht zurückgesetzt",
  "Words": "Wörter",
- "Translated text on this website, counted once for each language. Text nobody has asked for in 90 days, and languages you remove, stop counting.": "Übersetzter Text auf dieser Website, einmal pro Sprache gezählt. Text, den 90 Tage lang niemand abgerufen hat, und entfernte Sprachen zählen nicht mehr.",
  "Languages in use": "Genutzte Sprachen",
  "Plan": "Tarif",
  "All websites": "Alle Websites",
@@ -407,7 +406,7 @@
  "Changes to this page will be listed here.": "Änderungen an dieser Seite werden hier aufgelistet.",
  "Remove {language}": "{language} entfernen",
  "Stop translating into {language}?": "Nicht mehr auf {language} übersetzen?",
- "Your saved translations are kept, so adding it back costs no words.": "Ihre gespeicherten Übersetzungen bleiben erhalten, sodass ein erneutes Hinzufügen keine Wörter kostet.",
+ "Its words keep counting towards your plan until 90 days after they were last shown. Your translations are kept, so adding it back doesn’t translate the same text again.": "Ihre Wörter zählen noch bis 90 Tage nach der letzten Anzeige zu deinem Tarif. Deine Übersetzungen bleiben erhalten; wenn du sie wieder hinzufügst, wird derselbe Text nicht erneut übersetzt.",
  "Remove language": "Sprache entfernen",
  "Couldn’t remove the language": "Die Sprache konnte nicht entfernt werden",
  "{language} removed": "{language} entfernt",
@@ -865,5 +864,15 @@
  "Turn SEO autopilot on": "SEO-Autopilot einschalten",
  "Turn off if your site already has its own SEO and you only need translations.": "Schalte ihn aus, wenn deine Website schon eigenes SEO hat und du nur Übersetzungen brauchst.",
  "SEO autopilot is off for this website.": "Der SEO-Autopilot ist für diese Website aus.",
- "pages live in all languages": "Seiten live in allen Sprachen"
+ "pages live in all languages": "Seiten live in allen Sprachen",
+ "{n} no longer on your site. See the list above the queue.": "{n} nicht mehr auf deiner Website. Siehe die Liste über der Warteschlange.",
+ "We read your live pages, write the missing languages and fix what can be fixed. Writing uses words from your plan. Published pages are only checked to be still there.": "Wir lesen deine Live-Seiten, schreiben die fehlenden Sprachen und beheben, was sich beheben lässt. Das Schreiben verbraucht Wörter aus deinem Tarif. Bei veröffentlichten Seiten prüfen wir nur, ob es sie noch gibt.",
+ "Remove {n} pages from Verbvo?": "{n} Seiten aus Verbvo entfernen?",
+ "Removed from your site ({n})": "Von deiner Website entfernt ({n})",
+ "Your live site says these pages don’t exist. Remove them here once you’re sure.": "Laut deiner Live-Website gibt es diese Seiten nicht. Entferne sie hier, wenn du sicher bist.",
+ "Remove from Verbvo": "Aus Verbvo entfernen",
+ "Translated text on this website, counted once for each language. Text nobody has asked for in 90 days stops counting. On paid plans, removing a language or a deleted page frees its words after 30 days.": "Übersetzter Text auf dieser Website, je Sprache einmal gezählt. Text, der 90 Tage lang nicht abgerufen wurde, zählt nicht mehr. In bezahlten Tarifen werden beim Entfernen einer Sprache oder gelöschten Seite die Wörter nach 30 Tagen frei.",
+ "They leave your pages and sitemap. Their translations are kept, and their words count for up to 90 days after they were last shown.": "Sie verschwinden aus deinen Seiten und der Sitemap. Ihre Übersetzungen bleiben erhalten, und ihre Wörter zählen noch bis 90 Tage nach der letzten Anzeige.",
+ "They leave your pages and sitemap. In 30 days their translations are permanently deleted, including any you edited, and their words are freed. Export a copy from Translations first if you want one. If a page comes back within 30 days, nothing is deleted.": "Sie verschwinden aus deinen Seiten und der Sitemap. In 30 Tagen werden ihre Übersetzungen endgültig gelöscht, auch die von dir bearbeiteten, und ihre Wörter werden frei. Exportiere vorher unter Übersetzungen eine Kopie, wenn du eine möchtest. Kommt eine Seite innerhalb von 30 Tagen zurück, wird nichts gelöscht.",
+ "Visitors stop seeing {language}. In 30 days its translations are permanently deleted, including any you edited, and its words are freed. Export a copy from Translations first if you want one. Add it back within 30 days and nothing is deleted.": "Besucher sehen {language} nicht mehr. In 30 Tagen werden die Übersetzungen endgültig gelöscht, auch die von dir bearbeiteten, und die Wörter werden frei. Exportiere vorher unter Übersetzungen eine Kopie, wenn du eine möchtest. Fügst du die Sprache innerhalb von 30 Tagen wieder hinzu, wird nichts gelöscht."
 }

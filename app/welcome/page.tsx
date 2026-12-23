@@ -40,6 +40,7 @@ function Welcome() {
       <SetupWizard
         user={{ name: me.user.name, email: me.user.email, twoStepApp: me.user.twoStepApp }}
         hasWebsites={owned.length > 0}
+        canCancel={me.projects.length > 0}
         freeTaken={owned.some((p) => p.plan.id === "free")}
         returned={project && (paid || failed) ? { projectId: project, paid } : undefined}
         pending={adding ? null : me.pendingProject}

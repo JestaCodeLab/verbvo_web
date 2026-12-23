@@ -148,7 +148,6 @@
  "New pages, products and price changes are detected and translated as soon as you publish them.": "Les nouvelles pages, les nouveaux produits et les changements de prix sont détectés et traduits dès que vous les publiez.",
  "New posts, products and price changes are picked up as soon as they go live. Your team approves what matters, and everything else is translated automatically.": "Les nouveaux articles, produits et changements de prix sont pris en compte dès leur mise en ligne. Votre équipe approuve ce qui compte, et tout le reste est traduit automatiquement.",
  "No credit card needed": "Aucune carte bancaire requise",
- "No. Your plan’s words are the amount of translated text your website can have at one time. Text you delete, languages you remove, and text nobody has asked for in 90 days stop counting, so the room comes back. It isn’t used up for good.": "Non. Les mots de votre forfait correspondent à la quantité de texte traduit que votre site peut contenir à un instant donné. Le texte que vous supprimez, les langues que vous retirez et le texte que personne n’a demandé depuis 90 jours ne comptent plus, et la place se libère. Elle n’est jamais définitivement consommée.",
  "One endpoint translates your text. Create a project in your dashboard, then create a key under Settings → Developers. Keep the key on your server.": "Un seul point d’accès traduit votre texte. Créez un projet dans votre tableau de bord, puis une clé dans Réglages → Développeurs. Gardez la clé sur votre serveur.",
  "One website": "Un site web",
  "Order emails": "E-mails de commande",
@@ -444,5 +443,6 @@
  "Stay signed in": "Rester connecté",
  "Your session has reached its time limit": "Votre session a atteint sa durée maximale",
  "For your security, sessions end after a set time. You’ll be signed out in {time}.": "Pour votre sécurité, les sessions se terminent après une durée définie. Vous serez déconnecté dans {time}.",
- "If the time runs out, you’ll be signed out on all your devices.": "Si le temps est écoulé, vous serez déconnecté de tous vos appareils."
+ "If the time runs out, you’ll be signed out on all your devices.": "Si le temps est écoulé, vous serez déconnecté de tous vos appareils.",
+ "No. Your plan’s words are the amount of translated text your website can have at one time. Text stops counting once nobody has asked for it for 90 days. On a paid plan, a language or deleted page you remove is deleted after 30 days, which frees its words. Words aren’t used up for good.": "Non. Les mots de votre forfait correspondent à la quantité de texte traduit que votre site peut contenir à un instant donné. Le texte cesse de compter lorsque personne ne l’a demandé depuis 90 jours. Avec un forfait payant, une langue ou une page supprimée que vous retirez est effacée après 30 jours, ce qui libère ses mots. Les mots ne sont jamais définitivement consommés."
 }

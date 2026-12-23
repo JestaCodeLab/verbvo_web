@@ -40,7 +40,7 @@ function Languages() {
 
   return (
     <Loadable swr={overview}>
-      {({ project, stats }) => {
+      {({ project, stats, plan }) => {
         if (!project.languagesSet) {
           return (
             <LanguageSetup
@@ -132,7 +132,7 @@ function Languages() {
                               <td>
                                 <div className="flex items-center justify-end gap-1">
                                   <IconLink label={t("Review {language}", { language: name(lang) })} href={`/dashboard/projects/${id}/translations/strings?lang=${lang}`} icon={<ListChecks size={16} aria-hidden="true" />} />
-                                  {count > 1 && <RemoveLanguage projectId={id} lang={lang} onDone={() => overview.mutate()} />}
+                                  {count > 1 && <RemoveLanguage projectId={id} lang={lang} deletes={plan.id !== "free" && plan.id !== "none"} onDone={() => overview.mutate()} />}
                                 </div>
                               </td>
                             </tr>

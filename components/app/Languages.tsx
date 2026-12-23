@@ -15,10 +15,13 @@ import type { LanguageCode } from "@/lib/languages";
 export function RemoveLanguage({
   projectId,
   lang,
+  deletes,
   onDone,
 }: {
   projectId: string;
   lang: LanguageCode;
+  /** A paid plan: the translations are deleted 30 days after removal. */
+  deletes: boolean;
   onDone: () => void;
 }) {
   const t = useT();
@@ -34,7 +37,7 @@ export function RemoveLanguage({
         if (
           !(await confirmAction({
             title: t("Stop translating into {language}?", { language: name(lang) }),
-            text: t("Your saved translations are kept, so adding it back costs no words."),
+            text: deletes ? t("Visitors stop seeing {language}. In 30 days its translations are permanently deleted, including any you edited, and its words are freed. Export a copy from Translations first if you want one. Add it back within 30 days and nothing is deleted.", { language: name(lang) }) : t("Its words keep counting towards your plan until 90 days after they were last shown. Your translations are kept, so adding it back doesn’t translate the same text again."),
             confirmLabel: t("Remove language"),
             danger: true,
           }))
