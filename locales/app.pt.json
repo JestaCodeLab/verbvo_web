@@ -857,5 +857,12 @@
  "Replace link": "Substituir link",
  "Save link": "Salvar link",
  "Paste the full link, starting with https://.": "Cole o link completo, começando por https://.",
- "The link has to be on your website’s own address.": "O link precisa ser do endereço do seu site."
+ "The link has to be on your website’s own address.": "O link precisa ser do endereço do seu site.",
+ "Turn SEO autopilot off?": "Desativar o piloto de SEO?",
+ "We’ll keep translating your pages, but stop writing SEO titles and URLs, checking them and publishing from this screen.": "Continuaremos traduzindo suas páginas, mas deixaremos de escrever títulos e URLs de SEO, verificá-los e publicar por esta tela.",
+ "SEO autopilot is off": "O piloto de SEO está desativado",
+ "Your pages are still translated. We don’t write SEO titles or URLs, check them or publish them, which suits a site that already looks after its own SEO.": "Suas páginas continuam sendo traduzidas. Não escrevemos, verificamos nem publicamos títulos ou URLs de SEO, ideal para um site que já cuida do próprio SEO.",
+ "Turn SEO autopilot on": "Ativar o piloto de SEO",
+ "Turn off if your site already has its own SEO and you only need translations.": "Desative se seu site já tem SEO próprio e você só precisa de traduções.",
+ "SEO autopilot is off for this website.": "O piloto de SEO está desativado para este site."
 }

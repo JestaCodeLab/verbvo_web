@@ -138,6 +138,11 @@ function Screen({ id }: { id: string }) {
     else toast.success(t("Link saved"), t("We can now read your site. Choose “Check all again”."));
   }
 
+  async function turnOff() {
+    const ok = await confirmAction({ title: t("Turn SEO autopilot off?"), text: t("We’ll keep translating your pages, but stop writing SEO titles and URLs, checking them and publishing from this screen."), confirmLabel: t("Turn off") });
+    if (ok) await save({ enabled: false });
+  }
+
   async function download() {
     try {
       const response = await fetch(`${API_URL}/v1/projects/${id}/seo/sitemap.xml`, { credentials: "include" });
@@ -172,6 +177,7 @@ function Screen({ id }: { id: string }) {
               title={t("SEO autopilot")}
               text={t("Every translated page is checked before it goes live. You don’t need to be an SEO expert.")}
             >
+              {settings.enabled && (
               <div className="flex flex-wrap gap-2.5">
                 <button type="button" onClick={download} className={secondaryButton}>
                   <Download size={16} aria-hidden="true" />
@@ -183,7 +189,23 @@ function Screen({ id }: { id: string }) {
                   </Link>
                 )}
               </div>
+              )}
             </PageHeader>
+
+            {!settings.enabled ? (
+              <section className={`${card} max-w-2xl p-6`}>
+                <h2 className="mb-1 text-lg">{t("SEO autopilot is off")}</h2>
+                <p className="mb-4 text-sm text-body">{t("Your pages are still translated. We don’t write SEO titles or URLs, check them or publish them, which suits a site that already looks after its own SEO.")}</p>
+                {canEdit ? (
+                  <button type="button" onClick={() => save({ enabled: true })} className={primaryButton}>
+                    {t("Turn SEO autopilot on")}
+                  </button>
+                ) : (
+                  <p className="text-[13px] text-muted">{t("Only owners and admins can change these.")}</p>
+                )}
+              </section>
+            ) : (
+              <>
 
             <dl className="mb-5 grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
               {tiles.map((tile) => (
@@ -356,6 +378,13 @@ function Screen({ id }: { id: string }) {
               <section className={`${card} min-w-0 flex-[3_1_420px] p-5`}>
                 <h2 className="mb-1 text-lg">{t("Autopilot rules")}</h2>
                 <p className="mb-3.5 text-[13px] text-muted">{t("What autopilot does for you on each page.")}</p>
+                <div className="flex items-center justify-between gap-3 border-b border-line py-2.5">
+                  <span>
+                    <b className="block text-sm">{t("SEO autopilot")}</b>
+                    <span className="text-[12.5px] text-muted">{t("Turn off if your site already has its own SEO and you only need translations.")}</span>
+                  </span>
+                  <Switch label={t("SEO autopilot")} checked={settings.enabled} disabled={!canEdit} onChange={() => void turnOff()} />
+                </div>
                 <div>
                   {rules(t).map(([rule, label]) => (
                     <div key={rule} className="flex items-center justify-between gap-3 border-b border-hair py-2.5">
@@ -419,6 +448,8 @@ function Screen({ id }: { id: string }) {
                 )}
               </div>
               </div>
+              </>
+            )}
               </>
             )}
           </>

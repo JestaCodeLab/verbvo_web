@@ -126,7 +126,7 @@ function Details({ id, d, lang, setLang, filter, setFilter, page, setPage, refre
               {stopped ? t("Resume translating") : t("Stop translating")}
             </button>
           )}
-          {real && d.page.decision === "translate" && (
+          {real && d.seoOn && d.page.decision === "translate" && (
             <Link href={`/dashboard/projects/${id}/seo/${d.page.id}`} className={secondaryButton}>
               {t("SEO report")}
             </Link>

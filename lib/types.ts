@@ -77,7 +77,7 @@ export type SeoRuleId = "titles" | "slugs" | "hreflang" | "canonical" | "sitemap
 export type SeoOverview = {
   role: "owner" | Role;
   sourceLang: LanguageCode;
-  settings: { rules: Record<SeoRuleId, boolean>; mode: "review" | "auto" };
+  settings: { enabled: boolean; rules: Record<SeoRuleId, boolean>; mode: "review" | "auto" };
   kpis: { ready: number; warn: number; bad: number; published: number; hreflangLinks: number; hreflangValid: boolean };
   pages: { id: string; path: string; isNew: boolean; at: string; status: SeoStatus; note: string; published: boolean; langs: { lang: LanguageCode; status: "ok" | "warn" | "bad" }[] }[];
   liveError: string | null;
@@ -116,6 +116,7 @@ export type StringStatus = "ai" | "edited" | "approved" | "missing";
 export type PageDetails = {
   role: "owner" | Role;
   sourceLang: LanguageCode;
+  seoOn: boolean;
   page: { id: string; title: string; path: string; decision: "found" | "translate" | "excluded"; stopped: boolean; words: number | null; strings: number; updatedAt: string | null; publishedAt: string | null; host: string };
   cards: { lang: LanguageCode; name: string; slug: string | null; pct: number; missing: number; review: number; approved: number; edited: number }[];
   lang: LanguageCode | null;

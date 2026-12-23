@@ -857,5 +857,12 @@
  "Replace link": "استبدال الرابط",
  "Save link": "حفظ الرابط",
  "Paste the full link, starting with https://.": "الصق الرابط كاملًا، بدءًا من https://.",
- "The link has to be on your website’s own address.": "يجب أن يكون الرابط على عنوان موقعك نفسه."
+ "The link has to be on your website’s own address.": "يجب أن يكون الرابط على عنوان موقعك نفسه.",
+ "Turn SEO autopilot off?": "إيقاف الطيار الآلي لتحسين محركات البحث؟",
+ "We’ll keep translating your pages, but stop writing SEO titles and URLs, checking them and publishing from this screen.": "سنواصل ترجمة صفحاتك، لكننا سنتوقف عن كتابة عناوين وروابط تحسين محركات البحث وفحصها والنشر من هذه الشاشة.",
+ "SEO autopilot is off": "الطيار الآلي لتحسين محركات البحث متوقف",
+ "Your pages are still translated. We don’t write SEO titles or URLs, check them or publish them, which suits a site that already looks after its own SEO.": "لا تزال صفحاتك تُترجم. لا نكتب عناوين أو روابط تحسين محركات البحث ولا نفحصها ولا ننشرها، وهذا يناسب موقعًا يتولى ذلك بنفسه.",
+ "Turn SEO autopilot on": "تشغيل الطيار الآلي لتحسين محركات البحث",
+ "Turn off if your site already has its own SEO and you only need translations.": "أوقفه إذا كان موقعك يتولى تحسين محركات البحث بنفسه وكنت تحتاج الترجمة فقط.",
+ "SEO autopilot is off for this website.": "الطيار الآلي لتحسين محركات البحث متوقف لهذا الموقع."
 }
