@@ -2,21 +2,21 @@
 
 import { Paged } from "@/components/app/Pagination";
 import { localeOf } from "@/lib/i18n";
-import { Download, FileText, Search } from "lucide-react";
+import { Check, Download, FileText, RefreshCw, Search } from "lucide-react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { useState } from "react";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { mutate } from "swr";
 import { Loadable } from "@/components/app/Loadable";
 import { useLanguageName } from "@/components/app/useLanguageName";
 import { EmptyState, PageHeader } from "@/components/app/ui";
 import { useT } from "@/components/marketing/LangProvider";
 import type { T } from "@/lib/i18n";
-import { card, primaryButton, secondaryButton, textLink } from "@/components/styles";
+import { card, field, primaryButton, secondaryButton, textLink } from "@/components/styles";
 import { Switch } from "@/components/Switch";
 import { API_URL, request } from "@/lib/api-client";
 import { useApi } from "@/lib/hooks";
-import { toast } from "@/lib/toast";
+import { confirmAction, toast } from "@/lib/toast";
 import type { SeoOverview, SeoRuleId, SeoStatus } from "@/lib/types";
 
 const rules = (t: T): [SeoRuleId, string][] => [
@@ -50,20 +50,92 @@ function ago(t: T, iso: string) {
   return new Date(iso).toLocaleDateString(localeOf(t.lang), { day: "numeric", month: "short" });
 }
 
+type Row = SeoOverview["pages"][number];
+
 export default function SeoPage() {
+  const { id } = useParams<{ id: string }>();
+  // The open tab is in the address, which is only known in the browser.
+  return (
+    <Suspense>
+      <Screen id={id} />
+    </Suspense>
+  );
+}
+
+function Screen({ id }: { id: string }) {
   const t = useT();
   const name = useLanguageName();
   const STATUS = status(t);
   const filterLabel = { all: t("All"), ok: t("Ready"), warn: t("Needs a look"), bad: t("Blocked") };
   const pipe = [t("Translated"), t("SEO titles written"), t("URLs & links checked"), t("Sitemap updated"), t("Ready report")];
-  const { id } = useParams<{ id: string }>();
+  const router = useRouter();
+  const tab = useSearchParams().get("tab") === "rules" ? "rules" : "queue";
   const seo = useApi<SeoOverview>(`projects/${id}/seo`, { revalidateOnFocus: true });
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("all");
+  const [run, setRun] = useState<{ label: string; done: number; total: number } | null>(null);
+  const stopped = useRef(false);
+  // Leaving the screen ends a run after the page it is on.
+  useEffect(() => () => void (stopped.current = true), []);
+
+  const go = (next: "queue" | "rules") => router.replace(`/dashboard/projects/${id}/seo${next === "rules" ? "?tab=rules" : ""}`, { scroll: false });
+
+  /** Does one thing to each page in turn, so progress shows and it can be stopped. */
+  async function each(label: string, rows: Row[], action: "recheck" | "publish") {
+    stopped.current = false;
+    let unread = 0;
+    let done = 0;
+    let problem = "";
+    for (const row of rows) {
+      if (stopped.current) break;
+      setRun({ label, done, total: rows.length });
+      const { error, data } = await request<{ live?: string | null }>("POST", `projects/${id}/seo/pages/${row.id}/${action}`, {});
+      if (error) {
+        problem = error;
+        break;
+      }
+      done++;
+      if (done % 5 === 0) mutate(`projects/${id}/seo`);
+      // Several in a row that can't be read means the site is down: no point asking for the rest.
+      unread = data?.live ? unread + 1 : 0;
+      if (unread === 3) break;
+    }
+    await mutate(`projects/${id}/seo`);
+    setRun(null);
+    if (problem) toast.error(t("Stopped after {done} of {total} pages", { done, total: rows.length }), t(problem));
+    else if (unread === 3) toast.error(t("Your live site can’t be read"), t("See the message above the list."));
+    else toast.success(t("Done: {done} of {total} pages", { done, total: rows.length }));
+  }
+
+  async function checkAll(rows: Row[]) {
+    const ok = await confirmAction({ title: t("Check {n} pages again?", { n: rows.length }), text: t("We read your live pages, write the missing languages and fix what can be fixed. Writing uses words from your plan."), confirmLabel: t("Check them") });
+    if (ok) await each(t("Checking"), rows, "recheck");
+  }
+
+  async function publishAll(rows: Row[]) {
+    const ok = await confirmAction({ title: t("Publish {n} pages?", { n: rows.length }), text: t("Every language of these pages goes live."), confirmLabel: t("Publish") });
+    if (ok) await each(t("Publishing"), rows, "publish");
+  }
 
   async function save(body: object) {
     const { error } = await request("PATCH", `projects/${id}/seo/settings`, body);
     if (error) return void toast.error(t("Couldn’t save that"), t(error));
     mutate(`projects/${id}/seo`);
+  }
+
+  const [link, setLink] = useState("");
+  const [savingLink, setSavingLink] = useState(false);
+
+  async function saveLink(value: string) {
+    setSavingLink(true);
+    const { error, data } = await request<{ opened?: boolean; cookie?: boolean; status?: number }>("PATCH", `projects/${id}/access-link`, { link: value });
+    setSavingLink(false);
+    if (error) return void toast.error(t("Couldn’t save that"), t(error));
+    setLink("");
+    mutate(`projects/${id}/seo`);
+    if (!value) toast.success(t("Link removed"));
+    else if (!data?.opened) toast.error(t("Saved, but your site didn’t open"), data?.status ? t("It answered {code}.", { code: data.status }) : t("Check that the link is right."));
+    else if (!data.cookie) toast.info(t("Saved, and your site opened"), t("The link set no cookie, so we can’t tell yet whether it gets past maintenance mode."));
+    else toast.success(t("Link saved"), t("We can now read your site. Choose “Check all again”."));
   }
 
   async function download() {
@@ -82,16 +154,17 @@ export default function SeoPage() {
 
   return (
     <Loadable swr={seo}>
-      {({ role, settings, kpis, pages }) => {
+      {({ role, settings, kpis, pages, liveError, hasAccessLink }) => {
         const canEdit = role === "owner" || role === "admin";
         const shown = pages.filter((p) => filter === "all" || (filter === "ok" ? p.status === "ok" || p.status === "live" : p.status === filter));
+        const open = pages.filter((p) => !p.published && (p.status === "warn" || p.status === "bad"));
+        const ready = pages.filter((p) => !p.published && p.status === "ok");
         const tiles = [
-          { label: t("Ready to publish"), value: kpis.ready, sub: t("pages in all languages"), dot: "bg-success" },
-          { label: t("Needs a look"), value: kpis.warn, sub: t("fixable in one click"), dot: "bg-gold" },
-          { label: t("Blocked"), value: kpis.bad, sub: t("needs your decision"), dot: "bg-danger" },
-          { label: t("hreflang links"), value: t.n(kpis.hreflangLinks), sub: kpis.hreflangValid ? t("all valid") : t("some versions are missing"), dot: "bg-ink" },
+          { label: t("Ready to publish"), value: kpis.ready, sub: t("pages in all languages"), dot: "bg-success", show: "ok" as const },
+          { label: t("Needs a look"), value: kpis.warn, sub: t("“Check all again” fixes most"), dot: "bg-gold", show: "warn" as const },
+          { label: t("Blocked"), value: kpis.bad, sub: t("needs a change on your site"), dot: "bg-danger", show: "bad" as const },
+          { label: t("hreflang links"), value: t.n(kpis.hreflangLinks), sub: kpis.hreflangValid ? t("all valid") : t("some versions are missing"), dot: "bg-ink", show: null },
         ];
-        const anyOn = Object.values(settings.rules).some(Boolean);
 
         return (
           <>
@@ -111,52 +184,86 @@ export default function SeoPage() {
                 )}
               </div>
             </PageHeader>
-            <p className="-mt-3 mb-5">
-              <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${anyOn ? "bg-success-tint text-success" : "bg-surface text-strong"}`}>
-                <span className={`size-[7px] rounded-full ${anyOn ? "bg-success" : "bg-muted"}`} />
-                {anyOn ? t("On") : t("Off")}
-              </span>
-            </p>
 
             <dl className="mb-5 grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
               {tiles.map((tile) => (
-                <div key={tile.label} className={`${card} px-5 py-[18px]`}>
+                <div key={tile.label} className={`${card} relative px-5 py-[18px] ${tile.show ? "transition-colors hover:border-ink" : ""}`}>
                   <dt className="flex items-center gap-2 text-[13px] font-semibold text-muted">
                     <span className={`size-[9px] rounded-full ${tile.dot}`} />
                     {tile.label}
                   </dt>
                   <dd className="mt-2 mb-0.5 font-display text-3xl font-bold tracking-tight">{tile.value}</dd>
                   <dd className="text-[13px] text-muted">{tile.sub}</dd>
+                  {tile.show && (
+                    <dd>
+                      <button type="button" aria-label={t("Show these pages: {kind}", { kind: tile.label })} className="absolute inset-0 rounded-[inherit]" onClick={() => (setFilter(tile.show), go("queue"))} />
+                    </dd>
+                  )}
                 </div>
               ))}
             </dl>
 
-            <section className="mb-5 rounded-[14px] bg-ink px-[22px] py-5 text-white">
-              <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3">
-                <h2 className="text-[17px]">{t("What happens when you publish a page")}</h2>
-                <span className="text-[13px] text-[#a9afb9]">{t("Runs on every new or changed page, in every language")}</span>
-              </div>
-              <ol className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
-                {pipe.map((step, i) => (
-                  <li key={step} className="flex items-center gap-2.5">
-                    <span className="flex size-[30px] flex-none items-center justify-center rounded-full bg-gold font-display text-xs font-bold text-ink">{i + 1}</span>
-                    <span className="text-[13px] leading-snug text-[#e4e6ea]">{step}</span>
-                  </li>
-                ))}
-              </ol>
-            </section>
+            <div role="tablist" aria-label={t("SEO autopilot")} className="mb-[18px] flex gap-1 overflow-x-auto border-b border-edge">
+              {([["queue", t("Publish queue")], ["rules", t("Autopilot rules")]] as const).map(([key, label]) => (
+                <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => go(key)} className="-mb-px border-b-2 border-transparent whitespace-nowrap px-3.5 py-2.5 text-sm font-semibold text-muted transition-colors aria-selected:border-ink aria-selected:text-ink">
+                  {label}
+                </button>
+              ))}
+            </div>
 
-            <div className="flex flex-wrap items-start gap-5">
-              <section className={`${card} min-w-0 flex-[3_1_560px] overflow-hidden`}>
+            {tab === "queue" && liveError && (
+              <div role="alert" className="mb-4 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm">
+                <b className="block">
+                  {/^\d+$/.test(liveError) ? t("We couldn’t read your live site: it answered {code}.", { code: liveError }) : t("We couldn’t read some pages on your live site.")}
+                </b>
+                <span className="text-strong">
+                  {liveError === "link"
+                    ? t("Your private access link no longer lets us in. Save the current one.")
+                    : liveError === "503"
+                      ? t("It looks like your site is in maintenance mode. Turn that off or give us a private access link, then choose “Check all again”.")
+                      : t("Check that those pages open for visitors, then choose “Check all again”.")}
+                </span>
+                {canEdit && (liveError === "link" || liveError === "503") && (
+                  <button type="button" onClick={() => go("rules")} className={`${textLink} mt-1.5 block`}>
+                    {hasAccessLink ? t("Change the private access link") : t("Add a private access link")}
+                  </button>
+                )}
+              </div>
+            )}
+
+            {tab === "queue" && (
+              <section className={`${card} overflow-hidden`}>
                 <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-                  <h2 className="text-lg">{t("Publish queue")}</h2>
-                  <div role="tablist" aria-label={t("Filter pages")} className="flex gap-1 rounded-lg bg-surface p-[3px]">
+                  <div role="group" aria-label={t("Filter pages")} className="flex gap-1 rounded-lg bg-surface p-[3px]">
                     {FILTERS.map((key) => (
-                      <button key={key} type="button" role="tab" aria-selected={filter === key} onClick={() => setFilter(key)} className="rounded-md px-2.5 py-1.5 text-[13px] font-semibold text-muted transition-colors aria-selected:bg-card aria-selected:text-ink aria-selected:shadow-[0_1px_2px_rgba(0,0,0,0.1)]">
+                      <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)} className="rounded-md px-2.5 py-1.5 text-[13px] font-semibold text-muted transition-colors aria-pressed:bg-card aria-pressed:text-ink aria-pressed:shadow-[0_1px_2px_rgba(0,0,0,0.1)]">
                         {filterLabel[key]}
                       </button>
                     ))}
                   </div>
+                  {canEdit &&
+                    (run ? (
+                      <div className="flex items-center gap-3">
+                        <span role="status" className="text-sm text-muted">{t("{label}: page {n} of {total}", { label: run.label, n: run.done + 1, total: run.total })}</span>
+                        <button type="button" onClick={() => (stopped.current = true)} className={secondaryButton}>
+                          {t("Stop")}
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="flex flex-wrap gap-2.5">
+                        {ready.length > 0 && (
+                          <button type="button" onClick={() => publishAll(ready)} className={secondaryButton}>
+                            {t("Publish all ready ({n})", { n: ready.length })}
+                          </button>
+                        )}
+                        {open.length > 0 && (
+                          <button type="button" onClick={() => checkAll(open)} className={`${primaryButton} inline-flex items-center gap-2`}>
+                            <RefreshCw size={15} aria-hidden="true" />
+                            {t("Check all again ({n})", { n: open.length })}
+                          </button>
+                        )}
+                      </div>
+                    ))}
                 </div>
                 {pages.length === 0 ? (
                   <div className="border-t border-line">
@@ -227,8 +334,26 @@ export default function SeoPage() {
 )}</Paged>
                 )}
               </section>
+            )}
 
-              <section className={`${card} min-w-0 flex-[2_1_320px] p-5`}>
+            {tab === "rules" && (
+              <>
+                <section className="mb-5 rounded-[14px] bg-ink px-[22px] py-5 text-white">
+                  <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3">
+                    <h2 className="text-[17px]">{t("What happens when you publish a page")}</h2>
+                    <span className="text-[13px] text-[#a9afb9]">{t("Runs on every new or changed page, in every language")}</span>
+                  </div>
+                  <ol className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
+                    {pipe.map((step, i) => (
+                      <li key={step} className="flex items-center gap-2.5">
+                        <span className="flex size-[30px] flex-none items-center justify-center rounded-full bg-gold font-display text-xs font-bold text-ink">{i + 1}</span>
+                        <span className="text-[13px] leading-snug text-[#e4e6ea]">{step}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              <div className="flex flex-wrap items-start gap-5">
+              <section className={`${card} min-w-0 flex-[3_1_420px] p-5`}>
                 <h2 className="mb-1 text-lg">{t("Autopilot rules")}</h2>
                 <p className="mb-3.5 text-[13px] text-muted">{t("What autopilot does for you on each page.")}</p>
                 <div>
@@ -239,7 +364,12 @@ export default function SeoPage() {
                     </div>
                   ))}
                 </div>
-                <p className="mt-4 mb-2 text-sm font-semibold">{t("When all checks pass")}</p>
+                {!canEdit && <p className="mt-3 text-[13px] text-muted">{t("Only owners and admins can change these.")}</p>}
+              </section>
+
+              <div className="flex min-w-0 flex-[2_1_320px] flex-col gap-5">
+              <section className={`${card} p-5`}>
+                <h2 className="mb-3.5 text-lg">{t("When all checks pass")}</h2>
                 <div role="radiogroup" aria-label={t("When all checks pass")} className="flex flex-col gap-2">
                   {modes(t).map(([mode, title, sub]) => (
                     <button
@@ -249,16 +379,48 @@ export default function SeoPage() {
                       aria-checked={settings.mode === mode}
                       disabled={!canEdit}
                       onClick={() => save({ mode })}
-                      className="rounded-xl border border-line-strong bg-card px-3.5 py-3 text-start transition-colors hover:border-ink disabled:opacity-60 aria-checked:border-2 aria-checked:border-ink aria-checked:px-[13px] aria-checked:py-[11px]"
+                      className="group flex items-center justify-between gap-3 rounded-xl border border-line-strong bg-card px-3.5 py-3 text-start transition-colors hover:border-ink disabled:opacity-60 aria-checked:border-2 aria-checked:border-ink aria-checked:px-[13px] aria-checked:py-[11px]"
                     >
-                      <b className="block text-sm">{title}</b>
-                      <span className="text-[12.5px] text-muted">{sub}</span>
+                      <span>
+                        <b className="block text-sm">{title}</b>
+                        <span className="text-[12.5px] text-muted">{sub}</span>
+                      </span>
+                      <span aria-hidden="true" className="invisible flex size-6 flex-none items-center justify-center rounded-full bg-ink text-gold group-aria-checked:visible">
+                        <Check size={14} strokeWidth={3} />
+                      </span>
                     </button>
                   ))}
                 </div>
-                {!canEdit && <p className="mt-3 text-[13px] text-muted">{t("Only owners and admins can change these.")}</p>}
-              </section>
-            </div>
+                </section>
+
+                {canEdit && (
+                  <section className={`${card} p-5`}>
+                    <h2 className="mb-1 text-lg">{t("Private access link")}</h2>
+                    <p className="mb-3.5 text-[13px] text-muted">{t("Is your site closed to visitors, for example in maintenance mode? Paste the link that lets you in, and we’ll use it to read your pages. We store it encrypted and never show it again.")}</p>
+                    {hasAccessLink && <p className="mb-2 text-sm font-semibold text-success">{t("A link is saved.")}</p>}
+                    <form
+                      className="flex flex-wrap gap-2.5"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        void saveLink(link.trim());
+                      }}
+                    >
+                      <input type="password" autoComplete="off" required value={link} onChange={(e) => setLink(e.target.value)} aria-label={t("Private access link")} placeholder="https://" className={`${field} !mt-0 min-w-0 flex-[1_1_260px]`} />
+                      <button type="submit" disabled={savingLink || !link.trim()} className={primaryButton}>
+                        {savingLink ? t("Saving…") : hasAccessLink ? t("Replace link") : t("Save link")}
+                      </button>
+                      {hasAccessLink && (
+                        <button type="button" disabled={savingLink} onClick={() => void saveLink("")} className={secondaryButton}>
+                          {t("Remove")}
+                        </button>
+                      )}
+                    </form>
+                  </section>
+                )}
+              </div>
+              </div>
+              </>
+            )}
           </>
         );
       }}

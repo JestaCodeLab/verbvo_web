@@ -240,7 +240,7 @@ function Report({ id, pageKey, data }: { id: string; pageKey: string; data: SeoR
           <span className="text-sm text-strong">{banner.sub}</span>
         </div>
         {canEdit && !published && data.missing.length > 0 && (
-          <button type="button" disabled={busy === "recheck"} onClick={() => act("recheck", () => request("POST", `${pageKey}/recheck`), () => toast.success(t("Languages written")))} className={darkButton}>
+          <button type="button" disabled={busy === "recheck"} onClick={() => act("recheck", () => request<{ live: string | null }>("POST", `${pageKey}/recheck`), (r) => ((r as { live: string | null }).live ? toast.error(t("Your live site can’t be read"), t("Check that those pages open for visitors, then choose “Check all again”.")) : toast.success(t("Languages written"))))} className={darkButton}>
             {busy === "recheck" ? t("Writing…") : t("Write the missing languages")}
           </button>
         )}

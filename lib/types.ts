@@ -79,7 +79,9 @@ export type SeoOverview = {
   sourceLang: LanguageCode;
   settings: { rules: Record<SeoRuleId, boolean>; mode: "review" | "auto" };
   kpis: { ready: number; warn: number; bad: number; published: number; hreflangLinks: number; hreflangValid: boolean };
-  pages: { id: string; path: string; isNew: boolean; at: string; status: SeoStatus; note: string; langs: { lang: LanguageCode; status: "ok" | "warn" | "bad" }[] }[];
+  pages: { id: string; path: string; isNew: boolean; at: string; status: SeoStatus; note: string; published: boolean; langs: { lang: LanguageCode; status: "ok" | "warn" | "bad" }[] }[];
+  liveError: string | null;
+  hasAccessLink: boolean;
 };
 
 export type SeoCheck = { id: string; label: string; pass: boolean; detail: string; mono?: boolean; fixable?: boolean; block?: boolean };
