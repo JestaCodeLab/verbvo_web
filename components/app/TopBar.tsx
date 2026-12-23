@@ -74,6 +74,7 @@ function jumpLinks(base: string, t: (text: string) => string) {
   return [
     { label: t("Strings needing review"), href: `${base}/translations/strings?status=ai` },
     { label: t("New pages found"), href: `${base}/translations?tab=new` },
+    { label: t("Translation configurations"), href: `${base}/translations?tab=configurations` },
     { label: t("SEO autopilot"), href: `${base}/seo` },
     { label: t("Add a language"), href: `${base}/languages` },
     { label: t("API keys"), href: "/dashboard/settings/developers" },

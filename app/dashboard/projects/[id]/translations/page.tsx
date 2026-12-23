@@ -14,10 +14,12 @@ import { useLanguageName } from "@/components/app/useLanguageName";
 import { ConnectionStatus } from "@/components/app/ConnectionStatus";
 import { IconButton } from "@/components/app/IconAction";
 import { SiteScan } from "@/components/app/SiteScan";
+import { TranslationProgress, queueKey, useTranslationQueue } from "@/components/app/TranslationProgress";
 import { EmptyState, PageHeader } from "@/components/app/ui";
 import { useT } from "@/components/marketing/LangProvider";
 import type { T } from "@/lib/i18n";
 import { Loading } from "@/components/Loading";
+import { Switch } from "@/components/Switch";
 import { card, secondaryButton } from "@/components/styles";
 import { API_URL, api, request } from "@/lib/api-client";
 import { useApi } from "@/lib/hooks";
@@ -25,7 +27,7 @@ import type { LanguageCode } from "@/lib/languages";
 import { confirmAction, toast } from "@/lib/toast";
 import type { Overview, PagesOverview, SeoStatus } from "@/lib/types";
 
-const TABS = ["pages", "new", "excluded"] as const;
+const TABS = ["pages", "new", "excluded", "configurations"] as const;
 type Tab = (typeof TABS)[number];
 
 const seoChip = (t: T): Record<SeoStatus | "stopped", { label: string; style: string }> => ({
@@ -104,12 +106,12 @@ function Screen({ id }: { id: string }) {
       {(d) => {
         const waiting = d.inbox.length;
         const tabs: [Tab, string, string][] = [
-          ["pages", t("Pages"), String(d.pages.length)],
+          ["pages", t("Translated pages"), String(d.pages.length)],
           ["new", t("New pages"), String(waiting)],
           ["excluded", t("Not translated"), String(d.excluded.length)],
+          ["configurations", t("Configurations"), ""],
         ];
         const go = (next: Tab) => router.replace(next === "pages" ? `/dashboard/projects/${id}/translations` : `/dashboard/projects/${id}/translations?tab=${next}`, { scroll: false });
-        const showNew = tab === "new" || (tab === "pages" && waiting > 0);
         return (
           <>
             <PageHeader title={t("Translations")} text={t("Every page on your site, and how far along it is in each language.")}>
@@ -117,7 +119,7 @@ function Screen({ id }: { id: string }) {
                 <Link href={`/dashboard/projects/${id}/translations/strings`} className={secondaryButton}>
                   {t("All strings")}
                 </Link>
-                {d.pages.length > 0 && <SiteScan id={id} host={host} canEdit={d.role === "owner" || d.role === "admin" || d.role === "translator"} compact />}
+                {d.pages.length + d.inbox.length > 0 && <SiteScan id={id} host={host} canEdit={d.role === "owner" || d.role === "admin" || d.role === "translator"} auto={d.policy === "auto"} compact />}
                 <button type="button" onClick={exportCsv} className={secondaryButton}>
                   {t("Export")}
                 </button>
@@ -128,20 +130,21 @@ function Screen({ id }: { id: string }) {
               <ConnectionStatus connections={project.data?.project.connections ?? {}} />
             </div>
 
-            <div role="tablist" aria-label={t("Translations")} className="mb-[18px] flex gap-1 border-b border-edge">
+            <TranslationProgress id={id} canStop={d.role === "owner" || d.role === "admin"} />
+
+            <div role="tablist" aria-label={t("Translations")} className="mb-[18px] flex gap-1 overflow-x-auto border-b border-edge">
               {tabs.map(([key, label, count]) => (
-                <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => go(key)} className="-mb-px border-b-2 border-transparent px-3.5 py-2.5 text-sm font-semibold text-muted transition-colors aria-selected:border-ink aria-selected:text-ink">
-                  {label}{" "}
-                  <span className={key === "new" && waiting ? "ms-1 rounded-full bg-[#d9480f] px-[7px] py-px text-[11px] font-bold text-white" : "ms-1 font-medium text-muted"}>{count}</span>
+                <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => go(key)} className="-mb-px border-b-2 border-transparent whitespace-nowrap px-3.5 py-2.5 text-sm font-semibold text-muted transition-colors aria-selected:border-ink aria-selected:text-ink">
+                  {label}
+                  {count && <> <span className={key === "new" && waiting ? "ms-1 rounded-full bg-[#d9480f] px-[7px] py-px text-[11px] font-bold text-white" : "ms-1 font-medium text-muted"}>{count}</span></>}
                 </button>
               ))}
             </div>
 
-            <ShowAiSetting id={id} on={d.showAi} canEdit={d.role === "owner" || d.role === "admin"} onChange={() => mutate(key)} />
-
-            {showNew && <Inbox id={id} d={d} onChange={() => mutate(key)} />}
+            {tab === "new" && <Inbox id={id} d={d} onChange={() => mutate(key)} />}
             {tab === "pages" && <PagesTable id={id} d={d} host={host} onChange={() => mutate(key)} />}
             {tab === "excluded" && <Excluded id={id} d={d} onChange={() => mutate(key)} />}
+            {tab === "configurations" && <Configurations id={id} d={d} onChange={() => mutate(key)} />}
           </>
         );
       }}
@@ -149,32 +152,61 @@ function Screen({ id }: { id: string }) {
   );
 }
 
-function ShowAiSetting({ id, on, canEdit, onChange }: { id: string; on: boolean; canEdit: boolean; onChange: () => void }) {
+function Configurations({ id, d, onChange }: { id: string; d: PagesOverview; onChange: () => void }) {
   const t = useT();
-  async function set(showAi: boolean) {
-    const { error } = await request("PATCH", `projects/${id}/seo/settings`, { showAi });
+  const canEdit = d.role === "owner" || d.role === "admin";
+  const [busy, setBusy] = useState(false);
+
+  async function save(body: { showAi: boolean } | { newPages: "ask" | "auto" }, done: string) {
+    setBusy(true);
+    const { error } = await request("PATCH", `projects/${id}/seo/settings`, body);
+    setBusy(false);
     if (error) return void toast.error(t("Couldn’t save that"), t(error));
-    toast.success(showAi ? t("AI translations now show right away") : t("AI translations now wait for your approval"));
+    toast.success(done);
     onChange();
   }
+
+  async function setAuto(auto: boolean) {
+    if (!auto) {
+      const ok = await confirmAction({
+        title: t("Turn off automatic translation?"),
+        text: t("New pages won’t be translated until you choose them in the New pages tab. Until then they aren’t ready in your other languages."),
+        confirmLabel: t("Turn off"),
+        danger: true,
+      });
+      if (!ok) return;
+    }
+    await save({ newPages: auto ? "auto" : "ask" }, auto ? t("New pages are now translated automatically") : t("New pages now wait for you to choose"));
+  }
+
   return (
-    <div className={`${card} mb-[18px] flex flex-wrap items-center justify-between gap-3 px-[18px] py-3.5`}>
-      <div className="min-w-0 flex-[1_1_320px]">
-        <b className="text-[15px]">{t("Show AI translations right away")}</b>
-        <p className="mt-[3px] text-[13px] text-muted">{on ? t("Visitors see a page fully translated. You can still review and correct any sentence afterwards.") : t("Visitors see the original text for any sentence you haven’t approved yet, so a page can be part translated.")}</p>
+    <section className={`${card} overflow-hidden`}>
+      <Setting
+        title={t("Translate new pages automatically")}
+        text={d.policy === "auto" ? t("A new page is translated as soon as it’s found, and uses words from your plan.") : t("New pages wait in the New pages tab until you choose what to translate.")}
+        checked={d.policy === "auto"}
+        disabled={!canEdit || busy}
+        onChange={setAuto}
+      />
+      <Setting
+        title={t("Show AI translations right away")}
+        text={d.showAi ? t("Visitors see a page fully translated. You can still review and correct any sentence afterwards.") : t("Visitors see the original text for any sentence you haven’t approved yet, so a page can be part translated.")}
+        checked={d.showAi}
+        disabled={!canEdit || busy}
+        onChange={(showAi) => save({ showAi }, showAi ? t("AI translations now show right away") : t("AI translations now wait for your approval"))}
+      />
+    </section>
+  );
+}
+
+function Setting({ title, text, checked, disabled, onChange }: { title: string; text: string; checked: boolean; disabled: boolean; onChange: (next: boolean) => void }) {
+  return (
+    <div className="flex items-center justify-between gap-4 border-b border-hair px-[18px] py-4 last:border-b-0">
+      <div className="min-w-0">
+        <b className="text-[15px]">{title}</b>
+        <p className="mt-[3px] text-[13px] text-muted">{text}</p>
       </div>
-      <div role="radiogroup" aria-label={t("Show AI translations right away")} className="flex gap-1 rounded-lg bg-surface p-[3px]">
-        {(
-          [
-            [true, t("On")],
-            [false, t("Off")],
-          ] as const
-        ).map(([k, label]) => (
-          <button key={label} type="button" role="radio" aria-checked={on === k} disabled={!canEdit} onClick={() => on !== k && set(k)} className="rounded-md px-[14px] py-[7px] text-[13px] font-semibold text-muted transition-colors disabled:opacity-60 aria-checked:bg-card aria-checked:text-ink aria-checked:shadow-[0_1px_2px_rgba(0,0,0,0.1)]">
-            {label}
-          </button>
-        ))}
-      </div>
+      <Switch label={title} checked={checked} disabled={disabled} onChange={onChange} />
     </div>
   );
 }
@@ -186,6 +218,9 @@ function Inbox({ id, d, onChange }: { id: string; d: PagesOverview; onChange: ()
   const canEdit = d.role === "owner" || d.role === "admin";
   const [off, setOff] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState("");
+  const queue = useTranslationQueue(id).data;
+  const running = queue?.status === "running";
+  const queued = new Map((running ? queue.items : []).filter((i) => i.status === "waiting" || i.status === "translating").map((i) => [i.pageId, i.status]));
   const chosen = (pageId: string) => d.targetLangs.filter((l) => !off[`${pageId}:${l}`]);
   const cost = (words: number | null, pageId: string) => (words === null ? t("Counted when translated") : chosen(pageId).length ? t("Uses {n} words", { n: n(words * chosen(pageId).length) }) : t("Pick a language"));
 
@@ -201,16 +236,16 @@ function Inbox({ id, d, onChange }: { id: string; d: PagesOverview; onChange: ()
     }
     if (action === "exclude" && !(await confirmAction({ title: t("Don’t translate {title}?", { title }), text: t("It stays in {language}, uses no words and is left out of the sitemap.", { language: name(d.sourceLang) }), confirmLabel: t("Don’t translate"), danger: true }))) return;
     setBusy(pageId);
-    const { error } = await api(`projects/${id}/pages/${pageId}/decision`, { action, langs: action === "translate" ? chosen(pageId) : undefined });
+    const { error } = action === "translate" ? await api(queueKey(id), { pages: [{ id: pageId, langs: chosen(pageId) }] }) : await api(`projects/${id}/pages/${pageId}/decision`, { action });
+    if (action === "translate") await mutate(queueKey(id));
     setBusy("");
     if (error) return void toast.error(t("That didn’t work"), t(error));
-    if (action === "translate") toast.success(t("Translating {title}", { title }), t("SEO autopilot will check it next."));
     if (action === "exclude") toast.info(t("{title} stays in {language}", { title, language: name(d.sourceLang) }), t("You can translate it again from the Not translated tab."));
     onChange();
     mutate(`projects/${id}/seo`);
   }
   async function translateAll() {
-    const open = d.inbox.filter((p) => chosen(p.id).length);
+    const open = d.inbox.filter((p) => chosen(p.id).length && !queued.has(p.id));
     const ok = await confirmAction({
       title: open.length === 1 ? t("Translate 1 page?") : t("Translate {n} pages?", { n: open.length }),
       text: openWords ? t("They will use about {words} words in total.", { words: n(openWords) }) : undefined,
@@ -218,22 +253,10 @@ function Inbox({ id, d, onChange }: { id: string; d: PagesOverview; onChange: ()
     });
     if (!ok) return;
     setBusy("all");
-    for (const p of open) {
-      const { error } = await api(`projects/${id}/pages/${p.id}/decision`, { action: "translate", langs: chosen(p.id) });
-      if (error) {
-        toast.error(t("Couldn’t translate {title}", { title: p.title }), t(error));
-        break;
-      }
-    }
+    const { error } = await api(queueKey(id), { pages: open.map((p) => ({ id: p.id, langs: chosen(p.id) })) });
+    await mutate(queueKey(id));
     setBusy("");
-    toast.success(open.length === 1 ? t("Translating 1 page") : t("Translating {n} pages", { n: open.length }));
-    onChange();
-    mutate(`projects/${id}/seo`);
-  }
-  async function setPolicy(newPages: "ask" | "auto") {
-    const { error } = await request("PATCH", `projects/${id}/seo/settings`, { newPages });
-    if (error) return void toast.error(t("Couldn’t save that"), t(error));
-    onChange();
+    if (error) toast.error(t("That didn’t work"), t(error));
   }
 
   const openWords = d.inbox.reduce((sum, p) => sum + (p.words ?? 0) * chosen(p.id).length, 0);
@@ -242,26 +265,16 @@ function Inbox({ id, d, onChange }: { id: string; d: PagesOverview; onChange: ()
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hair px-[18px] py-4">
         <div>
           <h2 className="text-lg">{t("New pages found")}</h2>
-          <p className="mt-[3px] text-[13px] text-muted">{t("Nothing is translated or charged until you choose. Translated pages then go through SEO autopilot.")}</p>
+          <p className="mt-[3px] text-[13px] text-muted">{d.policy === "auto" ? t("New pages are translated automatically. Any listed here are still waiting.") : t("Nothing is translated or charged until you choose. Translated pages then go through SEO autopilot.")}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[13px] text-muted">{t("When a new page is found:")}</span>
-          <div role="radiogroup" aria-label={t("When a new page is found")} className="flex gap-1 rounded-lg bg-surface p-[3px]">
-            {(
-              [
-                ["ask", t("Ask me first")],
-                ["auto", t("Translate automatically")],
-              ] as const
-            ).map(([k, label]) => (
-              <button key={k} type="button" role="radio" aria-checked={d.policy === k} disabled={!canEdit} onClick={() => setPolicy(k)} className="rounded-md px-[11px] py-[7px] text-[13px] font-semibold text-muted transition-colors disabled:opacity-60 aria-checked:bg-card aria-checked:text-ink aria-checked:shadow-[0_1px_2px_rgba(0,0,0,0.1)]">
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
+        {canEdit && d.inbox.length > 0 && (
+          <button type="button" disabled={!!busy || !d.inbox.some((p) => chosen(p.id).length && !queued.has(p.id))} onClick={translateAll} className="rounded-lg bg-ink px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-charcoal active:scale-[0.98] disabled:opacity-60">
+            {t("Translate all")}
+          </button>
+        )}
       </div>
       {d.inbox.length === 0 && <EmptyState icon={CircleCheck} title={t("You’re all caught up")} text={t("New pages show up here as soon as your site reports them.")} />}
-      {d.inbox.map((p) => (
+      <Paged items={d.inbox}>{(pageRows) => pageRows.map((p) => (
         <div key={p.id} className="flex flex-wrap items-center gap-4 border-b border-hair px-[18px] py-3.5">
           <div className="min-w-0 flex-[1_1_260px]">
             <div className="flex flex-wrap items-center gap-2">
@@ -283,28 +296,23 @@ function Inbox({ id, d, onChange }: { id: string; d: PagesOverview; onChange: ()
           <p className="w-[130px] text-end text-[12.5px] text-muted max-lg:w-auto">{cost(p.words, p.id)}</p>
           {canEdit && (
             <div className="flex min-w-[236px] items-center justify-end gap-2">
-              <button type="button" disabled={busy === p.id} onClick={() => decide(p.id, "later", p.title)} className="px-1.5 py-2 text-[13px] font-semibold text-muted hover:text-ink">
+              <button type="button" disabled={busy === "all" || busy === p.id || queued.has(p.id)} onClick={() => decide(p.id, "later", p.title)} className="px-1.5 py-2 text-[13px] font-semibold text-muted hover:text-ink">
                 {t("Later")}
               </button>
-              <button type="button" disabled={busy === p.id} onClick={() => decide(p.id, "exclude", p.title)} className="rounded-lg border border-line-strong bg-card px-3 py-2 text-[13px] font-semibold transition hover:bg-surface active:scale-[0.98]">
+              <button type="button" disabled={busy === "all" || busy === p.id || queued.has(p.id)} onClick={() => decide(p.id, "exclude", p.title)} className="rounded-lg border border-line-strong bg-card px-3 py-2 text-[13px] font-semibold transition hover:bg-surface active:scale-[0.98]">
                 {t("Don’t translate")}
               </button>
-              <button type="button" disabled={busy === p.id || !chosen(p.id).length} onClick={() => decide(p.id, "translate", p.title)} className="rounded-lg bg-gold px-3.5 py-2 text-[13px] font-semibold text-ink transition hover:bg-[#f0b800] active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-line disabled:text-muted">
-                {busy === p.id ? t("Translating…") : t("Translate")}
+              <button type="button" disabled={busy === "all" || busy === p.id || queued.has(p.id) || !chosen(p.id).length} onClick={() => decide(p.id, "translate", p.title)} className="rounded-lg bg-gold px-3.5 py-2 text-[13px] font-semibold text-ink transition hover:bg-[#f0b800] active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-line disabled:text-muted">
+                {queued.get(p.id) === "waiting" ? t("Queued") : queued.has(p.id) || busy === p.id ? t("Translating…") : t("Translate")}
               </button>
             </div>
           )}
         </div>
-      ))}
-      {canEdit && d.inbox.length > 1 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-paper px-[18px] py-3">
-          <span className="text-[13px] text-muted">
-            {t("{n} pages waiting", { n: d.inbox.length })}{openWords ? ` · ${t("{n} words if translated as selected", { n: n(openWords) })}` : ""}
-          </span>
-          <button type="button" disabled={busy === "all"} onClick={translateAll} className="rounded-lg bg-ink px-3.5 py-[9px] text-[13px] font-semibold text-white transition hover:bg-charcoal active:scale-[0.98] disabled:opacity-60">
-            {busy === "all" ? t("Translating…") : t("Translate all as selected")}
-          </button>
-        </div>
+      ))}</Paged>
+      {d.inbox.length > 1 && (
+        <p className="bg-paper px-[18px] py-3 text-[13px] text-muted">
+          {t("{n} pages waiting", { n: d.inbox.length })}{openWords ? ` · ${t("{n} words if translated as selected", { n: n(openWords) })}` : ""}
+        </p>
       )}
     </section>
   );
@@ -339,8 +347,15 @@ function PagesTable({ id, d, host, onChange }: { id: string; d: PagesOverview; h
           {d.pages.length === 1 ? t("1 page") : t("{n} pages", { n: d.pages.length })} · {langs.length === 1 ? t("{n} language", { n: 1 }) : t("{n} languages", { n: langs.length })}
         </span>
       </div>
-      {d.pages.length === 0 ? (
-        <SiteScan id={id} host={host} canEdit={canEdit} />
+      {d.pages.length === 0 && d.inbox.length > 0 ? (
+        <EmptyState
+          icon={CircleCheck}
+          title={t("No translated pages yet")}
+          text={t("Your pages are waiting in the New pages tab. They show up here once they’re translated.")}
+          action={<Link href={`/dashboard/projects/${id}/translations?tab=new`} className={secondaryButton}>{t("Go to New pages")}</Link>}
+        />
+      ) : d.pages.length === 0 ? (
+        <SiteScan id={id} host={host} canEdit={canEdit} auto={d.policy === "auto"} />
       ) : (
         <Paged items={rows}>{(pageRows) => (
 <div className="overflow-x-auto">

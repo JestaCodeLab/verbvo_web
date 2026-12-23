@@ -127,4 +127,10 @@ export type PageDetails = {
 
 export type NotificationItem = { id: string; tone: "dark" | "gold" | "success" | "danger" | "muted"; glyph: string; title: string; body: string; cta: string; href: string; at: string };
 
+export type TranslationQueue = {
+  status: "none" | "running" | "done" | "failed";
+  error: string | null;
+  items: { pageId: string; title: string; path: string; status: "waiting" | "translating" | "done" | "failed"; lang: string | null; langsDone: number; langsTotal: number }[];
+};
+
 export type ScanStatus = { status: "none" | "running" | "done" | "failed"; pages?: number; strings?: number; empty?: number; capped?: boolean; limit?: number | null; error?: string | null; startedAt?: string; finishedAt?: string | null };
